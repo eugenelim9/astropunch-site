@@ -1,0 +1,5 @@
+# Personal Use License — Agent Company Kit v0.1
+
+Copyright (c) 2026, the kit's author.
+
+Permission is granted to the individual purchaser to use, copy, and modify these materials for personal and internal use. You may not sell, sublicense, publish, or redistribute this kit or substantial portions of it, in original or modified form. No warranty is provided. All rights not expressly granted are reserved.
