@@ -23,3 +23,6 @@ The pack is provided as is. Results depend on the tool, the model version and yo
 If the pack isn't useful to you, ask for a refund within 7 days of purchase.
 
 © 2026 the publisher of True to Product. All rights reserved except as granted above.
+
+## Example images
+The reference photo in `examples/` is CC0 (public domain, Metropolitan Museum of Art) and is not covered by the restrictions above. The other example images were made for this pack with Higgsfield (Nano Banana 2.1). Higgsfield's Terms of Use (section 4.4, last updated October 23, 2026) say it "does not claim ownership of any of your Inputs or Outputs, nor does it restrict your commercial use of Outputs", so they are included here under the same terms as the rest of the pack.
