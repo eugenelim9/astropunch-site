@@ -1,0 +1,51 @@
+AI JEWELLERY PHOTO TRUTH SHEET (free, from astropunch.shop)
+https://astropunch.shop/tools/jewellery-photo-truth-sheet/
+Copy this file once per product (and once per variant you sell).
+Fill it in while holding the piece, not from memory.
+
+PRODUCT / SKU:
+
+1. TRUTH SHEET
+Piece and type:                 (e.g. drop earrings, pair)
+Metal colour and finish:        (e.g. yellow gold, polished)
+Stones (count, shape, colour):  (e.g. one pale blue oval per earring, not deep blue)
+Size you can measure:           (e.g. drop 32 mm, hoop 12 mm, chain 45 cm)
+How the parts connect:          (e.g. French hook with stopper; drop hangs from 2 links; clasp fastened)
+Text / engraving / hallmark:    (or "none")
+Never add:                      (e.g. extra charm, second stone, extra sparkle)
+
+2. PROMPT FACT LINE (facts first, scene last)
+Edit this photo. Keep the [PIECE] exactly as photographed: [METAL], [STONES],
+[SIZE], [HOW PARTS CONNECT]. Do not add or remove anything. Change only the
+background to [SCENE] in soft, neutral daylight.
+
+Habits: describe connections, not just parts ("the clasp is fastened, hook
+through ring"). Describe empty space positively ("a plain unmarked surface").
+
+3. 100% ZOOM CHECK (open the AI image full size next to your real photo)
+[ ] Count matches: stones, prongs, links, charms, earrings in a pair
+[ ] Connections hold: clasp fastened, rings closed, hooks/posts attached
+[ ] Shape matches: no melted, doubled or crossed chain; even band; no extra prong
+[ ] Colour matches on a phone screen (metal and stone)
+[ ] Text matches: no invented letters, logos or hallmarks
+[ ] Nothing added: no extra stone, charm, texture or sparkle
+[ ] Scale shown by a real photo (coin, ruler or hand), not an AI image alone
+[ ] At least one unedited photo of the actual item is in the listing
+[ ] AI-made worn/mood images are described as illustrations
+
+One unticked box: re-prompt once with the facts, then switch to editing or
+compositing your real photo into an AI-generated empty scene.
+
+Rules: Etsy allows AI edits only "as long as those edits don't make the item
+appear different" and requires at least one unedited photo of the actual item
+for most listings:
+https://help.etsy.com/hc/en-us/articles/44297885802647-How-Do-Etsy-s-Listing-Image-Requirements-Apply-to-My-Listings
+Not legal advice; check the current rules for your category.
+
+What is tested: guidance only. Our own test covered 10 of 60 prompts, run once
+each on one gold necklace in one tool, judged by one reviewer by eye. Earrings,
+rings and coloured stones are untested.
+
+Prompts that go with this sheet (free sample of 10, full pack $9):
+https://astropunch.shop/true-to-product/
+Written with AI assistance; a human owns the store.
