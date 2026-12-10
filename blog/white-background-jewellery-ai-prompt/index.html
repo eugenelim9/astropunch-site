@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How to write an AI prompt for a pure-white main image of a ring or necklace without the tool redesigning it. Two free prompts, tool notes and a check."><title>White-Background Jewellery Photos With AI: A Prompt That Keeps the Piece Real | Astropunch</title><link rel="canonical" href="https://astropunch.shop/blog/white-background-jewellery-ai-prompt/"><style>:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(850px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:48px 0}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.08;letter-spacing:-.03em;margin:.3em 0}h2{margin-top:2em}blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--line);background:#fff}.note{font-size:.92rem;color:var(--muted)}li{margin:.5em 0}</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><p class="note"><a href="/">Astropunch</a> / <a href="/true-to-product/">True to Product</a> / Guides</p><h1>White-Background Jewellery Photos With AI: A Prompt That Keeps the Piece Real</h1>
+<p><em>Written with AI assistance and edited by a human who runs this shop. Platform rules are quoted with links; check them yourself before you publish. Not legal advice.</em></p>
+<p>The white-background shot is the most boring photo in a jewellery listing and the one that does the most work. It is the thumbnail in search, the first image on most Amazon listings and the clean grid on a Shopify collection page. It is also the shot where an AI image tool has the least room to hide a mistake: no props, no bokeh, nothing but the piece. If the tool adds a stone, softens a prong or reroutes a chain, a buyer will see it.</p>
+<p>This article shows how we write a prompt for that shot, using two prompts from our free sample, and how to check the result.</p>
+<h2>What the platforms ask of a white main image</h2>
+<p>Two rule sets matter for most small sellers. Quotes below are copied from our pack's guide, which links the original pages:</p>
+<ul>
+<li><strong>Amazon (US product image guide):</strong> the main image must "accurately represent the product", on a pure white background (RGB 255, 255, 255), with the product filling about 85% of the image, shown once, nothing cut off, and no props that are not included. (<a href="https://sellercentral.amazon.com/gp/help/external/G1881" rel="noopener">Amazon Seller Central: Product image guide</a>)</li>
+<li><strong>Etsy (listing image rules updated 22 October 2026):</strong> "Your listing must include at least one unedited photo of the actual item against a real background", and a light box or white backdrop counts. Other photos may use AI to change backgrounds or light "as long as those edits don't make the item appear different." (<a href="https://help.etsy.com/hc/en-us/articles/44297885802647-How-Do-Etsy-s-Listing-Image-Requirements-Apply-to-My-Listings" rel="noopener">Etsy Help: Listing Image Requirements</a>)</li>
+</ul>
+<p>Read together, these point to one way of working: the piece comes from your own photo, and the AI only supplies the white world around it. On Etsy, keep one real white-background photo completely unedited as well.</p>
+<h2>Start from a real photo, not a description</h2>
+<p>A text-only prompt for "a gold necklace on white" will give you <em>a</em> gold necklace on white. It will not give you <em>yours</em>. Every prompt below assumes you attach a clean phone photo of the real piece as the reference. If you don't have one yet, our <a href="/blog/phone-reference-photo-for-ai/">phone reference photo guide</a> takes about ten minutes.</p>
+<p>Before you prompt, write a short truth sheet: metal and finish, stone colour and count, prong or link count you can see, clasp type, any engraving word for word. You will check the result against it.</p>
+<h2>The anatomy of a white-background prompt</h2>
+<p>Our prompts use labelled sections. The labels are not magic words; they keep you from forgetting a part, and they put the most important instruction first.</p>
+<ol>
+<li><strong>REFERENCE:</strong> tells the tool the attached photo is the real product and lists what must not change. This goes first because it matters most.</li>
+<li><strong>SHOT:</strong> framing, angle and aspect ratio, including how much of the frame the piece fills.</li>
+<li><strong>BACKGROUND:</strong> pure white, edge to edge, plus the only shadow you want.</li>
+<li><strong>LIGHT:</strong> soft and neutral, so metal keeps its real colour.</li>
+<li><strong>MOOD:</strong> one or two plain words. On a white shot, mood should only change how crisp the light feels.</li>
+<li><strong>KEEP OUT:</strong> the specific things tools like to add: props, text, a second copy of the piece.</li>
+</ol>
+<p>Fill-in slots, [PRODUCT], [MATERIAL] and [MOOD], hold your facts. Be specific: "18 mm hammered hoop earrings" beats "earrings"; "14k yellow gold, high polish" beats "gold".</p>
+<h2>Prompt 1: marketplace main image on pure white (P01)</h2>
+<p>This one is in our free sample and was one of the ten prompts we test-ran (details below).</p>
+<blockquote>
+<p>REFERENCE: The attached photo shows my real [PRODUCT]. Copy its exact shape, proportions, colour and [MATERIAL] finish. Keep every stone, link, clasp and marking exactly as photographed. Do not redesign it.
+SHOT: One product photograph, square 1:1, the [PRODUCT] alone, seen straight on and centred, filling about 85% of the frame, nothing cropped off.
+BACKGROUND: Pure white seamless (#FFFFFF) from edge to edge, with a faint soft contact shadow directly beneath the piece.
+LIGHT: Two large soft lights at 45 degrees left and right plus a lit background; even, neutral white balance; the [MATERIAL] keeps its true colour and a few clean highlights.
+MOOD: [MOOD], expressed only through how bright and crisp the light feels.
+KEEP OUT: Props, packaging, text, extra copies of the product.</p>
+</blockquote>
+<p>Why it is written this way: "about 85% of the frame" and "nothing cropped off" mirror the Amazon wording, "neutral white balance" stops warm light turning silver gold, and "extra copies" is in KEEP OUT because tools sometimes add a second piece to fill a square frame.</p>
+<h2>Prompt 2: necklace laid flat on white (P03)</h2>
+<p>Chains are where white-background shots most often go wrong: links melt together, the chain crosses itself or a clasp disappears. This prompt describes the chain's path as a shape.</p>
+<blockquote>
+<p>REFERENCE: The attached photo is my real [PRODUCT]. Keep the chain style, link size, clasp type, pendant shape and [MATERIAL] colour exactly as photographed.
+SHOT: Overhead product photograph, vertical 4:5. The necklace lies flat in a smooth open U shape, the pendant resting at the lowest point in the lower third, the clasp closed at the top centre.
+BACKGROUND: Pure white matte card, a very soft shadow along the underside of the chain.
+LIGHT: Large soft overhead light; the chain shows a steady line of small highlights along its length, not a row of sparkle points.
+CAMERA: Shot straight down, frame square to the surface, the whole necklace sharp.
+MOOD: [MOOD].
+KEEP OUT: Knots, twisted links, a second chain, floating or detached links.</p>
+</blockquote>
+<p>The useful lesson from our own run is about the clasp. On a different prompt (a macro clasp close-up), the first result showed the clasp open and the chain crossing itself in an X. The prompt named the parts but not how they connect. Saying "clasp closed" and "never crosses itself" fixed that case on the second try. One case, one tool, but cheap to apply everywhere.</p>
+<h2>Tool notes</h2>
+<ul>
+<li><strong>Midjourney:</strong> add your photo as an image prompt or Omni Reference and end with <code>--ar 1:1 --raw</code> (or <code>--ar 4:5</code> for the necklace). Midjourney's own docs warn that intricate details may not perfectly match your reference, so if anything changes, generate the white background alone and place your real cut-out on it.</li>
+<li><strong>Flux:</strong> use an edit (image-to-image) model with your photo as the input and reword as "Keep the product exactly as it is; replace the background with pure white seamless." Flux has no negative prompt, so describe what fills the space ("plain white card") instead of listing what should not be there.</li>
+<li><strong>GPT-image style tools:</strong> upload the photo and say "change only the background". For a cut-out, ask for a transparent background and place it on white yourself.</li>
+</ul>
+<p>These notes come from each tool's documentation. We have not tested the pack in Midjourney, Flux or GPT-image tools.</p>
+<h2>When AI is the wrong tool for this shot</h2>
+<p>If your piece has an engraving, tiny pavé stones or a fine chain, the safest white-background image is your own photo with only the background cleaned up, or a composite: your real cut-out on a white canvas with a soft shadow added. The product pixels stay the ones your camera captured. AI cannot know your true scale either, so a size image should always be a real photo next to a coin or a ruler.</p>
+<h2>Check before you publish</h2>
+<p>Open the image at 100% next to your truth sheet:</p>
+<ul>
+<li>Metal colour matches the real piece in daylight.</li>
+<li>Stone count, colour and cut match. No extra stones.</li>
+<li>Prongs, links and clasp match, and the chain is continuous.</li>
+<li>Any engraving is letter-perfect, or absent.</li>
+<li>The background is actually pure white at the edges (check with a colour picker).</li>
+<li>The piece is shown once, nothing is cut off, nothing extra was added.</li>
+</ul>
+<p>If any line fails, go back to your clean reference and try again. Don't edit an image that already has a product error; errors carry forward.</p>
+<h2>What we actually tested</h2>
+<p>We test-ran 10 of the pack's 60 prompts, once each, on one gold necklace (a public-domain museum photo, not a phone photo) in one tool, Nano Banana 2.1. Prompt 1 above was one of them, and a single reviewer judged its result a pass by eye. Prompt 2 was also run once. That is not a benchmark: one product, one tool, one try per prompt. Your results will vary by tool and piece.</p>
+<h2>Get the prompts</h2>
+<p>Both prompts above are in our free sample, with eight more and a one-page reference-photo guide: <a href="/free/true-to-product-free-sample.zip">download the free sample (ZIP)</a>.</p>
+<p>The full pack, <a href="/true-to-product/">True to Product</a> ($9), has 60 prompts in 7 groups (white packshots, lifestyle, flat lays, macro details, on-model, seasonal, ad creative), a 6-page guide with the Etsy and Amazon rules linked, and 6 example images from our test run.</p>
+<p><em>Honest status: the prompts were written with AI assistance from published platform rules, the image tools' documentation and public prompt examples. Ten of 60 were test-run once each on one necklace in one tool; the other 50 and all Midjourney, Flux and GPT-image notes are untested.</em></p></main><footer class="wrap note"><p>Astropunch. Written with AI assistance; a human owns the store. <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a></p></footer></body></html>
