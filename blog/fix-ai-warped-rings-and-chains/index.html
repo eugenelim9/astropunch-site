@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Why AI image tools melt chain links, open clasps and change prong counts, and a three-step fix ladder (re-prompt, edit, composite) to get an honest jewelry photo."><title>Fixing AI-Warped Rings and Chains in Product Photos | Astropunch</title><link rel="canonical" href="https://astropunch.shop/blog/fix-ai-warped-rings-and-chains/"><style>:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(850px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:48px 0}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.08;letter-spacing:-.03em;margin:.3em 0}h2{margin-top:2em}blockquote{margin:1em 0;padding:.6em 1em;border-left:4px solid var(--line);background:#fff}.note{font-size:.92rem;color:var(--muted)}li{margin:.5em 0}</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><p class="note"><a href="/">Astropunch</a> / <a href="/true-to-product/">True to Product</a> / Guides</p><h1>Fixing AI-Warped Rings and Chains in Product Photos</h1>
+<p><em>Written with AI assistance and edited by a human who runs this shop. It quotes Etsy's public rules with a link; it is not legal advice.</em></p>
+<p>You give an AI image tool a clean photo of your necklace and ask for a nicer background. The background is lovely. The chain is not: links have melted into a smooth rope, the clasp is hanging open, and the chain now crosses itself in an X that your real piece never makes. Rings have their own version: a sixth prong appears, the band goes oval, a stone gets bigger and brighter.</p>
+<p>This guide explains why it happens and gives a fix ladder, from the cheapest fix to the most reliable one.</p>
+<h2>Why AI warps jewelry</h2>
+<p>Image models are trained to make images that look plausible, not to copy objects. Jewelry is full of things they find hard:</p>
+<ul>
+<li><strong>Repeating small shapes.</strong> A chain is hundreds of near-identical links. Models are good at "chain-ness" and bad at keeping each link the same size, shape and connection.</li>
+<li><strong>How parts connect.</strong> A model doesn't understand that a hook must pass through a ring to fasten a clasp. It draws something that looks like a clasp.</li>
+<li><strong>Counts.</strong> Six prongs, three stones, twelve links between two charms: small counts drift.</li>
+<li><strong>Reflections.</strong> Metal is mostly reflections. Change the scene and the model redraws the reflections, and sometimes the surface under them.</li>
+<li><strong>"Upgrading."</strong> Models lean towards the typical, polished version of an object. A hand-made band gets smoothed; a modest stone gets more sparkle.</li>
+</ul>
+<p>None of this means AI is useless for jewelry. It means AI should build the world around the piece, and the piece should come from your photo.</p>
+<h2>Before you fix anything: name the error</h2>
+<p>Open the image at 100% zoom next to a truth sheet for the piece: size, metal and finish, stone colour and count, prong count, link style, clasp type, and any engraving word for word. Our <a href="/blog/phone-reference-photo-for-ai/">phone reference photo guide</a> shows how to write one. Then say exactly what is wrong. "Chain crosses itself at the left side" can be fixed. "Looks a bit off" can't.</p>
+<h2>The fix ladder</h2>
+<p>Work up the ladder. Stop at the first rung that gives you an image that matches the truth sheet.</p>
+<h3>Rung 1: Re-prompt once, with the physical facts</h3>
+<p>Most warping comes from prompts that describe the mood and leave the piece vague. Rewrite the product part of the prompt so it describes the physical object, in plain words, near the start:</p>
+<ul>
+<li><strong>Chains:</strong> the path and the connections. "The chain runs in one smooth open curve and never crosses itself. The clasp is fastened at the top, the hook passed through its ring. The chain is continuous, with no gaps."</li>
+<li><strong>Rings:</strong> counts and shape. "Round band, the same width all the way round. Six prongs hold one round stone. The stone is clear and pale; do not change its size."</li>
+<li><strong>Stones:</strong> colour and count first, before any scene words. Use a neutral background; coloured surfaces and warm light tint stones.</li>
+<li><strong>Metal colour:</strong> "Keep the true metal colour of the reference photo."</li>
+</ul>
+<p>Describe empty space positively ("a plain unmarked surface") rather than listing what to leave out; some tools have no negative prompt and will read "no extra stones" as a suggestion.</p>
+<p>A real example from our own test: a macro prompt for a clasp, first try, showed the clasp open and the chain crossing in an X. We rewrote the prompt to say the clasp is shown fastened, "the hook passed through its ring", the end pieces stay in place, and the chain runs out "in one gentle curve, never crossing itself". The second try was judged a pass by our one reviewer, by eye. That is one prompt on one necklace, so it shows the method, not a success rate.</p>
+<p>If one rewrite doesn't fix it, don't keep rolling the dice. Move up a rung.</p>
+<h3>Rung 2: Edit your real photo instead of generating</h3>
+<p>Switch from "make an image of my necklace in this scene" to "edit this photo: change only the background". Edit modes in many current tools are built for this. Rules that help:</p>
+<ul>
+<li><strong>One change per pass.</strong> Background first. Then light, if you need it. If you change both at once, you can't tell which one broke the chain.</li>
+<li><strong>Repeat the keep list every pass.</strong> "Keep the chain, clasp, links and pendant exactly as photographed."</li>
+<li><strong>Never edit an image that already has an error.</strong> Errors carry forward and compound. Go back to your clean reference photo.</li>
+</ul>
+<h3>Rung 3: Composite (most reliable)</h3>
+<p>Generate only the empty scene, with no jewelry in the prompt. Then place a cut-out of your real photo into it in any photo editor and add a soft shadow under the piece. Every link, prong and stone is now the pixels your camera captured.</p>
+<p>This is the right default for fine chains, filigree, engravings, pavé settings and anything with text. It takes a few extra minutes and removes the whole class of errors.</p>
+<h2>Ring-specific checks</h2>
+<p>Rings fail in their own ways, especially on a hand:</p>
+<ul>
+<li><strong>The ring sits on top of the finger</strong> instead of wrapping round it. Ask for the band to "wrap around the finger, partly hidden behind it".</li>
+<li><strong>Scale drifts.</strong> AI has no idea how big your ring is. Never use an AI image to show size; use a real photo next to a coin or ruler.</li>
+<li><strong>Hands go wrong.</strong> Give the hand a simple job ("resting on the edge of a table") and count the fingers. Our <a href="/blog/ai-on-model-jewellery-photos/">on-model jewelry guide</a> covers this in detail.</li>
+<li><strong>Prongs and settings change</strong> most in close-ups. For a macro image, edit your real close-up; don't generate one.</li>
+</ul>
+<h2>When to give up on AI for an image</h2>
+<p>Some images should stay real every time: the scale shot, engraving and hallmark close-ups, and fine-chain details. Etsy also requires at least one unedited photo of the actual item for most listings, and lets you use AI on other photos only "as long as those edits don't make the item appear different" (<a href="https://help.etsy.com/hc/en-us/articles/44297885802647-How-Do-Etsy-s-Listing-Image-Requirements-Apply-to-My-Listings" rel="noopener">Etsy Help: Listing Image Requirements</a>). A warped chain is exactly that kind of difference. If you can't fix it, don't publish it.</p>
+<h2>What our own test showed (and didn't)</h2>
+<p>We sell a prompt pack that includes this fix ladder, so here is exactly what we tested. 10 of the 60 prompts were test-run once each, on one gold necklace (a public-domain museum photo, not a seller's phone photo), in one tool. A single reviewer judged the results by eye, and the pack includes 6 example images from that run. Two first tries were weak: the open clasp above, and an ad image with a twisted chain. Both were run again after a prompt change. Even the accepted images show small drift when you look closely; in the pack's on-model example, the filigree discs near the clasp are softer than in the reference. The other 50 prompts are untested, and we have not tested rings at all, so the ring advice above is untested guidance based on the image tools' published prompting advice and the failure patterns we saw on the necklace.</p>
+<h2>Free: the checklist and 10 prompts</h2>
+<p>The <em>True to Product</em> free sample includes 10 prompts that start from your own photo and a one-page reference-photo guide: <a href="/free/true-to-product-free-sample.zip">download the free sample (ZIP)</a>. The full pack is $9: 60 prompts in 7 groups, a failure-and-fix table for chains, clasps, stones, prongs, hands and text, and a checklist to run before you publish (<a href="/true-to-product/">see what's inside</a>).</p></main><footer class="wrap note"><p>Astropunch. Written with AI assistance; a human owns the store. <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a></p></footer></body></html>
