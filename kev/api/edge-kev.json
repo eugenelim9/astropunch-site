@@ -1,0 +1,3233 @@
+{
+ "title": "Edge-device entries in CISA's Known Exploited Vulnerabilities catalog (firewalls, VPNs, edge gateways)",
+ "catalogVersion": "2026.12.10",
+ "dateReleased": "2026-12-10T17:25:26.4772Z",
+ "source": {
+  "name": "CISA Known Exploited Vulnerabilities Catalog",
+  "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+ },
+ "attribution": {
+  "text": "Edge-device KEV list by Astropunch",
+  "url": "https://astropunch.shop/kev/",
+  "request": "Free to use, including commercially; please link back to the attribution url."
+ },
+ "notice": "AI-assisted compilation of public CISA KEV data. Independent; not affiliated with CISA or any vendor named. CISA fields are verbatim; vendorAdvisories are the URLs in CISA's notes field. Not legal advice.",
+ "count": 152,
+ "vulnerabilities": [
+  {
+   "cveID": "CVE-2026-147577",
+   "vendorProject": "Fortinet",
+   "product": "FortiAnalyzer and FortiManager",
+   "vulnerabilityName": "Fortinet FortiAnalyzer and FortiManager Improper Authentication Vulnerability",
+   "dateAdded": "2026-12-10",
+   "dueDate": "2026-12-13",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "www.fortiguard.com",
+     "url": "https://www.fortiguard.com/psirt/FG-IR-26-290"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-147577",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-147577",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-147577/",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-0342",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability",
+   "dateAdded": "2026-12-10",
+   "dueDate": "2026-12-24",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2026-0342"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-0342",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-0342",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-0342/",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-145717",
+   "vendorProject": "F5",
+   "product": "BIG-IP APM",
+   "vulnerabilityName": "F5 BIG-IP APM Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection') Vulnerability",
+   "dateAdded": "2026-12-09",
+   "dueDate": "2026-12-12",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "my.f5.com",
+     "url": "https://my.f5.com/manage/s/article/K000163963"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-145717",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-145717",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-145717/",
+    "vendorPage": "https://astropunch.shop/kev/f5/",
+    "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
+   }
+  },
+  {
+   "cveID": "CVE-2026-131530",
+   "vendorProject": "Cisco",
+   "product": "Secure Email Gateway",
+   "vulnerabilityName": "Cisco Secure Email Gateway Improper Neutralization of Directives in Dynamically Evaluated Code Vulnerability",
+   "dateAdded": "2026-12-09",
+   "dueDate": "2026-12-12",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-131530",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-131530",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-131530/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-123039",
+   "vendorProject": "Check Point",
+   "product": "Multiple Products",
+   "vulnerabilityName": "Check Point Multiple Products Incorrect Permission Assignment for Critical Resource Vulnerability",
+   "dateAdded": "2026-11-13",
+   "dueDate": "2026-11-16",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "support.checkpoint.com",
+     "url": "https://support.checkpoint.com/results/sk/sk1000362"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-123039",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-123039",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-123039/",
+    "vendorPage": "https://astropunch.shop/kev/check-point/",
+    "vendorPsirt": "https://advisories.checkpoint.com/advisories/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-19868",
+   "vendorProject": "SonicWall",
+   "product": "SonicOS SSLVPN",
+   "vulnerabilityName": "SonicWall SonicOS SSLVPN Use of Single-factor Authentication Vulnerability",
+   "dateAdded": "2026-11-06",
+   "dueDate": "2026-11-20",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "psirt.global.sonicwall.com",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0014"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-19868",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-19868",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-19868/",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-118527",
+   "vendorProject": "Ivanti",
+   "product": "Connect Secure",
+   "vulnerabilityName": "Ivanti Connect Secure Generation of Predictable Numbers or Identifiers Vulnerability",
+   "dateAdded": "2026-10-30",
+   "dueDate": "2026-11-13",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "hub.ivanti.com",
+     "url": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Connect-Secure-CVE-2026-104935?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-118527",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-118527",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-118527/",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2026-111357",
+   "vendorProject": "Ivanti",
+   "product": "Connect Secure",
+   "vulnerabilityName": "Ivanti Connect Secure Missing Authentication for Critical Function Vulnerability",
+   "dateAdded": "2026-10-30",
+   "dueDate": "2026-11-02",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "hub.ivanti.com",
+     "url": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Connect-Secure-CVE-2026-104935?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-111357",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-111357",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-111357/",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2026-76418",
+   "vendorProject": "Cisco",
+   "product": "Secure Firewall ASA Software and Cisco Secure FTD Software",
+   "vulnerabilityName": "Cisco Secure Firewall ASA Software and Cisco Secure FTD Software Unchecked Return Value to NULL Pointer Dereference Vulnerability",
+   "dateAdded": "2026-10-29",
+   "dueDate": "2026-11-01",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-tunnel-dos-s6mgkb75"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-76418",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-76418",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-76418/",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2025-61624",
+   "vendorProject": "Fortinet",
+   "product": "Multiple Products",
+   "vulnerabilityName": "Fortinet Multiple Products Path Traversal Vulnerability",
+   "dateAdded": "2026-10-16",
+   "dueDate": "2026-10-19",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-122"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-61624",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-61624",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2025-61624/",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-0322",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Code Injection Vulnerability",
+   "dateAdded": "2026-10-14",
+   "dueDate": "2026-10-17",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2026-0322"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-0322",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-0322",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-0322/",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-104935",
+   "vendorProject": "Ivanti",
+   "product": "Connect Secure",
+   "vulnerabilityName": "Ivanti Connect Secure Authentication Bypass by Spoofing Vulnerability",
+   "dateAdded": "2026-10-13",
+   "dueDate": "2026-10-16",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-104935",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-104935",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-104935/",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2026-88779",
+   "vendorProject": "Citrix",
+   "product": "NetScaler",
+   "vulnerabilityName": "Citrix NetScaler Improper Restriction of Operations within the Bounds of a Memory Buffer Vulnerability",
+   "dateAdded": "2026-10-04",
+   "dueDate": "2026-10-07",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697174"
+    },
+    {
+     "label": "community.citrix.com",
+     "url": "https://community.citrix.com/techzone-blogs/110_security-updates/understanding-and-addressing-cve-2026-88779-in-citrix-netscaler-adc-and-citrix-netscaler-gateway/"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-88779",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-88779",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-88779/",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2026-104286",
+   "vendorProject": "Fortinet",
+   "product": "FortiMail",
+   "vulnerabilityName": "Fortinet FortiMail Path Traversal Vulnerability",
+   "dateAdded": "2026-10-01",
+   "dueDate": "2026-10-04",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-175"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-104286",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-104286",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-104286/",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-88772",
+   "vendorProject": "Citrix",
+   "product": "NetScaler",
+   "vulnerabilityName": "Citrix NetScaler Improper Restriction of Operations within the Bounds of a Memory Buffer Vulnerability",
+   "dateAdded": "2026-09-27",
+   "dueDate": "2026-09-30",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "Running the provided IOCs in the NetScaler console may help identify indicators of exploitation. Customers must conduct forensic triage as directed by BOD 26‑04 and follow Citrix’s published guidance for mitigations. For more information, please see",
+     "url": "https://community.citrix.com/techzone-blogs/110_security-updates/netscaler-adc-and-netscaler-gateway-security-bulletin-for-cve-2026-88771-through-cve-2026-88778"
+    },
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697096"
+    },
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/external/article/CTX694799/steps-to-take-if-netscaler-adc-is-suspec.html"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-88772",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-88772",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-88772/",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2026-88771",
+   "vendorProject": "Citrix",
+   "product": "NetScaler",
+   "vulnerabilityName": "Citrix NetScaler Improper Input Validation Vulnerability",
+   "dateAdded": "2026-09-27",
+   "dueDate": "2026-09-30",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "Running the provided IOCs in the NetScaler console may help identify indicators of exploitation. Customers must conduct forensic triage as directed by BOD 26‑04 and follow Citrix’s published guidance for mitigations. For more information, please see",
+     "url": "https://community.citrix.com/techzone-blogs/110_security-updates/netscaler-adc-and-netscaler-gateway-security-bulletin-for-cve-2026-88771-through-cve-2026-88778"
+    },
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697096"
+    },
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/external/article/CTX694799/steps-to-take-if-netscaler-adc-is-suspec.html"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-88771",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-88771",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-88771/",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2026-94127",
+   "vendorProject": "F5",
+   "product": "BIG-IP APM",
+   "vulnerabilityName": "F5 BIG-IP APM Heap-based Buffer Overflow Vulnerability",
+   "dateAdded": "2026-09-22",
+   "dueDate": "2026-09-25",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "For temporary mitigation to allow for proactive forensic triage, apply the vendor-provided iRule. Once completed, install the final vendor patch as soon as possible. For more information please see",
+     "url": "https://my.f5.com/manage/s/article/K000162605"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-94127",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-94127",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-94127/",
+    "vendorPage": "https://astropunch.shop/kev/f5/",
+    "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
+   }
+  },
+  {
+   "cveID": "CVE-2026-93616",
+   "vendorProject": "Check Point",
+   "product": "Multiple Products",
+   "vulnerabilityName": "Check Point Multiple Products Path Traversal Vulnerability",
+   "dateAdded": "2026-09-22",
+   "dueDate": "2026-09-25",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "support.checkpoint.com",
+     "url": "https://support.checkpoint.com/results/sk/sk1000171/"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-93616",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-93616",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-93616/",
+    "vendorPage": "https://astropunch.shop/kev/check-point/",
+    "vendorPsirt": "https://advisories.checkpoint.com/advisories/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-85102",
+   "vendorProject": "Check Point",
+   "product": "Multiple Products",
+   "vulnerabilityName": "Check Point Multiple Products Improper Certificate Validation Vulnerability",
+   "dateAdded": "2026-09-22",
+   "dueDate": "2026-09-25",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "support.checkpoint.com",
+     "url": "https://support.checkpoint.com/results/sk/sk1000117"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-85102",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-85102",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-85102/",
+    "vendorPage": "https://astropunch.shop/kev/check-point/",
+    "vendorPsirt": "https://advisories.checkpoint.com/advisories/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-20079",
+   "vendorProject": "Cisco",
+   "product": "Secure Firewall Management Center (FMC) and Security Cloud Control (SCC) Firewall Management",
+   "vulnerabilityName": "Cisco Firewall Management Center Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+   "dateAdded": "2026-09-09",
+   "dueDate": "2026-09-12",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-onprem-fmc-authbypass-5JPp45V2"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-20079",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-20079",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-20079/",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2026-19490",
+   "vendorProject": "Citrix",
+   "product": "NetScaler",
+   "vulnerabilityName": "Citrix NetScaler Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+   "dateAdded": "2026-09-09",
+   "dueDate": "2026-09-12",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/external/article/CTX696939/netscaler-adc-and-netscaler-gateway-secu.html"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-19490",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-19490",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2025-25249",
+   "vendorProject": "Fortinet",
+   "product": "Multiple Products",
+   "vulnerabilityName": "Fortinet Multiple Products Heap-based Buffer Overflow Vulnerability",
+   "dateAdded": "2026-09-09",
+   "dueDate": "2026-09-12",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-25-084"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-25249",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-25249",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-83549",
+   "vendorProject": "SonicWall",
+   "product": "SMA1000 Appliances",
+   "vulnerabilityName": "SonicWall SMA1000 Appliances OS Command Injection Vulnerability",
+   "dateAdded": "2026-09-02",
+   "dueDate": "2026-09-05",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "psirt.global.sonicwall.com",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0016"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-83549",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-83549",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-83548",
+   "vendorProject": "SonicWall",
+   "product": "SMA1000 Appliances",
+   "vulnerabilityName": "SonicWall SMA1000 Appliances Server-Side Request Forgery Vulnerability",
+   "dateAdded": "2026-09-02",
+   "dueDate": "2026-09-05",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "psirt.global.sonicwall.com",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0016"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-83548",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-83548",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-8452",
+   "vendorProject": "Citrix",
+   "product": "NetScaler ADC and NetScaler Gateway",
+   "vulnerabilityName": "Citrix NetScaler ADC and NetScaler Gateway Improper Restriction of Operations within the Bounds of a Memory Buffer Vulnerability",
+   "dateAdded": "2026-08-26",
+   "dueDate": "2026-08-29",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX696604"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-8452",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-8452",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2026-20349",
+   "vendorProject": "Cisco",
+   "product": "Secure Firewall Adaptive Security Appliance (ASA) and Secure Firewall Threat Defense (FTD)",
+   "vulnerabilityName": "Cisco Secure Firewall Adaptive Security Appliance (ASA) and Secure Firewall Threat Defense (FTD) Heap Inspection Vulnerability",
+   "dateAdded": "2026-08-11",
+   "dueDate": "2026-08-14",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-dos-dzv4mQFF"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-20349",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-20349",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2026-20316",
+   "vendorProject": "Cisco",
+   "product": "Secure Firewall Management Center (FMC)",
+   "vulnerabilityName": "Cisco Secure Firewall Management Center Use of Hard-coded Password Vulnerability",
+   "dateAdded": "2026-07-29",
+   "dueDate": "2026-08-01",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-fmc-static-cred-BET3Cjh"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-20316",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-20316",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2025-68686",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS",
+   "vulnerabilityName": "Fortinet FortiOS Exposure of Sensitive Information to an Unauthorized Actor Vulnerability",
+   "dateAdded": "2026-07-27",
+   "dueDate": "2026-08-10",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-25-934"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-68686",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-68686",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-39808",
+   "vendorProject": "Fortinet",
+   "product": "FortiSandbox",
+   "vulnerabilityName": "Fortinet FortiSandbox OS Command Injection Vulnerability",
+   "dateAdded": "2026-07-16",
+   "dueDate": "2026-07-19",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-100"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-39808",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-39808",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-25089",
+   "vendorProject": "Fortinet",
+   "product": "FortiSandbox",
+   "vulnerabilityName": "Fortinet FortiSandbox OS Command Injection Vulnerability",
+   "dateAdded": "2026-07-16",
+   "dueDate": "2026-07-19",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-141"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-25089",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-25089",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-15410",
+   "vendorProject": "SonicWall",
+   "product": "SMA1000 Appliances",
+   "vulnerabilityName": "SonicWall SMA1000 Appliances Code Injection Vulnerability",
+   "dateAdded": "2026-07-14",
+   "dueDate": "2026-07-17",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "psirt.global.sonicwall.com",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0008"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-15410",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-15410",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-15409",
+   "vendorProject": "SonicWall",
+   "product": "SMA1000 Appliances",
+   "vulnerabilityName": "SonicWall SMA1000 Appliances Server-Side Request Forgery Vulnerability",
+   "dateAdded": "2026-07-14",
+   "dueDate": "2026-07-17",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "psirt.global.sonicwall.com",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0008"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-15409",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-15409",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-50751",
+   "vendorProject": "Check Point",
+   "product": "Security Gateway",
+   "vulnerabilityName": "Check Point Security Gateway Improper Authentication Vulnerability",
+   "dateAdded": "2026-06-08",
+   "dueDate": "2026-06-11",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "blog.checkpoint.com",
+     "url": "https://blog.checkpoint.com/security/check-point-releases-important-hotfix-for-vulnerabilities-in-deprecated-ikev1-vpn-protocol/"
+    },
+    {
+     "label": "support.checkpoint.com",
+     "url": "https://support.checkpoint.com/results/sk/sk185033?_gl=1*1wqeqhc*_gcl_au*MTI1MzE5MjI2LjE3ODA5MzQ1NTM."
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-50751",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-50751",
+    "vendorPage": "https://astropunch.shop/kev/check-point/",
+    "vendorPsirt": "https://advisories.checkpoint.com/advisories/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-0257",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Authentication Bypass Vulnerability",
+   "dateAdded": "2026-05-29",
+   "dueDate": "2026-06-01",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2026-0257"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-0257",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-0257",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-0300",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Out-of-bounds Write Vulnerability",
+   "dateAdded": "2026-05-06",
+   "dueDate": "2026-05-09",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable. Until the vendor releases an official fix, the following workaround should be implemented:  - Restrict User-ID Authentication Portal access to only trusted zones.  - Disable User-ID Authentication Portal if not required. 5/13/2026: Palo Alto has released a variety of patches. If these are relevant to your environment, please apply the designated patch.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2026-0300"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-0300",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-0300",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-21643",
+   "vendorProject": "Fortinet",
+   "product": "FortiClient EMS",
+   "vulnerabilityName": "Fortinet FortiClient EMS SQL Injection Vulnerability",
+   "dateAdded": "2026-04-13",
+   "dueDate": "2026-04-16",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-25-1142"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-21643",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-21643",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-35616",
+   "vendorProject": "Fortinet",
+   "product": "FortiClient EMS",
+   "vulnerabilityName": "Fortinet FortiClient EMS Improper Access Control Vulnerability",
+   "dateAdded": "2026-04-06",
+   "dueDate": "2026-04-09",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "Please adhere to Fortinet's guidelines to assess exposure and mitigate risks. Check for signs of potential compromise on all internet accessible Fortinet products affected by this vulnerability. Apply any final mitigations provided by the vendor as soon as they become available. For more information please see",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-099"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-35616",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-35616",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-3055",
+   "vendorProject": "Citrix",
+   "product": "NetScaler",
+   "vulnerabilityName": "Citrix NetScaler Out-of-Bounds Read Vulnerability",
+   "dateAdded": "2026-03-30",
+   "dueDate": "2026-04-02",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX696300&articleURL=NetScaler_ADC_and_NetScaler_Gateway_Security_Bulletin_for_CVE_2026_3055_and_CVE_2026_4368"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-3055",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-3055",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2025-53521",
+   "vendorProject": "F5",
+   "product": "BIG-IP",
+   "vulnerabilityName": "F5 BIG-IP Stack-Based Buffer Overflow Vulnerability",
+   "dateAdded": "2026-03-27",
+   "dueDate": "2026-03-30",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "Please adhere to F5’s guidelines to assess exposure and mitigate risks. Check for signs of potential compromise on all internet accessible F5 products affected by this vulnerability. For more information please see",
+     "url": "https://my.f5.com/manage/s/article/K000156741"
+    },
+    {
+     "label": "my.f5.com",
+     "url": "https://my.f5.com/manage/s/article/K000160486"
+    },
+    {
+     "label": "my.f5.com",
+     "url": "https://my.f5.com/manage/s/article/K11438344"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-53521",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-53521",
+    "vendorPage": "https://astropunch.shop/kev/f5/",
+    "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
+   }
+  },
+  {
+   "cveID": "CVE-2026-20131",
+   "vendorProject": "Cisco",
+   "product": "Secure Firewall Management Center (FMC)",
+   "vulnerabilityName": "Cisco Secure Firewall Management Center (FMC) Software and Cisco Security Cloud Control (SCC) Firewall Management Deserialization of Untrusted Data Vulnerability",
+   "dateAdded": "2026-03-19",
+   "dueDate": "2026-03-22",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-fmc-rce-NKhnULJh"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-20131",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-20131",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2026-24858",
+   "vendorProject": "Fortinet",
+   "product": "Multiple Products",
+   "vulnerabilityName": "Fortinet Multiple Products Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+   "dateAdded": "2026-01-27",
+   "dueDate": "2026-01-30",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "Please adhere to Fortinet's guidelines to assess exposure and mitigate risks. Check for signs of potential compromise on all internet accessible Fortinet products affected by this vulnerability. Apply any final mitigations provided by the vendor as soon as they become available. For more information please see",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-060"
+    },
+    {
+     "label": "www.fortinet.com",
+     "url": "https://www.fortinet.com/blog/psirt-blogs/analysis-of-sso-abuse-on-fortios"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-24858",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-24858",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2025-14733",
+   "vendorProject": "WatchGuard",
+   "product": "Firebox",
+   "vulnerabilityName": "WatchGuard Firebox Out of Bounds Write Vulnerability",
+   "dateAdded": "2025-12-19",
+   "dueDate": "2025-12-26",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "Check for signs of potential compromise on all internet accessible instances after applying mitigations. For more information please see",
+     "url": "https://www.watchguard.com/wgrd-psirt/advisory/wgsa-2025-00027"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-14733",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-14733",
+    "vendorPage": "https://astropunch.shop/kev/watchguard/",
+    "vendorPsirt": "https://psirt.watchguard.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2025-40602",
+   "vendorProject": "SonicWall",
+   "product": "SMA1000 appliance",
+   "vulnerabilityName": "SonicWall SMA1000 Missing Authorization Vulnerability",
+   "dateAdded": "2025-12-17",
+   "dueDate": "2025-12-24",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable",
+   "vendorAdvisories": [
+    {
+     "label": "Check for signs of potential compromise on all internet accessible SonicWall SMA1000 instances after applying mitigations. For more information please see",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2025-0019"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-40602",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-40602",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2025-59718",
+   "vendorProject": "Fortinet",
+   "product": "Multiple Products",
+   "vulnerabilityName": "Fortinet Multiple Products Improper Verification of Cryptographic Signature Vulnerability",
+   "dateAdded": "2025-12-16",
+   "dueDate": "2025-12-23",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-25-647"
+    },
+    {
+     "label": "docs.fortinet.com",
+     "url": "https://docs.fortinet.com/upgrade-tool/fortigate"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-59718",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-59718",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2025-58034",
+   "vendorProject": "Fortinet",
+   "product": "FortiWeb",
+   "vulnerabilityName": "Fortinet FortiWeb OS Command Injection Vulnerability",
+   "dateAdded": "2025-11-18",
+   "dueDate": "2025-11-25",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-25-513"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-58034",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-58034",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2025-64446",
+   "vendorProject": "Fortinet",
+   "product": "FortiWeb",
+   "vulnerabilityName": "Fortinet FortiWeb Path Traversal Vulnerability",
+   "dateAdded": "2025-11-14",
+   "dueDate": "2025-11-21",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "www.fortiguard.com",
+     "url": "https://www.fortiguard.com/psirt/FG-IR-25-910"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-64446",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-64446",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2025-9242",
+   "vendorProject": "WatchGuard",
+   "product": "Firebox",
+   "vulnerabilityName": "WatchGuard Firebox Out-of-Bounds Write Vulnerability",
+   "dateAdded": "2025-11-12",
+   "dueDate": "2025-12-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "www.watchguard.com",
+     "url": "https://www.watchguard.com/wgrd-psirt/advisory/wgsa-2025-00015"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-9242",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-9242",
+    "vendorPage": "https://astropunch.shop/kev/watchguard/",
+    "vendorPsirt": "https://psirt.watchguard.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2015-7755",
+   "vendorProject": "Juniper",
+   "product": "ScreenOS",
+   "vulnerabilityName": "Juniper ScreenOS Improper Authentication Vulnerability",
+   "dateAdded": "2025-10-02",
+   "dueDate": "2025-10-23",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "supportportal.juniper.net",
+     "url": "https://supportportal.juniper.net/s/article/2015-12-Out-of-Cycle-Security-Bulletin-ScreenOS-Multiple-Security-issues-with-ScreenOS-CVE-2015-7755-CVE-2015-7756"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2015-7755",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2015-7755",
+    "vendorPage": "https://astropunch.shop/kev/juniper/",
+    "vendorPsirt": "https://advisory.juniper.net/"
+   }
+  },
+  {
+   "cveID": "CVE-2025-20362",
+   "vendorProject": "Cisco",
+   "product": "Secure Firewall Adaptive Security Appliance and Secure Firewall Threat Defense",
+   "vulnerabilityName": "Cisco Secure Firewall Adaptive Security (ASA) Appliance and Secure Firewall Threat Defense (FTD) Missing Authorization Vulnerability",
+   "dateAdded": "2025-09-25",
+   "dueDate": "2025-09-26",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "The KEV due date refers to the deadline by which FCEB agencies are expected to review and begin implementing the guidance outlined in Emergency Directive (ED) 25-03 (URL listed below in Notes). Agencies must follow the mitigation steps provided by CISA (URL listed below in Notes) and vendor’s instructions (URL listed below in Notes). Adhere to the applicable BOD 22-01 guidance for cloud services or discontinue use of the product if mitigations are not available.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/resources/asa_ftd_continued_attacks"
+    },
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/private/resources/asa_ftd_continued_attacks#Details"
+    },
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-webvpn-YROOTUW"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-20362",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-20362",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2025-20333",
+   "vendorProject": "Cisco",
+   "product": "Secure Firewall Adaptive Security Appliance and Secure Firewall Threat Defense",
+   "vulnerabilityName": "Cisco Secure Firewall Adaptive Security Appliance (ASA) and Secure Firewall Threat Defense (FTD) Buffer Overflow Vulnerability",
+   "dateAdded": "2025-09-25",
+   "dueDate": "2025-09-26",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "The KEV due date refers to the deadline by which FCEB agencies are expected to review and begin implementing the guidance outlined in Emergency Directive (ED) 25-03 (URL listed below in Notes). Agencies must follow the mitigation steps provided by CISA (URL listed below in Notes) and vendor’s instructions (URL listed below in Notes). Adhere to the applicable BOD 22-01 guidance for cloud services or discontinue use of the product if mitigations are not available.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/resources/asa_ftd_continued_attacks"
+    },
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/private/resources/asa_ftd_continued_attacks#Details"
+    },
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-webvpn-z5xP8EUB"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-20333",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-20333",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2025-7775",
+   "vendorProject": "Citrix",
+   "product": "NetScaler",
+   "vulnerabilityName": "Citrix NetScaler Memory Overflow Vulnerability",
+   "dateAdded": "2025-08-26",
+   "dueDate": "2025-08-28",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX694938"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-7775",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-7775",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2025-25257",
+   "vendorProject": "Fortinet",
+   "product": "FortiWeb",
+   "vulnerabilityName": "Fortinet FortiWeb SQL Injection Vulnerability",
+   "dateAdded": "2025-07-18",
+   "dueDate": "2025-08-08",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-25-151"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-25257",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-25257",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2025-5777",
+   "vendorProject": "Citrix",
+   "product": "NetScaler ADC and Gateway",
+   "vulnerabilityName": "Citrix NetScaler ADC and Gateway Out-of-Bounds Read Vulnerability",
+   "dateAdded": "2025-07-10",
+   "dueDate": "2025-07-11",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX693420"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-5777",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-5777",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2025-6543",
+   "vendorProject": "Citrix",
+   "product": "NetScaler ADC and Gateway",
+   "vulnerabilityName": "Citrix NetScaler ADC and Gateway Buffer Overflow Vulnerability",
+   "dateAdded": "2025-06-30",
+   "dueDate": "2025-07-21",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX694788"
+    },
+    {
+     "label": "www.netscaler.com",
+     "url": "https://www.netscaler.com/blog/news/netscaler-critical-security-updates-for-cve-2025-6543-and-cve-2025-5777/"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-6543",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-6543",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2019-6693",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS",
+   "vulnerabilityName": "Fortinet FortiOS Use of Hard-Coded Credentials Vulnerability",
+   "dateAdded": "2025-06-25",
+   "dueDate": "2025-07-16",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.com",
+     "url": "https://fortiguard.com/advisory/FG-IR-19-007"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2019-6693",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2019-6693",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2025-32756",
+   "vendorProject": "Fortinet",
+   "product": "Multiple Products",
+   "vulnerabilityName": "Fortinet Multiple Products Stack-Based Buffer Overflow Vulnerability",
+   "dateAdded": "2025-05-14",
+   "dueDate": "2025-06-04",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-25-254"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-32756",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-32756",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2023-44221",
+   "vendorProject": "SonicWall",
+   "product": "SMA100 Appliances",
+   "vulnerabilityName": "SonicWall SMA100 Appliances OS Command Injection Vulnerability",
+   "dateAdded": "2025-05-01",
+   "dueDate": "2025-05-22",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "psirt.global.sonicwall.com",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2023-0018"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-44221",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-44221",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2021-20035",
+   "vendorProject": "SonicWall",
+   "product": "SMA100 Appliances",
+   "vulnerabilityName": "SonicWall SMA100 Appliances OS Command Injection Vulnerability",
+   "dateAdded": "2025-04-16",
+   "dueDate": "2025-05-07",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "psirt.global.sonicwall.com",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2021-0022"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-20035",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-20035",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2025-22457",
+   "vendorProject": "Ivanti",
+   "product": "Connect Secure, Policy Secure, and ZTA Gateways",
+   "vulnerabilityName": "Ivanti Connect Secure, Policy Secure, and ZTA Gateways Stack-Based Buffer Overflow Vulnerability",
+   "dateAdded": "2025-04-04",
+   "dueDate": "2025-04-11",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations as set forth in the CISA instructions linked below.",
+   "vendorAdvisories": [
+    {
+     "label": "Additional References",
+     "url": "https://forums.ivanti.com/s/article/April-Security-Advisory-Ivanti-Connect-Secure-Policy-Secure-ZTA-Gateways-CVE-2025-22457"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-22457",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-22457",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2025-24472",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS and FortiProxy",
+   "vulnerabilityName": "Fortinet FortiOS and FortiProxy Authentication Bypass Vulnerability",
+   "dateAdded": "2025-03-18",
+   "dueDate": "2025-04-08",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-535"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-24472",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-24472",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2025-21590",
+   "vendorProject": "Juniper",
+   "product": "Junos OS",
+   "vulnerabilityName": "Juniper Junos OS Improper Isolation or Compartmentalization Vulnerability",
+   "dateAdded": "2025-03-13",
+   "dueDate": "2025-04-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions, follow applicable BOD 22-01 guidance for cloud services, or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "supportportal.juniper.net",
+     "url": "https://supportportal.juniper.net/s/article/2025-03-Out-of-Cycle-Security-Bulletin-Junos-OS-A-local-attacker-with-shell-access-can-execute-arbitrary-code-CVE-2025-21590?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-21590",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-21590",
+    "vendorPage": "https://astropunch.shop/kev/juniper/",
+    "vendorPsirt": "https://advisory.juniper.net/"
+   }
+  },
+  {
+   "cveID": "CVE-2025-0111",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS File Read Vulnerability",
+   "dateAdded": "2025-02-20",
+   "dueDate": "2025-03-13",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2025-0111"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-0111",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-0111",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2025-0108",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Authentication Bypass Vulnerability",
+   "dateAdded": "2025-02-18",
+   "dueDate": "2025-03-11",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2025-0108"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-0108",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-0108",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2024-53704",
+   "vendorProject": "SonicWall",
+   "product": "SonicOS",
+   "vulnerabilityName": "SonicWall SonicOS SSLVPN Improper Authentication Vulnerability",
+   "dateAdded": "2025-02-18",
+   "dueDate": "2025-03-11",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "psirt.global.sonicwall.com",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2025-0003"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-53704",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-53704",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2025-23006",
+   "vendorProject": "SonicWall",
+   "product": "SMA1000 Appliances",
+   "vulnerabilityName": "SonicWall SMA1000 Appliances Deserialization Vulnerability",
+   "dateAdded": "2025-01-24",
+   "dueDate": "2025-02-14",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "psirt.global.sonicwall.com",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2025-0002"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-23006",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-23006",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2024-55591",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS and FortiProxy",
+   "vulnerabilityName": "Fortinet FortiOS and FortiProxy Authentication Bypass Vulnerability",
+   "dateAdded": "2025-01-14",
+   "dueDate": "2025-01-21",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-535"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-55591",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-55591",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2025-0282",
+   "vendorProject": "Ivanti",
+   "product": "Connect Secure, Policy Secure, and ZTA Gateways",
+   "vulnerabilityName": "Ivanti Connect Secure, Policy Secure, and ZTA Gateways Stack-Based Buffer Overflow Vulnerability",
+   "dateAdded": "2025-01-08",
+   "dueDate": "2025-01-15",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations as set forth in the CISA instructions linked below to include conducting hunt activities, taking remediation actions if applicable, and applying updates prior to returning a device to service.",
+   "vendorAdvisories": [
+    {
+     "label": "CISA Mitigation Instructions: https://www.cisa.gov/cisa-mitigation-instructions-CVE-2025-0282 Additional References",
+     "url": "https://forums.ivanti.com/s/article/Security-Advisory-Ivanti-Connect-Secure-Policy-Secure-ZTA-Gateways-CVE-2025-0282-CVE-2025-0283"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-0282",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-0282",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2024-3393",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Malicious DNS Packet Vulnerability",
+   "dateAdded": "2024-12-30",
+   "dueDate": "2025-01-20",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2024-3393"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-3393",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-3393",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2024-9474",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Management Interface OS Command Injection Vulnerability",
+   "dateAdded": "2024-11-18",
+   "dueDate": "2024-12-09",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable. Additionally, the management interfaces for affected devices should not be exposed to untrusted networks, including the internet.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2024-9474"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-9474",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-9474",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2024-0012",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Management Interface Authentication Bypass Vulnerability",
+   "dateAdded": "2024-11-18",
+   "dueDate": "2024-12-09",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable. Additionally, management interface for affected devices should not be exposed to untrusted networks, including the internet.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2024-0012"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-0012",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-0012",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2024-9465",
+   "vendorProject": "Palo Alto Networks",
+   "product": "Expedition",
+   "vulnerabilityName": "Palo Alto Networks Expedition SQL Injection Vulnerability",
+   "dateAdded": "2024-11-14",
+   "dueDate": "2024-12-05",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/PAN-SA-2024-0010"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-9465",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-9465",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2024-9463",
+   "vendorProject": "Palo Alto Networks",
+   "product": "Expedition",
+   "vulnerabilityName": "Palo Alto Networks Expedition OS Command Injection Vulnerability",
+   "dateAdded": "2024-11-14",
+   "dueDate": "2024-12-05",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/PAN-SA-2024-0010"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-9463",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-9463",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2014-2120",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance (ASA)",
+   "vulnerabilityName": "Cisco Adaptive Security Appliance (ASA) Cross-Site Scripting (XSS) Vulnerability",
+   "dateAdded": "2024-11-12",
+   "dueDate": "2024-12-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-CVE-2014-2120"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2014-2120",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2014-2120",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2024-5910",
+   "vendorProject": "Palo Alto Networks",
+   "product": "Expedition",
+   "vulnerabilityName": "Palo Alto Networks Expedition Missing Authentication Vulnerability",
+   "dateAdded": "2024-11-07",
+   "dueDate": "2024-11-28",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2024-5910"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-5910",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-5910",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2024-20481",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance (ASA) and Firepower Threat Defense (FTD)",
+   "vulnerabilityName": "Cisco ASA and FTD Denial-of-Service Vulnerability",
+   "dateAdded": "2024-10-24",
+   "dueDate": "2024-11-14",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-bf-dos-vDZhLqrW"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-20481",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-20481",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2024-47575",
+   "vendorProject": "Fortinet",
+   "product": "FortiManager",
+   "vulnerabilityName": "Fortinet FortiManager Missing Authentication Vulnerability",
+   "dateAdded": "2024-10-23",
+   "dueDate": "2024-11-13",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-423"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-47575",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-47575",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2024-23113",
+   "vendorProject": "Fortinet",
+   "product": "Multiple Products",
+   "vulnerabilityName": "Fortinet Multiple Products Format String Vulnerability",
+   "dateAdded": "2024-10-09",
+   "dueDate": "2024-10-30",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "www.fortiguard.com",
+     "url": "https://www.fortiguard.com/psirt/FG-IR-24-029"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-23113",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-23113",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2024-40766",
+   "vendorProject": "SonicWall",
+   "product": "SonicOS",
+   "vulnerabilityName": "SonicWall SonicOS Improper Access Control Vulnerability",
+   "dateAdded": "2024-09-09",
+   "dueDate": "2024-09-30",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "psirt.global.sonicwall.com",
+     "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2024-0015"
+    },
+    {
+     "label": "www.sonicwall.com",
+     "url": "https://www.sonicwall.com/support/notices/gen-7-and-newer-sonicwall-firewalls-sslvpn-recent-threat-activity/kA1VN0000000RDG0A2"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-40766",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-40766",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2024-24919",
+   "vendorProject": "Check Point",
+   "product": "Quantum Security Gateways",
+   "vulnerabilityName": "Check Point Quantum Security Gateways Information Disclosure Vulnerability",
+   "dateAdded": "2024-05-30",
+   "dueDate": "2024-06-20",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "support.checkpoint.com",
+     "url": "https://support.checkpoint.com/results/sk/sk182336"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-24919",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-24919",
+    "vendorPage": "https://astropunch.shop/kev/check-point/",
+    "vendorPsirt": "https://advisories.checkpoint.com/advisories/"
+   }
+  },
+  {
+   "cveID": "CVE-2024-20359",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance (ASA) and Firepower Threat Defense (FTD)",
+   "vulnerabilityName": "Cisco ASA and FTD Privilege Escalation Vulnerability",
+   "dateAdded": "2024-04-24",
+   "dueDate": "2024-05-01",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-persist-rce-FLsNXF4h"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-20359",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-20359",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2024-20353",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance (ASA) and Firepower Threat Defense (FTD)",
+   "vulnerabilityName": "Cisco ASA and FTD Denial of Service Vulnerability",
+   "dateAdded": "2024-04-24",
+   "dueDate": "2024-05-01",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-websrvs-dos-X8gNucD2"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-20353",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-20353",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2024-3400",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Command Injection Vulnerability",
+   "dateAdded": "2024-04-12",
+   "dueDate": "2024-04-19",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions as they become available. Otherwise, users with vulnerable versions of affected devices should enable Threat Prevention IDs available from the vendor. See the vendor bulletin for more details and a patch release schedule.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2024-3400"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-3400",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-3400",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2023-48788",
+   "vendorProject": "Fortinet",
+   "product": "FortiClient EMS",
+   "vulnerabilityName": "Fortinet FortiClient EMS SQL Injection Vulnerability",
+   "dateAdded": "2024-03-25",
+   "dueDate": "2024-04-15",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "www.fortiguard.com",
+     "url": "https://www.fortiguard.com/psirt/FG-IR-24-007"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-48788",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-48788",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2020-3259",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance (ASA) and Firepower Threat Defense (FTD)",
+   "vulnerabilityName": "Cisco ASA and FTD Information Disclosure Vulnerability",
+   "dateAdded": "2024-02-15",
+   "dueDate": "2024-03-07",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "tools.cisco.com",
+     "url": "https://tools.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-info-disclose-9eJtycMB"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-3259",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-3259",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2024-21762",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS",
+   "vulnerabilityName": "Fortinet FortiOS Out-of-Bound Write Vulnerability",
+   "dateAdded": "2024-02-09",
+   "dueDate": "2024-02-16",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "fortiguard.fortinet.com",
+     "url": "https://fortiguard.fortinet.com/psirt/FG-IR-24-015"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-21762",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-21762",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2024-21893",
+   "vendorProject": "Ivanti",
+   "product": "Connect Secure, Policy Secure, and Neurons",
+   "vulnerabilityName": "Ivanti Connect Secure, Policy Secure, and Neurons Server-Side Request Forgery (SSRF) Vulnerability",
+   "dateAdded": "2024-01-31",
+   "dueDate": "2024-02-02",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "forums.ivanti.com",
+     "url": "https://forums.ivanti.com/s/article/KB-CVE-2023-46805-Authentication-Bypass-CVE-2024-21887-Command-Injection-for-Ivanti-Connect-Secure-and-Ivanti-Policy-Secure-Gateways?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-21893",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-21893",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2023-6549",
+   "vendorProject": "Citrix",
+   "product": "NetScaler ADC and NetScaler Gateway",
+   "vulnerabilityName": "Citrix NetScaler ADC and NetScaler Gateway Buffer Overflow Vulnerability",
+   "dateAdded": "2024-01-17",
+   "dueDate": "2024-02-07",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/article/CTX584986/netscaler-adc-and-netscaler-gateway-security-bulletin-for-cve20236548-and-cve20236549"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-6549",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-6549",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2023-6548",
+   "vendorProject": "Citrix",
+   "product": "NetScaler ADC and NetScaler Gateway",
+   "vulnerabilityName": "Citrix NetScaler ADC and NetScaler Gateway Code Injection Vulnerability",
+   "dateAdded": "2024-01-17",
+   "dueDate": "2024-01-24",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/article/CTX584986/netscaler-adc-and-netscaler-gateway-security-bulletin-for-cve20236548-and-cve20236549"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-6548",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-6548",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2024-21887",
+   "vendorProject": "Ivanti",
+   "product": "Connect Secure and Policy Secure",
+   "vulnerabilityName": "Ivanti Connect Secure and Policy Secure Command Injection Vulnerability",
+   "dateAdded": "2024-01-10",
+   "dueDate": "2024-01-22",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "Please apply mitigations per vendor instructions. For more information, please see",
+     "url": "https://forums.ivanti.com/s/article/KB-CVE-2023-46805-Authentication-Bypass-CVE-2024-21887-Command-Injection-for-Ivanti-Connect-Secure-and-Ivanti-Policy-Secure-Gateways?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2024-21887",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-21887",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2023-46805",
+   "vendorProject": "Ivanti",
+   "product": "Connect Secure and Policy Secure",
+   "vulnerabilityName": "Ivanti Connect Secure and Policy Secure Authentication Bypass Vulnerability",
+   "dateAdded": "2024-01-10",
+   "dueDate": "2024-01-22",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "Please apply mitigations per vendor instructions. For more information, please see",
+     "url": "https://forums.ivanti.com/s/article/KB-CVE-2023-46805-Authentication-Bypass-CVE-2024-21887-Command-Injection-for-Ivanti-Connect-Secure-and-Ivanti-Policy-Secure-Gateways?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-46805",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-46805",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2023-36851",
+   "vendorProject": "Juniper",
+   "product": "Junos OS",
+   "vulnerabilityName": "Juniper Junos OS SRX Series Missing Authentication for Critical Function Vulnerability",
+   "dateAdded": "2023-11-13",
+   "dueDate": "2023-11-17",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "supportportal.juniper.net",
+     "url": "https://supportportal.juniper.net/s/article/2023-08-Out-of-Cycle-Security-Bulletin-Junos-OS-SRX-Series-and-EX-Series-Multiple-vulnerabilities-in-J-Web-can-be-combined-to-allow-a-preAuth-Remote-Code-Execution?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-36851",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-36851",
+    "vendorPage": "https://astropunch.shop/kev/juniper/",
+    "vendorPsirt": "https://advisory.juniper.net/"
+   }
+  },
+  {
+   "cveID": "CVE-2023-36847",
+   "vendorProject": "Juniper",
+   "product": "Junos OS",
+   "vulnerabilityName": "Juniper Junos OS EX Series Missing Authentication for Critical Function Vulnerability",
+   "dateAdded": "2023-11-13",
+   "dueDate": "2023-11-17",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "supportportal.juniper.net",
+     "url": "https://supportportal.juniper.net/s/article/2023-08-Out-of-Cycle-Security-Bulletin-Junos-OS-SRX-Series-and-EX-Series-Multiple-vulnerabilities-in-J-Web-can-be-combined-to-allow-a-preAuth-Remote-Code-Execution?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-36847",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-36847",
+    "vendorPage": "https://astropunch.shop/kev/juniper/",
+    "vendorPsirt": "https://advisory.juniper.net/"
+   }
+  },
+  {
+   "cveID": "CVE-2023-36846",
+   "vendorProject": "Juniper",
+   "product": "Junos OS",
+   "vulnerabilityName": "Juniper Junos OS SRX Series Missing Authentication for Critical Function Vulnerability",
+   "dateAdded": "2023-11-13",
+   "dueDate": "2023-11-17",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "supportportal.juniper.net",
+     "url": "https://supportportal.juniper.net/s/article/2023-08-Out-of-Cycle-Security-Bulletin-Junos-OS-SRX-Series-and-EX-Series-Multiple-vulnerabilities-in-J-Web-can-be-combined-to-allow-a-preAuth-Remote-Code-Execution?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-36846",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-36846",
+    "vendorPage": "https://astropunch.shop/kev/juniper/",
+    "vendorPsirt": "https://advisory.juniper.net/"
+   }
+  },
+  {
+   "cveID": "CVE-2023-36845",
+   "vendorProject": "Juniper",
+   "product": "Junos OS",
+   "vulnerabilityName": "Juniper Junos OS EX Series and SRX Series PHP External Variable Modification Vulnerability",
+   "dateAdded": "2023-11-13",
+   "dueDate": "2023-11-17",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "supportportal.juniper.net",
+     "url": "https://supportportal.juniper.net/s/article/2023-08-Out-of-Cycle-Security-Bulletin-Junos-OS-SRX-Series-and-EX-Series-Multiple-vulnerabilities-in-J-Web-can-be-combined-to-allow-a-preAuth-Remote-Code-Execution?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-36845",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-36845",
+    "vendorPage": "https://astropunch.shop/kev/juniper/",
+    "vendorPsirt": "https://advisory.juniper.net/"
+   }
+  },
+  {
+   "cveID": "CVE-2023-36844",
+   "vendorProject": "Juniper",
+   "product": "Junos OS",
+   "vulnerabilityName": "Juniper Junos OS EX Series PHP External Variable Modification Vulnerability",
+   "dateAdded": "2023-11-13",
+   "dueDate": "2023-11-17",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "supportportal.juniper.net",
+     "url": "https://supportportal.juniper.net/s/article/2023-08-Out-of-Cycle-Security-Bulletin-Junos-OS-SRX-Series-and-EX-Series-Multiple-vulnerabilities-in-J-Web-can-be-combined-to-allow-a-preAuth-Remote-Code-Execution?language=en_US"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-36844",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-36844",
+    "vendorPage": "https://astropunch.shop/kev/juniper/",
+    "vendorPsirt": "https://advisory.juniper.net/"
+   }
+  },
+  {
+   "cveID": "CVE-2023-46748",
+   "vendorProject": "F5",
+   "product": "BIG-IP Configuration Utility",
+   "vulnerabilityName": "F5 BIG-IP Configuration Utility SQL Injection Vulnerability",
+   "dateAdded": "2023-10-31",
+   "dueDate": "2023-11-21",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "my.f5.com",
+     "url": "https://my.f5.com/manage/s/article/K000137365"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-46748",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-46748",
+    "vendorPage": "https://astropunch.shop/kev/f5/",
+    "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
+   }
+  },
+  {
+   "cveID": "CVE-2023-46747",
+   "vendorProject": "F5",
+   "product": "BIG-IP Configuration Utility",
+   "vulnerabilityName": "F5 BIG-IP Configuration Utility Authentication Bypass Vulnerability",
+   "dateAdded": "2023-10-31",
+   "dueDate": "2023-11-21",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "my.f5.com",
+     "url": "https://my.f5.com/manage/s/article/K000137353"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-46747",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-46747",
+    "vendorPage": "https://astropunch.shop/kev/f5/",
+    "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
+   }
+  },
+  {
+   "cveID": "CVE-2023-4966",
+   "vendorProject": "Citrix",
+   "product": "NetScaler ADC and NetScaler Gateway",
+   "vulnerabilityName": "Citrix NetScaler ADC and NetScaler Gateway Buffer Overflow Vulnerability",
+   "dateAdded": "2023-10-18",
+   "dueDate": "2023-11-08",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations and kill all active and persistent sessions per vendor instructions [https://www.netscaler.com/blog/news/cve-2023-4966-critical-security-update-now-available-for-netscaler-adc-and-netscaler-gateway/] OR discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "www.netscaler.com",
+     "url": "https://www.netscaler.com/blog/news/cve-2023-4966-critical-security-update-now-available-for-netscaler-adc-and-netscaler-gateway/,"
+    },
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/article/CTX579459/netscaler-adc-and-netscaler-gateway-security-bulletin-for-cve20234966-and-cve20234967"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-4966",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-4966",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2023-20269",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance and Firepower Threat Defense",
+   "vulnerabilityName": "Cisco Adaptive Security Appliance and Firepower Threat Defense Unauthorized Access Vulnerability",
+   "dateAdded": "2023-09-13",
+   "dueDate": "2023-10-04",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions for group-lock and vpn-simultaneous-logins or discontinue use of the product for unsupported devices.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-ravpn-auth-8LyfCkeC"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-20269",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-20269",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2023-3519",
+   "vendorProject": "Citrix",
+   "product": "NetScaler ADC and NetScaler Gateway",
+   "vulnerabilityName": "Citrix NetScaler ADC and NetScaler Gateway Code Injection Vulnerability",
+   "dateAdded": "2023-07-19",
+   "dueDate": "2023-08-09",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+   "vendorAdvisories": [
+    {
+     "label": "support.citrix.com",
+     "url": "https://support.citrix.com/article/CTX561482/citrix-adc-and-citrix-gateway-security-bulletin-for-cve20233519-cve20233466-cve20233467"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-3519",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-3519",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2023-27997",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS and FortiProxy SSL-VPN",
+   "vulnerabilityName": "Fortinet FortiOS and FortiProxy SSL-VPN Heap-Based Buffer Overflow Vulnerability",
+   "dateAdded": "2023-06-13",
+   "dueDate": "2023-07-04",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "www.fortiguard.com",
+     "url": "https://www.fortiguard.com/psirt/FG-IR-23-097"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2023-27997",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2023-27997",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2022-41328",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS",
+   "vulnerabilityName": "Fortinet FortiOS Path Traversal Vulnerability",
+   "dateAdded": "2023-03-14",
+   "dueDate": "2023-04-04",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "www.fortiguard.com",
+     "url": "https://www.fortiguard.com/psirt/FG-IR-22-369"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2022-41328",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2022-41328",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2022-42475",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS",
+   "vulnerabilityName": "Fortinet FortiOS Heap-Based Buffer Overflow Vulnerability",
+   "dateAdded": "2022-12-13",
+   "dueDate": "2023-01-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "www.fortiguard.com",
+     "url": "https://www.fortiguard.com/psirt/FG-IR-22-398"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2022-42475",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2022-42475",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2022-27518",
+   "vendorProject": "Citrix",
+   "product": "Application Delivery Controller (ADC) and Gateway",
+   "vulnerabilityName": "Citrix Application Delivery Controller (ADC) and Gateway Authentication Bypass Vulnerability",
+   "dateAdded": "2022-12-13",
+   "dueDate": "2023-01-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "www.citrix.com",
+     "url": "https://www.citrix.com/blogs/2022/12/13/critical-security-update-now-available-for-citrix-adc-citrix-gateway/"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2022-27518",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2022-27518",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2020-3433",
+   "vendorProject": "Cisco",
+   "product": "AnyConnect Secure",
+   "vulnerabilityName": "Cisco AnyConnect Secure Mobility Client for Windows DLL Hijacking Vulnerability",
+   "dateAdded": "2022-10-24",
+   "dueDate": "2022-11-14",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "tools.cisco.com",
+     "url": "https://tools.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-anyconnect-dll-F26WwJW"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-3433",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-3433",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2020-3153",
+   "vendorProject": "Cisco",
+   "product": "AnyConnect Secure",
+   "vulnerabilityName": "Cisco AnyConnect Secure Mobility Client for Windows Uncontrolled Search Path Vulnerability",
+   "dateAdded": "2022-10-24",
+   "dueDate": "2022-11-14",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "tools.cisco.com",
+     "url": "https://tools.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-ac-win-path-traverse-qO4HWBsj"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-3153",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-3153",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2022-40684",
+   "vendorProject": "Fortinet",
+   "product": "Multiple Products",
+   "vulnerabilityName": "Fortinet Multiple Products Authentication Bypass Vulnerability",
+   "dateAdded": "2022-10-11",
+   "dueDate": "2022-11-01",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "www.fortiguard.com",
+     "url": "https://www.fortiguard.com/psirt/FG-IR-22-377"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2022-40684",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2022-40684",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2018-13374",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS and FortiADC",
+   "vulnerabilityName": "Fortinet FortiOS and FortiADC Improper Access Control Vulnerability",
+   "dateAdded": "2022-09-08",
+   "dueDate": "2022-09-29",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "www.fortiguard.com",
+     "url": "https://www.fortiguard.com/psirt/FG-IR-18-157"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2018-13374",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2018-13374",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2022-0028",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Reflected Amplification Denial-of-Service Vulnerability",
+   "dateAdded": "2022-08-22",
+   "dueDate": "2022-09-12",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2022-0028"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2022-0028",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2022-0028",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2017-15944",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Remote Code Execution Vulnerability",
+   "dateAdded": "2022-08-18",
+   "dueDate": "2022-09-08",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "security.paloaltonetworks.com",
+     "url": "https://security.paloaltonetworks.com/CVE-2017-15944"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2017-15944",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2017-15944",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2016-6367",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance (ASA)",
+   "vulnerabilityName": "Cisco Adaptive Security Appliance (ASA) CLI Remote Code Execution Vulnerability",
+   "dateAdded": "2022-05-24",
+   "dueDate": "2022-06-14",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2016-6367",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2016-6367",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2016-6366",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance (ASA)",
+   "vulnerabilityName": "Cisco Adaptive Security Appliance (ASA) SNMP Buffer Overflow Vulnerability",
+   "dateAdded": "2022-05-24",
+   "dueDate": "2022-06-14",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2016-6366",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2016-6366",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2022-1388",
+   "vendorProject": "F5",
+   "product": "BIG-IP",
+   "vulnerabilityName": "F5 BIG-IP Missing Authentication Vulnerability",
+   "dateAdded": "2022-05-10",
+   "dueDate": "2022-05-31",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2022-1388",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2022-1388",
+    "vendorPage": "https://astropunch.shop/kev/f5/",
+    "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
+   }
+  },
+  {
+   "cveID": "CVE-2022-23176",
+   "vendorProject": "WatchGuard",
+   "product": "Firebox and XTM",
+   "vulnerabilityName": "WatchGuard Firebox and XTM Privilege Escalation Vulnerability",
+   "dateAdded": "2022-04-11",
+   "dueDate": "2022-05-02",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2022-23176",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2022-23176",
+    "vendorPage": "https://astropunch.shop/kev/watchguard/",
+    "vendorPsirt": "https://psirt.watchguard.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2021-20028",
+   "vendorProject": "SonicWall",
+   "product": "Secure Remote Access (SRA)",
+   "vulnerabilityName": "SonicWall Secure Remote Access (SRA) SQL Injection Vulnerability",
+   "dateAdded": "2022-03-28",
+   "dueDate": "2022-04-18",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "The impacted product is end-of-life and should be disconnected if still in use.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-20028",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-20028",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2019-7483",
+   "vendorProject": "SonicWall",
+   "product": "SMA100",
+   "vulnerabilityName": "SonicWall SMA100 Directory Traversal Vulnerability",
+   "dateAdded": "2022-03-28",
+   "dueDate": "2022-04-18",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2019-7483",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2019-7483",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2022-26318",
+   "vendorProject": "WatchGuard",
+   "product": "Firebox and XTM Appliances",
+   "vulnerabilityName": "WatchGuard Firebox and XTM Appliances Arbitrary Code Execution",
+   "dateAdded": "2022-03-25",
+   "dueDate": "2022-04-15",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2022-26318",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2022-26318",
+    "vendorPage": "https://astropunch.shop/kev/watchguard/",
+    "vendorPsirt": "https://psirt.watchguard.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2020-2021",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Authentication Bypass Vulnerability",
+   "dateAdded": "2022-03-25",
+   "dueDate": "2022-04-15",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-2021",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-2021",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2020-1631",
+   "vendorProject": "Juniper",
+   "product": "Junos OS",
+   "vulnerabilityName": "Juniper Junos OS Path Traversal Vulnerability",
+   "dateAdded": "2022-03-25",
+   "dueDate": "2022-04-15",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-1631",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-1631",
+    "vendorPage": "https://astropunch.shop/kev/juniper/",
+    "vendorPsirt": "https://advisory.juniper.net/"
+   }
+  },
+  {
+   "cveID": "CVE-2019-12991",
+   "vendorProject": "Citrix",
+   "product": "SD-WAN and NetScaler",
+   "vulnerabilityName": "Citrix SD-WAN and NetScaler Command Injection Vulnerability",
+   "dateAdded": "2022-03-25",
+   "dueDate": "2022-04-15",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2019-12991",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2019-12991",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2019-12989",
+   "vendorProject": "Citrix",
+   "product": "SD-WAN and NetScaler",
+   "vulnerabilityName": "Citrix SD-WAN and NetScaler SQL Injection Vulnerability",
+   "dateAdded": "2022-03-25",
+   "dueDate": "2022-04-15",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2019-12989",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2019-12989",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2017-6316",
+   "vendorProject": "Citrix",
+   "product": "NetScaler SD-WAN Enterprise, CloudBridge Virtual WAN, and XenMobile Server",
+   "vulnerabilityName": "Citrix Multiple Products Remote Code Execution Vulnerability",
+   "dateAdded": "2022-03-25",
+   "dueDate": "2022-04-15",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2017-6316",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2017-6316",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2020-5135",
+   "vendorProject": "SonicWall",
+   "product": "SonicOS",
+   "vulnerabilityName": "SonicWall SonicOS Buffer Overflow Vulnerability",
+   "dateAdded": "2022-03-15",
+   "dueDate": "2022-04-05",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-5135",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-5135",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2020-8218",
+   "vendorProject": "Pulse Secure",
+   "product": "Pulse Connect Secure",
+   "vulnerabilityName": "Pulse Connect Secure Code Injection Vulnerability",
+   "dateAdded": "2022-03-07",
+   "dueDate": "2022-09-07",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-8218",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-8218",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2021-20038",
+   "vendorProject": "SonicWall",
+   "product": "SMA 100 Appliances",
+   "vulnerabilityName": "SonicWall SMA 100 Appliances Stack-Based Buffer Overflow Vulnerability",
+   "dateAdded": "2022-01-28",
+   "dueDate": "2022-02-11",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-20038",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-20038",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2021-22991",
+   "vendorProject": "F5",
+   "product": "BIG-IP Traffic Management Microkernel",
+   "vulnerabilityName": "F5 BIG-IP Traffic Management Microkernel Buffer Overflow",
+   "dateAdded": "2022-01-18",
+   "dueDate": "2022-02-01",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-22991",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-22991",
+    "vendorPage": "https://astropunch.shop/kev/f5/",
+    "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
+   }
+  },
+  {
+   "cveID": "CVE-2019-1579",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS Remote Code Execution Vulnerability",
+   "dateAdded": "2022-01-10",
+   "dueDate": "2022-07-10",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2019-1579",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2019-1579",
+    "vendorPage": "https://astropunch.shop/kev/palo-alto/",
+    "vendorPsirt": "https://security.paloaltonetworks.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2018-13383",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS and FortiProxy",
+   "vulnerabilityName": "Fortinet FortiOS and FortiProxy Out-of-bounds Write",
+   "dateAdded": "2022-01-10",
+   "dueDate": "2022-07-10",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2018-13383",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2018-13383",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2018-13382",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS and FortiProxy",
+   "vulnerabilityName": "Fortinet FortiOS and FortiProxy Improper Authorization",
+   "dateAdded": "2022-01-10",
+   "dueDate": "2022-07-10",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2018-13382",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2018-13382",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2021-44168",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS",
+   "vulnerabilityName": "Fortinet FortiOS Arbitrary File Download",
+   "dateAdded": "2021-12-10",
+   "dueDate": "2021-12-24",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-44168",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-44168",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2021-22986",
+   "vendorProject": "F5",
+   "product": "BIG-IP and BIG-IQ Centralized Management",
+   "vulnerabilityName": "F5 BIG-IP and BIG-IQ Centralized Management iControl REST Remote Code Execution Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2021-11-17",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-22986",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-22986",
+    "vendorPage": "https://astropunch.shop/kev/f5/",
+    "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
+   }
+  },
+  {
+   "cveID": "CVE-2021-22900",
+   "vendorProject": "Ivanti",
+   "product": "Pulse Connect Secure",
+   "vulnerabilityName": "Ivanti Pulse Connect Secure Unrestricted File Upload Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-22900",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-22900",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2021-22899",
+   "vendorProject": "Ivanti",
+   "product": "Pulse Connect Secure",
+   "vulnerabilityName": "Ivanti Pulse Connect Secure Command Injection Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-22899",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-22899",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2021-22894",
+   "vendorProject": "Ivanti",
+   "product": "Pulse Connect Secure",
+   "vulnerabilityName": "Ivanti Pulse Connect Secure Collaboration Suite Buffer Overflow Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-22894",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-22894",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2021-22893",
+   "vendorProject": "Ivanti",
+   "product": "Pulse Connect Secure",
+   "vulnerabilityName": "Ivanti Pulse Connect Secure Use-After-Free Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-22893",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-22893",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2021-20016",
+   "vendorProject": "SonicWall",
+   "product": "SSLVPN SMA100",
+   "vulnerabilityName": "SonicWall SSLVPN SMA100 SQL Injection Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2021-11-17",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2021-20016",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-20016",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2020-8260",
+   "vendorProject": "Ivanti",
+   "product": "Pulse Connect Secure",
+   "vulnerabilityName": "Ivanti Pulse Connect Secure Code Execution Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-8260",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-8260",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2020-8243",
+   "vendorProject": "Ivanti",
+   "product": "Pulse Connect Secure",
+   "vulnerabilityName": "Ivanti Pulse Connect Secure Code Execution Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-8243",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-8243",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2020-8196",
+   "vendorProject": "Citrix",
+   "product": "Application Delivery Controller (ADC), Gateway, and SD-WAN WANOP Appliance",
+   "vulnerabilityName": "Citrix ADC, Gateway, and SD-WAN WANOP Appliance Information Disclosure Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-8196",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-8196",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2020-8195",
+   "vendorProject": "Citrix",
+   "product": "Application Delivery Controller (ADC), Gateway, and SD-WAN WANOP Appliance",
+   "vulnerabilityName": "Citrix ADC, Gateway, and SD-WAN WANOP Appliance Information Disclosure Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-8195",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-8195",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2020-8193",
+   "vendorProject": "Citrix",
+   "product": "Application Delivery Controller (ADC), Gateway, and SD-WAN WANOP Appliance",
+   "vulnerabilityName": "Citrix ADC, Gateway, and SD-WAN WANOP Appliance Authorization Bypass Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-8193",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-8193",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2020-5902",
+   "vendorProject": "F5",
+   "product": "BIG-IP",
+   "vulnerabilityName": "F5 BIG-IP Traffic Management User Interface (TMUI) Remote Code Execution Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-5902",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-5902",
+    "vendorPage": "https://astropunch.shop/kev/f5/",
+    "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
+   }
+  },
+  {
+   "cveID": "CVE-2020-3580",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance (ASA) and Firepower Threat Defense (FTD)",
+   "vulnerabilityName": "Cisco ASA and FTD Cross-Site Scripting (XSS) Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-3580",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-3580",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2020-3452",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance (ASA) and Firepower Threat Defense (FTD)",
+   "vulnerabilityName": "Cisco ASA and FTD Read-Only Path Traversal Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-3452",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-3452",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2020-12812",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS",
+   "vulnerabilityName": "Fortinet FortiOS SSL VPN Improper Authentication Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2020-12812",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2020-12812",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2019-7481",
+   "vendorProject": "SonicWall",
+   "product": "SMA100",
+   "vulnerabilityName": "SonicWall SMA100 SQL Injection Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2019-7481",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2019-7481",
+    "vendorPage": "https://astropunch.shop/kev/sonicwall/",
+    "vendorPsirt": "https://psirt.global.sonicwall.com/"
+   }
+  },
+  {
+   "cveID": "CVE-2019-5591",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS",
+   "vulnerabilityName": "Fortinet FortiOS Default Configuration Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2019-5591",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2019-5591",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2019-19781",
+   "vendorProject": "Citrix",
+   "product": "Application Delivery Controller (ADC), Gateway, and SD-WAN WANOP Appliance",
+   "vulnerabilityName": "Citrix ADC, Gateway, and SD-WAN WANOP Appliance Code Execution Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2019-19781",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2019-19781",
+    "vendorPage": "https://astropunch.shop/kev/citrix/",
+    "vendorPsirt": "https://support.citrix.com/securitybulletins"
+   }
+  },
+  {
+   "cveID": "CVE-2019-11539",
+   "vendorProject": "Ivanti",
+   "product": "Pulse Connect Secure and Pulse Policy Secure",
+   "vulnerabilityName": "Ivanti Pulse Connect Secure and Policy Secure Command Injection Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2019-11539",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2019-11539",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2019-11510",
+   "vendorProject": "Ivanti",
+   "product": "Pulse Connect Secure",
+   "vulnerabilityName": "Ivanti Pulse Connect Secure Arbitrary File Read Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2019-11510",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2019-11510",
+    "vendorPage": "https://astropunch.shop/kev/ivanti/",
+    "vendorPsirt": "https://www.ivanti.com/blog/topics/security-advisory"
+   }
+  },
+  {
+   "cveID": "CVE-2018-13379",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS",
+   "vulnerabilityName": "Fortinet FortiOS SSL VPN Path Traversal Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2018-13379",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2018-13379",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2018-0296",
+   "vendorProject": "Cisco",
+   "product": "Adaptive Security Appliance (ASA)",
+   "vulnerabilityName": "Cisco Adaptive Security Appliance (ASA) Denial-of-Service Vulnerability",
+   "dateAdded": "2021-11-03",
+   "dueDate": "2022-05-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2018-0296",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2018-0296",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  }
+ ]
+}
