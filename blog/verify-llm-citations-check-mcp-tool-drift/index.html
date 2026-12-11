@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A model-free way to check that the URL and quote an AI agent cited are real, plus a check for MCP tool descriptions that changed. Real command output, with limits."><link rel="canonical" href="https://astropunch.shop/blog/verify-llm-citations-check-mcp-tool-drift/"><title>How to verify an LLM&#x27;s citations with a script (and catch stale MCP tool docs) | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="How to verify an LLM&#x27;s citations with a script (and catch stale MCP tool docs)"><meta property="og:description" content="A model-free way to check that the URL and quote an AI agent cited are real, plus a check for MCP tool descriptions that changed. Real command output, with limits."><meta property="og:url" content="https://astropunch.shop/blog/verify-llm-citations-check-mcp-tool-drift/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Astropunch</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>How to verify an LLM's citations with a script (and catch stale MCP tool docs)</h1>
+<p class="note">Written with AI assistance and reviewed by a human, who maintains the two free MIT-licensed tools below. All outputs are from real runs on 2026-12-11 (Python 3.12, Windows). Nothing here was cherry-picked, and the limits are listed.</p>
+<p class="lead">A model writes the answer, the URL and the "quote" in one pass. The link looks like evidence. You can check three things without asking another model: the page exists, the page is the one the agent meant, and the quoted words are on it.</p>
+
+<h2>Step 1: make the citation checkable</h2>
+<p>Add one line to the agent's instructions: <em>for every source, return the URL and the exact sentence you relied on, copied verbatim from the page.</em> Each citation becomes a <code>(url, excerpt)</code> pair, which is something a script can test.</p>
+
+<h2>Step 2: run the check</h2>
+<p><a href="/citecheck/">citecheck</a> is a free Python CLI and MCP server with no third-party dependencies. It's on PyPI as <code>astropunch-citecheck</code> (the bare name <code>citecheck</code> is a different project). Here's a file with three citations: a real sentence from RFC 2606, an invented sentence attributed to the same RFC, and a URL that doesn't exist.</p>
+<pre><code>$ pip install astropunch-citecheck
+$ citecheck answer.json        # exit code 0
+rfc2606.txt    supported     http 200   excerpt_match: true
+rfc2606.txt    unsupported   http 200   excerpt_match: false
+fastjson.html  unreachable   -          HTTP Error 404: Not Found</code></pre>
+<p>That's the JSON verdict field per citation, trimmed to one line each. Row 2 is the useful one: the page is real, the link works, and the quote is not on it. A link checker would have passed it.</p>
+
+<h2>What the verdicts mean</h2>
+<ul>
+<li><code>supported</code>: the excerpt was found in the page text (exact match, or a close match where numbers and negations agree).</li>
+<li><code>unsupported</code>: not found. That doesn't prove the claim false. The page may have changed, or the text may be rendered by JavaScript, which citecheck can't read.</li>
+<li><code>unverifiable</code>: no excerpt supplied, a paywall marker, or blocked by robots.txt.</li>
+<li><code>unreachable</code>: DNS, HTTP, timeout or redirect errors.</li>
+</ul>
+<p>A <code>supported</code> result means the evidence is where the agent said it was. It doesn't mean the claim is true.</p>
+
+<h2>A limit we hit while writing this</h2>
+<p>I first tried the full RFC 9110 page, since it's the natural source for HTTP 404 questions. Both citations came back <code>unreachable</code> with the error <code>response exceeds size cap</code>. That's the tool refusing a very large page, not a verdict on the quote. If you cite long specs, expect this and use a shorter source or check by hand. Also note that the exit code was 0 even with an unsupported row, so a CI gate needs to read the JSON verdicts rather than the exit code.</p>
+
+<h2>Step 3: the other quiet failure, tools that changed</h2>
+<p>An agent is configured against an MCP server. Later the server edits a tool's description or input schema, and the agent keeps working from the old understanding. <a href="https://github.com/eugenelim9/toolwatch">toolwatch</a> records a baseline of a server's <code>tools/list</code> and reports <code>drift</code> when it changes. To show it without picking on a real server, I used a 20-line local stdio server whose <code>get_weather</code> tool gains a required <code>units</code> argument in "v2":</p>
+<pre><code>server v1 (first run, baseline saved): exit=0 status=up
+server v1 (second run):                exit=0 status=up
+server v2:                             exit=1 status=drift
+  get_weather: inputSchema changed
+  get_weather: description changed (old: 'Get current weather for a city.'
+                                    -> new: "Get weather for a city. Now requires 'units'.")</code></pre>
+<p>Run it from cron or CI with <code>--db</code> pointing at a history file and alert on a non-zero exit. When the change is expected, run once with <code>--accept-snapshot</code> to take the new baseline.</p>
+<p><strong>Caveat:</strong> this run used the GitHub source (commit 1131eca). Description tracking is documented from 0.1.1, while PyPI currently lists toolwatch 0.1.0, so install from the repo if you need it. toolwatch lists tools but never calls them, and it is one vantage point, not an SLA.</p>
+
+<h2>Where this fits</h2>
+<p>Neither tool judges truth. They catch the cheap, common failures: fabricated links, quotes that aren't on the page, and tool contracts that moved. For the wider habit of treating "done" as a claim, see <a href="/blog/verify-ai-agent-output/">How to verify AI agent output</a>.</p>
+
+<div class="cta"><h2 style="margin-top:0">Try them</h2>
+<p>Both are free and open source: <a href="https://github.com/eugenelim9/citecheck">citecheck on GitHub</a> and <a href="https://github.com/eugenelim9/toolwatch">toolwatch on GitHub</a>. Run both yourself before trusting this page, since live pages change.</p></div>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
