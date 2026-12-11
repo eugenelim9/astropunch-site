@@ -12,7 +12,7 @@
 <p>Add one line to the agent's instructions: <em>for every source, return the URL and the exact sentence you relied on, copied verbatim from the page.</em> Each citation becomes a <code>(url, excerpt)</code> pair, which is something a script can test.</p>
 
 <h2>Step 2: run the check</h2>
-<p><a href="/citecheck/">citecheck</a> is a free Python CLI and MCP server with no third-party dependencies. It's on PyPI as <code>astropunch-citecheck</code> (the bare name <code>citecheck</code> is a different project). Here's a file with three citations: a real sentence from RFC 2606, an invented sentence attributed to the same RFC, and a URL that doesn't exist.</p>
+<p><a href="https://github.com/eugenelim9/citecheck">citecheck</a> is a free Python CLI and MCP server with no third-party dependencies. It's on PyPI as <code>astropunch-citecheck</code> (the bare name <code>citecheck</code> is a different project). Here's a file with three citations: a real sentence from RFC 2606, an invented sentence attributed to the same RFC, and a URL that doesn't exist.</p>
 <pre><code>$ pip install astropunch-citecheck
 $ citecheck answer.json        # exit code 0
 rfc2606.txt    supported     http 200   excerpt_match: true
@@ -22,7 +22,7 @@ fastjson.html  unreachable   -          HTTP Error 404: Not Found</code></pre>
 
 <h2>What the verdicts mean</h2>
 <ul>
-<li><code>supported</code>: the excerpt was found in the page text (exact match, or a close match where numbers and negations agree).</li>
+<li><code>supported</code>: the excerpt was found in the page text (exact match, or a close match that is meant to require identical numbers and negations; see the bug below).</li>
 <li><code>unsupported</code>: not found. That doesn't prove the claim false. The page may have changed, or the text may be rendered by JavaScript, which citecheck can't read.</li>
 <li><code>unverifiable</code>: no excerpt supplied, a paywall marker, or blocked by robots.txt.</li>
 <li><code>unreachable</code>: DNS, HTTP, timeout or redirect errors.</li>
@@ -31,6 +31,9 @@ fastjson.html  unreachable   -          HTTP Error 404: Not Found</code></pre>
 
 <h2>A limit we hit while writing this</h2>
 <p>I first tried the full RFC 9110 page, since it's the natural source for HTTP 404 questions. Both citations came back <code>unreachable</code> with the error <code>response exceeds size cap</code>. That's the tool refusing a very large page, not a verdict on the quote. If you cite long specs, expect this and use a shorter source or check by hand. Also note that the exit code was 0 even with an unsupported row, so a CI gate needs to read the JSON verdicts rather than the exit code.</p>
+
+<h2>A known bug in the published version</h2>
+<p>PyPI currently serves citecheck 0.1.1, and it can mark a close paraphrase <code>supported</code> when a number in the quote has changed (for example 2019 vs 2021). The fix is in our local source (the 0.1.2 candidate) but not released yet, and the three-row run above used that source. Until 0.1.2 ships, do not rely on <code>supported</code> for quotes where the exact digits matter; compare those by hand.</p>
 
 <h2>Step 3: the other quiet failure, tools that changed</h2>
 <p>An agent is configured against an MCP server. Later the server edits a tool's description or input schema, and the agent keeps working from the old understanding. <a href="https://github.com/eugenelim9/toolwatch">toolwatch</a> records a baseline of a server's <code>tools/list</code> and reports <code>drift</code> when it changes. To show it without picking on a real server, I used a 20-line local stdio server whose <code>get_weather</code> tool gains a required <code>units</code> argument in "v2":</p>
