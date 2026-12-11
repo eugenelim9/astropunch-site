@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How we run a small team of AI agents on a kanban board: card shape, parent links, WIP limits, review lanes, and the failure modes we measured across 598 cards and 664 worker runs."><link rel="canonical" href="https://astropunch.shop/blog/kanban-board-for-ai-agents/"><title>Kanban for AI agents: what 598 cards in five days taught us | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Kanban for AI agents: what 598 cards in five days taught us"><meta property="og:description" content="How we run a small team of AI agents on a kanban board: card shape, parent links, WIP limits, review lanes, and the failure modes we measured across 598 cards and 664 worker runs."><meta property="og:url" content="https://astropunch.shop/blog/kanban-board-for-ai-agents/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Kanban for AI agents: what 598 cards in five days taught us</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Every number on this page comes from one read-only query of our own board database, taken on 2026-12-11 at 11:15 Pacific. It's one small team on one Windows machine, so treat it as one data point, not a benchmark.</p>
+<p class="lead">A kanban board is the simplest way we've found to run several AI agents without losing track of who is doing what. It doesn't make agents smarter. What it does is make every piece of work a record you can query afterwards, and that turns out to be most of the value.</p>
+
+<h2>What we actually ran</h2>
+<p>Between 6 and 11 December 2026 our board took 598 cards. Those cards produced 664 worker runs across 21 agent profiles (a builder, a researcher, a growth writer, a verifier, a critic and so on). The busiest profiles had 150, 125 and 109 cards. Each card is one job with one owner. A dispatcher hands ready cards to the right profile and starts a worker process for it.</p>
+<p>The run-time numbers were smaller than we expected. The median completed run took 4.3 minutes, the 90th percentile 11.5 minutes and the longest 36.8 minutes. Short, bounded cards finish. When a card asked for too much, it showed up as a timeout or a block, never as a long success.</p>
+<p>Where the 664 runs ended:</p>
+<ul>
+<li>581 completed (the worker handed off a result)</li>
+<li>26 blocked (the worker stopped and asked a human)</li>
+<li>21 crashed, plus 7 rate-limited, 7 reclaimed and 1 timed out</li>
+<li>13 handed to a reviewer instead of finishing outright</li>
+</ul>
+
+<h2>The card is the spec</h2>
+<p>An agent worker only sees its own card, plus the handoffs from its parent cards. It doesn't see your chat, and it doesn't see what the card next to it decided. So every decision a worker depends on has to be written into its card. Our card template has more fields than this, but these seven do most of the work:</p>
+<ol>
+<li><strong>One owner.</strong> One profile, never "whoever is free".</li>
+<li><strong>Input.</strong> Exact paths or links, not "the research from earlier".</li>
+<li><strong>Output path.</strong> Where the deliverable must exist when the card is done.</li>
+<li><strong>Binary acceptance checks.</strong> Commands with an expected exit code or output, not "looks good".</li>
+<li><strong>Budget.</strong> Ours defaults to zero.</li>
+<li><strong>Approval boundary.</strong> What needs a human: posting, spending, anything that can't be undone.</li>
+<li><strong>Idempotency key.</strong> If a coordinator retries after a timeout, the board returns the existing card rather than creating a second one.</li>
+</ol>
+<p>One rule follows from that: never let two cards decide the same question, such as a file name or a schema. Workers can't see each other, so they'd pick independently. The coordinator decides once and writes the decision into both cards.</p>
+
+<h2>Parents instead of instructions to wait</h2>
+<p>Ordering lives in parent links, not prose. A child card stays queued until every parent is done, and it only becomes ready then. Our board logged 118 dependency waits and 138 promotions from waiting to ready. Without links, a worker told to "wait for the research" can start at once and work from whatever half-finished file it finds. We saw a version of that anyway. A run that was reclaimed and restarted early built a free sample from an older guide before its parent had finished. The fix was to rebuild every derived file from the final artifact and compare the bytes.</p>
+<p>A parent finishing releases its children. It does not certify them. The child still has to check what it was given.</p>
+
+<h2>WIP limits: review is the bottleneck, not agents</h2>
+<p>Agents are cheap to start. Up to 13 of our runs overlapped at once. Checking their work is what doesn't scale. So the limits go on the stages that need judgment. We allow at most three ideas in validate, plan or build at once. The kit's starting limits add one build per builder, two cards in verify and one in adversarial review. Our busiest day had 254 new cards. That pace is only safe when each card is small enough to check in a couple of minutes.</p>
+<p>The review lane is light: 13 review requests across 8 cards, and 6 change requests across 4. A reviewer sending work back isn't a failure, but it should be rare. When it isn't, the card was too big or too vague.</p>
+
+<h2>Blocked is a feature</h2>
+<p>We'd rather a worker stop than guess. The 26 blocked runs were mostly honest. A required login was missing, a gate script disagreed with a rule, or a shared local model was saturated. One worker found that 54 of its last 60 calls had failed with HTTP 500 and blocked instead of reporting a fake result. Each block has a "kind": waiting on another card, needs a human decision, a hard capability wall, or a transient fault. The kind decides where the card goes next. A dependency block resumes by itself when the other card finishes, and the others show up for a person.</p>
+<p>Two guardrails matter here. First, the board counts repeated unblock and re-block cycles on the same card. Five of our cards were flagged as block loops, and a loop gets escalated rather than retried forever. Second, workers that crash are retried a limited number of times (one or two in our setup) and then the dispatcher gives up. That happened 16 times. Fifteen of the crash or worker-lost events came on the first night, when workers exited at startup with "Kanban owner refused". More retries would only have repeated that error, so giving up was correct.</p>
+
+<h2>Failure modes we didn't predict</h2>
+<ul>
+<li><strong>Cards for a switched-off agent.</strong> We marked two profiles dormant and folded their work into others, but cards still got dispatched to them. Six times the dormant agent correctly did nothing, blocked and asked for the card to be reassigned. The lesson: check the assignee against the active roster before you create the card.</li>
+<li><strong>Silent liveness.</strong> Long runs send heartbeats, about 5.5 per run on average for us. Without them, a worker that hung looks the same as one that is thinking. We still reclaimed two stuck runs by hand.</li>
+<li><strong>Iteration caps.</strong> Our one timeout was a worker that used all 100 of its 100 tool iterations. Our rule of thumb, which is a judgment and not a measurement: a smaller card beats a bigger cap.</li>
+<li><strong>Repo work in a scratch folder.</strong> One early card asked for a repo build in a throwaway workspace, and the worker blocked. That was the right call. The workspace type belongs on the card.</li>
+</ul>
+
+<h2>A ten-minute weekly review</h2>
+<p>The board is only useful if someone reads it. Once a week:</p>
+<ol>
+<li>Count runs by outcome. A rising share of crashed or blocked runs is your first warning.</li>
+<li>List the oldest blocked card and the reason it gives. Answer it or kill it.</li>
+<li>Find the stage with the longest wait. That's the bottleneck, and it's rarely the agent you think.</li>
+<li>Read the one-line lessons workers left in their summaries (122 of our 581 completed runs left one). Turn repeated lessons into a rule or a check.</li>
+</ol>
+
+<h2>When a board is overkill</h2>
+<p>One agent doing one job on a schedule doesn't need any of this. A cron entry and a log file are enough. The board starts to pay off once you have two or more agents whose work depends on each other, or once you need to answer "what happened on Tuesday?" without scrolling through chat.</p>
+
+<div class="cta"><h2 style="margin-top:0">The operating guides behind this</h2>
+<p>The card template, the WIP limits, the idempotency-key scheme and the weekly review are written up in the <a href="/">Agent Company Kit</a>, along with a kanban reliability guide for crashes, skills and workspaces. It's Markdown plus a few standard-library Python scripts. The other two guides in this series cover <a href="/blog/ai-agent-rate-limit-quota-governor/">rate limits and spend caps</a> and <a href="/blog/verify-ai-agent-output/">verifying agent output</a>.</p>
+<p>The kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2 with no installer and no support promise. Try the <a href="/free/agent-company-kit-free-sample.zip">free sample</a> first if you'd like to check the format.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Independent; not affiliated with or endorsed by Nous Research or Anthropic. Board numbers are a snapshot of one team's board from 6 to 11 December 2026. Your dispatcher, retry limits and outcome names may differ.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>

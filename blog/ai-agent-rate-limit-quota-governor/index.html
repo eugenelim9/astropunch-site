@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="What happened when our AI agent team hit a subscription usage limit, and the quota, spend and capacity rules we use now: pause everything, one shared cap, a gate that exits non-zero."><link rel="canonical" href="https://astropunch.shop/blog/ai-agent-rate-limit-quota-governor/"><title>Rate limits and spend caps for an AI agent team: a quota governor that holds | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Rate limits and spend caps for an AI agent team: a quota governor that holds"><meta property="og:description" content="What happened when our AI agent team hit a subscription usage limit, and the quota, spend and capacity rules we use now: pause everything, one shared cap, a gate that exits non-zero."><meta property="og:url" content="https://astropunch.shop/blog/ai-agent-rate-limit-quota-governor/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Rate limits and spend caps for an AI agent team: a quota governor that holds</h1>
+<p class="note">Written with AI assistance and reviewed by a human. The incident times come from our board's event log and run log. The gate outputs were run on 2026-12-11 with Python 3.14 on Windows. It's one small team, so read the numbers as an example, not a benchmark.</p>
+<p class="lead">One agent hitting a rate limit is a pause. A team of agents hitting it all at once is a retry storm, unless something above the agents decides that everyone stops. We call that something a quota governor. Ours is mostly rules plus one small script, and you can copy it.</p>
+
+<h2>Three budgets, not one</h2>
+<p>A small agent team uses up three different things, and each one runs out in its own way:</p>
+<ul>
+<li><strong>Model quota.</strong> We run on a flat subscription that's shared with the owner's own day-to-day work. When it's exhausted, every agent fails at once, and so does the human.</li>
+<li><strong>Money and credits.</strong> Paid APIs, and in a sister project, image and video credits. These fail silently: the call succeeds and the bill arrives later.</li>
+<li><strong>Shared local capacity.</strong> A local model server, a single GPU, one browser profile. These fail as timeouts that look like bugs.</li>
+</ul>
+<p>Each needs its own rule. Mixing them into one "be careful" instruction is how you get a polite agent that still burns through all three.</p>
+
+<h2>What a usage limit looked like on our board</h2>
+<p>On 7 December 2026 the shared subscription ran out mid-morning. This is how it showed up on the board:</p>
+<pre><code>11:24  card t_b93cbce0 rate-limited, worker exit code 75 (first of 7)
+11:24  dispatcher respawn guard: rate_limit_cooldown (first of 35)
+12:00  last rate-limited retry of the same card
+11:56  run log: QUOTA-PAUSE, subscription usage exhausted; no new cards, no scouting
+12:04  last cooldown hold
+12:25  run log: quota recovered, pause lifted; the card then finished</code></pre>
+<p>Two things went right. The dispatcher's cooldown held the card back 35 times between retries. And the coordinator that writes new cards stopped writing them. Something also went wrong, and it's the common failure. The one card that was already running retried 7 times in 36 minutes, each retry a full worker start against a quota that was already gone. Each retry is cheap on its own, but they're all wasted.</p>
+
+<h2>The quota rules we run now</h2>
+<ol>
+<li><strong>A limit pauses all model work, not one task.</strong> The first 429 or usage-limit message is written to a shared log as <code>QUOTA-PAUSE &lt;time&gt;</code>. Scheduled runs read that log before they start, so a pause written by one run stops the next ones.</li>
+<li><strong>Wait for the reset, then one shared check.</strong> If the provider gives a reset time, nothing calls the expensive model before that time plus a minute. If it doesn't, scheduled runs do only light work (reading state, no new cards) until an hour after the last pause. After the pause, one run checks the unfinished work. Not every agent checks it separately.</li>
+<li><strong>Cheapest model that passes.</strong> Scouting and formatting run on a smaller model. The largest model is reserved for validating or planning one of the top three ideas, with a cap of two such delegations a day. That cap is a number in the rules, not a vibe.</li>
+<li><strong>Quiet by default.</strong> A run with nothing to report replies <code>[SILENT]</code>. Chatty status messages cost quota too, and they bury the one message that matters.</li>
+</ol>
+<p>Rule 2 is aimed at exactly the 7 retries above. A worker that hits a limit should stop and leave a note, not try again.</p>
+
+<h2>Spend: one number, one gate, exit codes</h2>
+<p>"Don't spend much" is not a policy an agent can follow. Our rule is one numeric cap per budget, written in one place, checked by a gate that exits non-zero on denial, so a script can't miss it. The kit ships a standard-library version, and this is what it printed on 2026-12-11:</p>
+<pre><code>$ python scripts/spend_gate.py --spent=4 --proposed=3 --cap=10
+ALLOW: proposed total is within cap          (exit 0)
+$ python scripts/spend_gate.py --spent=8 --proposed=3 --cap=10
+DENY: proposed total exceeds cap or amount is negative   (exit 1)
+$ python scripts/spend_gate.py --spent=0 --proposed=-1 --cap=10
+DENY: proposed total exceeds cap or amount is negative   (exit 1)
+$ python scripts/spend_gate.py --spent=nan --proposed=1 --cap=10
+spend_gate.py: error: amounts must be finite  (exit 2)</code></pre>
+<p>The negative and NaN cases matter more than they look. A gate that does <code>spent + proposed &lt;= cap</code> with plain floats lets a negative "refund" through. And every comparison with NaN is false, so a gate written as "deny if over the cap" passes NaN straight through. Ours uses <code>Decimal</code> and refuses anything that isn't finite.</p>
+<p>Three rules make the gate mean something:</p>
+<ul>
+<li><strong>Shared, not per-agent.</strong> If each agent has its own cap, five agents have five times the budget. The ledger is one file every agent reads.</li>
+<li><strong>No bypass through delegation.</strong> A sub-agent or helper script inherits the same gate. "I asked another agent to do it" must not be a way around the cap.</li>
+<li><strong>Check the balance separately.</strong> The gate only knows what was recorded in the ledger. Compare it with the provider's own balance page from time to time.</li>
+</ul>
+<p>In our media sister project the cap is 350 credits per rolling 7 days, enforced by a wrapper every generation call has to go through. Going over the cap means asking a human. That wrapper blocked our own team on the first night. An authenticated image tool quoted 1.5 credits for the cheapest test, but the wrapper refused because the required review approval was missing. The worker blocked and asked. That's the gate doing its job, even though it felt slow.</p>
+
+<h2>Capacity is a budget too</h2>
+<p>The harder failure was a shared local model server. One evaluation run found that 54 of its last 60 calls had returned HTTP 500 after a 2-minute queue timeout. At that moment the server held 12 connections from other processes, working through long prompts at about 8 tokens a second. Nothing was broken. It was simply full. The worker reported it as blocked rather than claiming a result, which was correct. But no rule had stopped the other agents from all queueing on the same server.</p>
+<p>What we'd do now, as a plan rather than a measured fix:</p>
+<ul>
+<li>Treat a shared local server like a paid API: one owner, a maximum number of concurrent callers, and a pause rule.</li>
+<li>Limit work in progress at the board level. Up to 13 of our runs overlapped at once. That's fine for jobs that mostly read and write files, but too many for jobs that share one GPU.</li>
+<li>Log the error rate, not just "it failed". "54 of 60" is evidence you can act on. "It's flaky" isn't.</li>
+</ul>
+
+<h2>A five-minute weekly quota review</h2>
+<ol>
+<li>Count <code>QUOTA-PAUSE</code> lines in the run log. More than one in a week means the schedule is too dense for the plan.</li>
+<li>Sum the spend ledger and compare it with the provider's balance.</li>
+<li>Look for the same card retried more than twice in an hour. That's the retry-storm signature.</li>
+<li>Check which model each scheduled job actually used. Expensive models tend to creep into cheap jobs.</li>
+</ol>
+
+<div class="cta"><h2 style="margin-top:0">The scripts and checklists behind this</h2>
+<p><code>spend_gate.py</code> with its tests, and the quota and spend guardrails guide (the QUOTA-PAUSE rule, a 30-minute schedule cadence and the spend-cap brief wording), are in the <a href="/">Agent Company Kit</a>. The same series covers <a href="/blog/kanban-board-for-ai-agents/">running agents on a kanban board</a> and <a href="/blog/verify-ai-agent-output/">verifying what they hand back</a>.</p>
+<p>The kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2 with no installer and no support promise. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> is the memory and review guide and its matching skill, if you'd like to check the format first.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Independent; not affiliated with or endorsed by Nous Research or Anthropic. Provider limits, reset behaviour and error codes differ by plan and change over time. Check your provider's documentation rather than relying on our timings.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Agent summaries are self-reports. The checks we run before trusting an AI agent&#x27;s PASS: re-run the command, compare the bytes, plant a failure in the gate, grep claims against sources, and check the live URL."><link rel="canonical" href="https://astropunch.shop/blog/verify-ai-agent-output/"><title>How to verify AI agent output: a PASS is a claim, not a result | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="How to verify AI agent output: a PASS is a claim, not a result"><meta property="og:description" content="Agent summaries are self-reports. The checks we run before trusting an AI agent&#x27;s PASS: re-run the command, compare the bytes, plant a failure in the gate, grep claims against sources, and check the live URL."><meta property="og:url" content="https://astropunch.shop/blog/verify-ai-agent-output/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>How to verify AI agent output: a PASS is a claim, not a result</h1>
+<p class="note">Written with AI assistance and reviewed by a human. The counts come from our own task board (snapshot 2026-12-11, 11:15 Pacific), and the lessons are quoted from worker summaries on that board. It's one small team, so read this as field notes, not a study.</p>
+<p class="lead">When an AI agent says "done, all tests pass", that's a sentence it wrote, not a test result. Agents are usually right. The trouble is that when they're wrong they sound exactly as confident, so the only way to tell the difference is to check something outside the summary.</p>
+
+<h2>What our agents told us</h2>
+<p>Our board had 581 completed worker runs in five days. Each one ends with a summary, and we ask the summary to start with a verdict:</p>
+<ul>
+<li>345 started with PASS</li>
+<li>105 with ISSUES</li>
+<li>15 with KILL (an idea killed at a gate, which counts as a result)</li>
+<li>1 with FAIL</li>
+<li>115 with no verdict word at all</li>
+</ul>
+<p>The 105 ISSUES are the honest part of that list. A worker that says "this works, but here's what doesn't" is far more useful than one that rounds up to PASS. The 115 with no verdict are the real problem: you have to read them to find out what happened. Our rule now is that a report ends with PASS, ISSUES or BLOCKED, plus the command and its real output. Then the 345 PASS lines are still only claims, which is the rest of this page.</p>
+
+<h2>A five-rung verification ladder</h2>
+<p>We check in this order, cheapest first, and stop climbing once the risk is covered. A draft that nobody will see needs rung 1. Anything going live needs all five.</p>
+
+<h3>1. Re-run the acceptance command yourself</h3>
+<p>The card should name a command with an expected outcome, such as <code>python -m unittest</code> exiting 0 or a checker printing PASS. Run it yourself. Don't read the worker's pasted output. This catches a failure we saw more than once: a report that's out of date rather than false. In one review, the code checks passed, but the handoff copy still said the suite ran 6 tests when it actually ran 7. The reviewer sent it back. A lesson a worker left on the board later put it bluntly: "Verify dependent copy against the final artifact too; passing code checks alone can leave stale release claims."</p>
+
+<h3>2. Check the artifact, not the description of it</h3>
+<p>Does the file exist at the stated path? Is it the version you think it is? A reclaimed run on our board restarted early and built a free sample from an older guide before the final one existed. The summary was fine, but the file wasn't. The fix the worker wrote down: "rebuild derived artifacts from the final zip and prove it with <code>cmp</code>, never trust files left by an earlier attempt." A byte comparison costs a second and settles the question.</p>
+
+<h3>3. Make the gate fail on purpose</h3>
+<p>A checker that has never failed hasn't been tested. For the claims checks on our site, we plant a sentence the check must catch and confirm the exit code changes. For one batch of product guides, the planted line was "We tested signet rings and they are hypoallergenic". The checker reported 2 banned-claim hits and exited 1. If the planted line had passed, the gate would have been decoration.</p>
+<p>The same goes for local test servers. Twice, a link check against a local server returned 404s that came from a different program already listening on the same port, not from the server we'd just started. The fix: bind the server to an explicit address and an unusual port, and only trust a local 404 once you know which process answered.</p>
+
+<h3>4. Check claims against sources, not against the agent</h3>
+<p>Text is the hardest output to verify, because a wrong sentence doesn't crash anything. Three habits caught real problems for us:</p>
+<ul>
+<li><strong>Open every cited URL.</strong> A researcher found that the vendor pricing pages behind a number returned 404 or 502, so the "typical price" would have been "a blog number wearing a citation". A citation only counts if it resolves and says what you claim.</li>
+<li><strong>Keep a banned-claims list per product.</strong> Ours is a list of regular expressions for words that promise outcomes, like "proven" and "boost your sales", plus any "we tested X" for an X we never tested. The list runs on every new page before deploy.</li>
+<li><strong>Separate incidents from rules.</strong> A compliance review sent one of our post drafts back twice. It presented two of our kit's rules as if they were things that had happened to us. Only one incident was documented, so only that one could be described as an incident. Agents are very good at turning a principle into an anecdote.</li>
+</ul>
+
+<h3>5. After a deploy, check the live thing</h3>
+<p>"Pushed" is not "live". After each site deploy we fetch every new URL and expect HTTP 200. We also compare one live page byte-for-byte with the file we pushed. Before pushing, we diff the live copy against the local tree, and that step found a real problem. Our blog index lists every local guide, so deploying only the newest pages would have published links to 11 guides that were still 404 on the live site. The rule that came out of it: diff the live copy against the local tree first, then deploy the whole pending set or none of it.</p>
+
+<h2>Freshness: a true PASS goes stale</h2>
+<p>Some of our failures weren't wrong at the time they were written. A gate condition that depended on another card's work "can go stale within an hour". Launch copy written before a release still described a bug the release had fixed. A listing draft kept a "not tested" warning after the site was updated. So: re-check at review time rather than trusting the handoff's timestamp, and name the version or commit any claim was checked against.</p>
+
+<h2>Who verifies</h2>
+<ul>
+<li><strong>Not the same agent, same context.</strong> We don't count a worker "double-checking" its own work in the same session as verification. It's reading its own reasoning back. Use a different card, a different profile, or a script.</li>
+<li><strong>Scripts beat reviewers where they can.</strong> A gate that exits 1 can't be talked round. We use human or reviewer agents for judgment (is the joke funny, is the claim fair) and code for everything that can be stated as a rule.</li>
+<li><strong>A parent finishing is not certification.</strong> When one card releases the next, the next card should still check what it was handed.</li>
+</ul>
+
+<h2>A checklist for any agent handoff</h2>
+<ol>
+<li>Does the summary end with PASS, ISSUES or BLOCKED, and include a command plus its real output?</li>
+<li>Did you re-run that command yourself, and did you get the same result?</li>
+<li>Does the artifact exist at the stated path, and does it match by bytes or by hash where that matters?</li>
+<li>Has the gate been shown to fail on a planted bad input?</li>
+<li>Does every cited URL resolve and support the claim?</li>
+<li>If it's live, does the live URL return 200 and match what was pushed?</li>
+</ol>
+
+<div class="cta"><h2 style="margin-top:0">The skills behind this</h2>
+<p>The <a href="/">Agent Company Kit</a> includes a verification skill and an engineering-trust skill (adapted from the MIT-licensed pstack project) that turn this ladder into instructions an agent loads before reporting. It also has a card template with binary acceptance checks, and a weekly review that asks for fresh evidence behind every PASS. Related guides in this series: <a href="/blog/kanban-board-for-ai-agents/">kanban for AI agents</a> and <a href="/blog/ai-agent-rate-limit-quota-governor/">rate limits and spend caps</a>.</p>
+<p>The kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2 with no installer and no support promise. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> lets you check the format first.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Independent; not affiliated with or endorsed by Nous Research or Anthropic. The counts describe one team's board over five days in December 2026, and the quotes are from our own workers' summaries.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
