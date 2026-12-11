@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="We counted 569 skill loads across 1,739 agent sessions: 42 of 125 installed skills were ever loaded. What the loaded ones had in common, and a checklist for Claude and Hermes skills."><link rel="canonical" href="https://astropunch.shop/blog/write-agent-skill-that-loads/"><title>How to write a SKILL.md your AI agent actually loads | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="How to write a SKILL.md your AI agent actually loads"><meta property="og:description" content="We counted 569 skill loads across 1,739 agent sessions: 42 of 125 installed skills were ever loaded. What the loaded ones had in common, and a checklist for Claude and Hermes skills."><meta property="og:url" content="https://astropunch.shop/blog/write-agent-skill-that-loads/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>How to write a SKILL.md your AI agent actually loads</h1>
+<p class="note">Written with AI assistance and reviewed by a human. The counts come from a read-only script run on 2026-12-11 against the session databases of our own agent setup (Hermes Agent on one Windows PC: 25 agent profiles plus a main one, 26 session databases). The rules quoted from Anthropic's documentation are linked at the end. This is one team's data, so read it as field notes, not a study.</p>
+<p class="lead">A skill is a folder with a <code>SKILL.md</code> file: a short name and description at the top, then instructions. The agent sees only the name and description until it decides the skill is relevant, and only then reads the body. That means the one line most people write last, the description, decides whether the rest of the file is ever used.</p>
+
+<h2>What we measured</h2>
+<p>We run a small team of AI agents on a task board, and every agent has skills installed. We wanted to know which skills the agents actually open, so we counted every skill load (a <code>skill_view</code> call for a skill's main file) in our session history. The window runs from July to 11 December 2026:</p>
+<ul>
+<li>1,739 sessions across 26 session databases</li>
+<li>309 sessions loaded at least one skill</li>
+<li>569 skill loads in total, spread over 44 distinct skill names (2 of them since renamed or removed)</li>
+<li>125 distinct skill names installed, of which 42 were ever loaded and 83 never were</li>
+</ul>
+<p>So two thirds of the installed skills never got opened once. Many of them are general-purpose skills that simply never matched our work, which is fine: an unused skill costs only its name and description in the prompt. The interesting part is what separates the 42 that did load.</p>
+
+<h2>The pattern: descriptions that name the trigger</h2>
+<p>Our house rule is that a description starts with "Use when" and names the situation, then says what the skill makes the agent do. Here's how that played out:</p>
+<ul>
+<li>29 of the 42 loaded skills have a "Use when" description</li>
+<li>4 of the 83 never-loaded skills do</li>
+</ul>
+<p>That's a big gap, and it is a correlation, not an experiment. The "Use when" skills are mostly ones we wrote for jobs we repeat every day, so they would get loaded more often anyway. We didn't run an A/B test where the same skill had two descriptions. What the numbers do support is narrower: every skill we wrote for a recurring job, phrased around the moment it applies, got used, and description length wasn't the difference. The median description was 57 characters for loaded skills and 56 for never-loaded ones.</p>
+<p>Anthropic's own guidance says the same thing from the other side. The description is what the model matches a request against when picking a skill, possibly out of 100 or more, so it "should describe what the Skill does and when to use it". It also asks for third person ("Processes Excel files", not "I can help you").</p>
+
+<h2>A checklist for a skill that gets loaded</h2>
+
+<h3>1. Write the description as a trigger, not a topic</h3>
+<p>"Helps with documents" is a topic. "Use when a fetch fails with 403, 429 or a paywall" is a trigger: the agent hits that moment and the words match. Name the situation in the words the agent will see in its own context: the error text, the file type, the task verb. Then add one short clause on behaviour. Two examples from the skills in our kit:</p>
+<pre><code>description: Use before reporting success or handing work off. Require fresh proof.
+description: Use when deciding what belongs in persistent memory, a skill, or temporary notes.</code></pre>
+<p>The hard limit is 1,024 characters, but ours sit around 60. A long description doesn't load more often; it just costs more on every turn, because descriptions are always in the prompt.</p>
+
+<h3>2. Give it a name you'd search for</h3>
+<p>The name must be lowercase letters, numbers and hyphens, at most 64 characters, and can't contain the reserved words "anthropic" or "claude". Avoid vague names like <code>helper</code> or <code>utils</code>. Our five most-loaded skill names were <code>grounded-citations</code> (69 loads), <code>short-form-content-engine</code> (61), <code>verification-before-completion</code> (60), <code>engineering-trust-playbook</code> (59) and <code>opportunity-engine</code> (42). Each one names a job, not a category.</p>
+
+<h3>3. Keep the body short and move detail into files</h3>
+<p>Anthropic recommends keeping the <code>SKILL.md</code> body under 500 lines and splitting the rest into reference files that the agent reads only when needed. In our install, 12 skills are over 500 lines and the longest is 2,377. The median <code>SKILL.md</code> was 82.5 lines for loaded skills and 219 for never-loaded ones. Again, that's not proof that length stops a load, since the body is invisible until after the load decision. The cost shows up after: a long body competes with the conversation for context on every turn where the skill is active.</p>
+<p>A pattern that works for us is a body of numbered steps, a short "rules" section, and a <code>references/</code> folder for anything a step only sometimes needs. The skills in our kit are 11 to 13 lines each, because each one does one job.</p>
+
+<h3>4. Put fragile steps in a script, not in prose</h3>
+<p>If a step has to run exactly one way (a backup that must skip secret files, a spend check that must exit non-zero over budget), write a script and have the skill say "run this". When the agent runs a script, only its output enters the context, not the code. And a script behaves the same every time, which prose instructions don't.</p>
+
+<h3>5. Test the trigger, not only the body</h3>
+<p>The usual mistake is testing a skill by loading it by hand and checking the output. That proves the body works, not that the agent will ever pick it. Test both:</p>
+<ol>
+<li>Start a fresh session and give a request that should trigger the skill, without naming it. Did the agent load it?</li>
+<li>Give a request that should not trigger it. Did it stay closed?</li>
+<li>Then check the body: did the agent follow the steps, and did the result pass your acceptance check?</li>
+</ol>
+<p>Anthropic's checklist asks for at least three evaluations, and tests on each model you plan to use, because a skill that's clear to a large model can be too thin for a small one.</p>
+
+<h3>6. Count loads after a week</h3>
+<p>This is the step almost nobody does, and it's what this page is built on. If your agent logs tool calls, count the skill loads per skill after a week of real work. A skill with zero loads either covers a job you don't do, or has a description that doesn't match how the job shows up. Rewrite the description first; it's one line. If it still doesn't load after another week, delete the skill. Our script for this is 50 lines of Python, standard library only, and reads the databases in read-only mode.</p>
+
+<h2>What we changed</h2>
+<p>Three things, all cheap:</p>
+<ul>
+<li>Every new skill gets a "Use when ..." description of about 60 characters. Our skill-writing tool asks for exactly that format.</li>
+<li>Procedures we learn while working go into the skill for that job, not into always-on memory. The memory file is loaded on every turn and has a hard size limit; a skill is loaded only when its trigger fires.</li>
+<li>Skills that keep failing in the same way get a lesson line added, not a longer essay. One rule plus the reason, so the next run doesn't repeat the mistake.</li>
+</ul>
+
+<h2>Short version</h2>
+<ol>
+<li>Description: "Use when [situation]. [What it makes the agent do]." About 60 characters, third person.</li>
+<li>Name: a job in lowercase-hyphens, no "claude" or "anthropic".</li>
+<li>Body: numbered steps, under 500 lines, details in reference files.</li>
+<li>Fragile steps: a script the skill tells the agent to run.</li>
+<li>Test that it triggers and that it doesn't over-trigger, in a fresh session.</li>
+<li>After a week, count loads. Zero loads means rewrite the description or delete the skill.</li>
+</ol>
+
+<div class="cta"><h2 style="margin-top:0">Seven skills you can read first</h2>
+<p>The <a href="/">Agent Company Kit</a> includes seven one-screen <code>SKILL.md</code> files written this way (verification, memory hygiene, kanban operations, Windows operations and more), plus guides and small standard-library scripts for running agents unattended. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> contains the memory-hygiene skill and its guide, so you can check the format before paying anything. Related guides in this series: <a href="/blog/kanban-board-for-ai-agents/">a kanban board for AI agents</a>, <a href="/blog/ai-agent-rate-limit-quota-governor/">rate limits and spend caps</a> and <a href="/blog/verify-ai-agent-output/">verifying agent output</a>.</p>
+<p>The kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows; the skill format also works in Claude Code. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: Anthropic, "Agent Skills" overview and "Skill authoring best practices" (platform.claude.com/docs, agents-and-tools/agent-skills, read 2026-12-11) for the name and description limits, the 500-line guidance, progressive loading and the evaluation checklist. All counts are from our own session databases on 2026-12-11. Independent; not affiliated with or endorsed by Nous Research or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
