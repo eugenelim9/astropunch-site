@@ -1,6 +1,6 @@
-# Edge-device KEV weekly, 2026-W50 (CISA catalog 2026.12.10)
+# Edge-device KEV weekly, 2026-W50 (CISA catalog 2026.12.11)
 
-Firewall, VPN and edge-gateway entries from CISA's Known Exploited Vulnerabilities catalog, week ending 2026-12-10.
+Firewall, VPN and edge-gateway entries from CISA's Known Exploited Vulnerabilities catalog, week ending 2026-12-11.
 Facts are CISA KEV fields only; check the vendor advisory for affected versions and fixes.
 
 ## Added this week (4)
