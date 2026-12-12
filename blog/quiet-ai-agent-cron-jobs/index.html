@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How we keep scheduled AI agent jobs from spamming us: a [SILENT] sentinel, an exception list, and script-only watchers. Counts from our own cron logs, including the job that still talks too much."><link rel="canonical" href="https://astropunch.shop/blog/quiet-ai-agent-cron-jobs/"><title>Quiet AI agent cron jobs: 999 of our last 1,000 runs sent nothing | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Quiet AI agent cron jobs: 999 of our last 1,000 runs sent nothing"><meta property="og:description" content="How we keep scheduled AI agent jobs from spamming us: a [SILENT] sentinel, an exception list, and script-only watchers. Counts from our own cron logs, including the job that still talks too much."><meta property="og:url" content="https://astropunch.shop/blog/quiet-ai-agent-cron-jobs/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Quiet AI agent cron jobs: 999 of our last 1,000 runs sent nothing</h1>
+<p class="note">Written with AI assistance and reviewed by a human. The counts come from one read-only script run on 2026-12-11 against the cron logs of our own agent setup (Hermes Agent on one Windows PC). The script prints counts only, never a prompt, a reply or a job name. This is one team's data, so read it as field notes, not a study.</p>
+<p class="lead">The first week you schedule an AI agent, it feels great: a report every morning, a scout every few hours, a watcher every five minutes. The second week you stop reading the messages. By the third week a real problem arrives in the same chat as forty routine "all good" notes, and you miss it.</p>
+<p>A scheduled agent should behave like a smoke alarm, not a radio. This guide is how we got there, with the numbers from our own logs, including the job that still gets it wrong.</p>
+
+<h2>What we measured</h2>
+<p>Our install keeps a rolling table of recent cron executions and a folder of full run logs per job. The table held the last 1,000 executions, which covered 2:02 to 21:47 on 2026-12-11 across 16 jobs. Of those 1,000:</p>
+<ul>
+<li>999 ended with delivery suppressed: the job ran, did its work, and sent nothing</li>
+<li>1 was delivered: the morning briefing, which is meant to arrive every day</li>
+<li>636 came from jobs flagged <code>no_agent</code>, meaning a plain script with no model call; none of them sent a message</li>
+<li>The other 364 came from jobs that run an agent or a script plus an agent</li>
+</ul>
+<p>That is roughly 50 runs an hour, and one message all day. The scheduler's incident log held 3 incidents in total: 2 timeouts and 1 agent error.</p>
+<p>The longer run logs tell a less tidy story. Across 168 agent runs with a logged reply between 2026-12-01 and 2026-12-11, 125 replied <code>[SILENT]</code> (74.4%) and 43 delivered a message. The spread by job matters more than the average:</p>
+<ul>
+<li>The job that runs our project board: 50 of its last 50 logged runs were silent</li>
+<li>A forum-scouting job: 28 of 30 silent</li>
+<li>The morning briefing: 13 of 13 delivered, by design</li>
+<li>A tool-upgrade scout: only 3 of 19 silent. More on that one below.</li>
+</ul>
+<p>When a message did go out, the median length was 499 characters. Short enough to read on a phone, which is the point.</p>
+
+<h2>Pattern 1: an exact silence sentinel</h2>
+<p>Every agent job ends its prompt with the same contract: if nothing needs a human, reply with exactly <code>[SILENT]</code> and nothing else. The scheduler recognises that exact string and drops the delivery. Three details make this work:</p>
+<ul>
+<li><strong>Never combine the token with content.</strong> Hermes Agent's scheduler is deliberately forgiving: a reply that starts with the token, or has it alone on its first or last line, counts as silent even with a little preamble around it. That catches models that can't resist adding "nothing new today", but it also means "[SILENT], but the backup failed" can be swallowed. The scheduler's own preamble tells the model never to combine the token with a report, and never to translate it. Our prompts repeat the rule.</li>
+<li><strong>The work still happens.</strong> Silent means "nothing to tell you", not "nothing done". The board job reviews finished cards, opens new ones and writes a log line, then says nothing: the 21:45 run on 2026-12-11 opened the task that produced this article, and its reply was <code>[SILENT]</code>. This is worth checking on your own setup, because some models read a silence instruction as permission to skip the work; there is an open Hermes Agent issue (#69495) describing exactly that.</li>
+<li><strong>Failures use a different marker.</strong> A run that fails puts a failure marker on its first line instead, so a broken job can't hide behind silence. Silence has to be an answer the run chose, not the absence of one.</li>
+</ul>
+
+<h2>Pattern 2: write the exception list, not "be concise"</h2>
+<p>"Only message me if it's important" does not work, because the model decides what is important, and to a model nearly everything it found is important. The jobs that stay quiet name the exceptions in the prompt:</p>
+<ul>
+<li>something is ready for a decision only the human can make</li>
+<li>something broke, and broke twice</li>
+<li>a deadline or time-sensitive finding</li>
+</ul>
+<p>Anything else ends in <code>[SILENT]</code>. Our scouting job's prompt ends: if nothing needs the owner, reply exactly [SILENT]; otherwise 2-3 lines max (decision needed or shipped milestone). The board job goes further and lists what counts as significant: a page shipped or went live, a launch step completed, a revenue or traffic signal, an idea ready for a decision. Those two jobs went 28 of 30 and 50 of 50 silent.</p>
+<p>The upgrade scout is our counter-example. Its prompt asks it to research new techniques and give each one a verdict (adopt, test or ignore), and it ends with "Final response: 3 lines max." There is no silence instruction at all. So it reports something most runs, and 16 of 19 runs became a message. Each message is reasonable on its own; together they are a newsletter nobody subscribed to. The fix is not a shorter message but a narrower trigger: report only when a release changes something we run, otherwise go silent and write the finding to a file the weekly review reads.</p>
+
+<h2>Pattern 3: don't use a model for a yes/no check</h2>
+<p>Most of our scheduled runs never touch a model. 14 of our 31 configured jobs are flagged <code>no_agent</code>: a script checks a health endpoint, a backup's age or a file's freshness, prints a fixed result, and exits nonzero when something is wrong. The frequent ones run every 5 to 15 minutes, and together they made 636 of the 1,000 executions above without sending a single message.</p>
+<p>The rule we use: if the check has a right answer a script can compute, it is a script. A model is for judgment (is this forum thread a real buying signal?), not for "is the server up?". Scripts are also cheaper, faster and give the same answer twice.</p>
+
+<h2>Pattern 4: alert on transitions, not states</h2>
+<p>A watcher that says "still broken" every five minutes trains you to mute it. The pattern we use keeps a small state file and speaks twice per problem: once when a check goes from pass to fail, and once when it recovers.</p>
+
+<h2>Pattern 5: one daily digest for everything else</h2>
+<p>Some information is worth knowing but not worth an interruption: a card that finished, a draft waiting for review, a scout's long list. That goes to files, and the morning briefing reads those files and delivers one message showing only what needs attention. One planned message a day is easier to read than twenty unplanned ones.</p>
+
+<h2>How to check your own jobs</h2>
+<p>Count, don't guess. For each job, take its last 20 to 50 runs and work out the share that ended silent. Then sort:</p>
+<ol>
+<li><strong>Silent most of the time, speaks on real events:</strong> healthy. Leave it.</li>
+<li><strong>Speaks on most runs and is meant to</strong> (a daily briefing, a one-shot reminder): fine, as long as there is one per purpose.</li>
+<li><strong>Speaks on most runs and isn't meant to:</strong> rewrite the exception list. This is our upgrade scout.</li>
+<li><strong>Always silent:</strong> make sure it can still speak. Plant a known failure once (a missing file, a stale backup) and confirm the alert arrives. A job that cannot break its silence is worse than a noisy one.</li>
+</ol>
+<p>Also check the opposite failure: a daily briefing that is supposed to arrive even when all is well can be talked into silence by the generic rule (Hermes Agent issue #53230). Ours is told to list what needs attention today in a few short bullets, and it delivered 13 of 13.</p>
+<p>Then read the replies that were delivered. If a message didn't lead to an action or a decision, its trigger is too wide.</p>
+<p>Our counting script printed counts only and ran in about a tenth of a second.</p>
+
+<h2>What we are changing</h2>
+<ul>
+<li>The upgrade scout gets a silence rule and a narrow trigger, and writes everything else to a file for the weekly review.</li>
+<li>Each always-silent job gets a planted-failure test, so we know its alert path works.</li>
+<li>We re-run the same count next week. If the scout is still delivering on most runs, the prompt change didn't work and we try a script gate in front of it.</li>
+</ul>
+
+<h2>Short version</h2>
+<ol>
+<li>End every scheduled agent prompt with an exact silence token, and treat anything else as a message.</li>
+<li>Write the exceptions that justify a message; "only if important" is not a rule.</li>
+<li>Use a script, not a model, for any check with a computable answer.</li>
+<li>Alert on a change of state, not on every run where the state is bad.</li>
+<li>Send everything that isn't urgent to one daily digest.</li>
+<li>Count each job's silent share, and test that silent jobs can still speak.</li>
+</ol>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>The <a href="/">Agent Company Kit</a> has the full cron guide behind this article: the monitor-gate format, the [SILENT] contract, the <code>no_agent</code> watchdog pattern and the environment checks for scheduled Python jobs. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/kanban-board-for-ai-agents/">a kanban board for AI agents</a>, <a href="/blog/ai-agent-rate-limit-quota-governor/">rate limits and spend caps</a>, <a href="/blog/verify-ai-agent-output/">verifying agent output</a> and <a href="/blog/agent-memory-hygiene/">auditing agent memory</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: all counts are from our own cron logs on 2026-12-11 (one read-only script; counts only): the executions table's last 1,000 rows and the per-job run logs from 2026-12-01 to 2026-12-11. Scheduler behaviour is from the Hermes Agent cron docs and GitHub issues #5023, #53230, #69495 and #131084 (github.com/NousResearch/hermes-agent, read 2026-12-11). Independent; not affiliated with or endorsed by Nous Research or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
