@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="citecheck: a free, open-source command-line tool and MCP server that checks whether a cited page contains the quoted text. Install and run in 30 seconds."><title>citecheck: check that a cited page contains the quote — Astropunch</title><style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(850px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:48px 0}h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;letter-spacing:-.04em;margin:.3em 0}h2{margin-top:2em}.lead{font-size:1.25rem;color:#344851}.button{display:inline-block;background:#8f321d;color:white;padding:13px 21px;border-radius:6px;text-decoration:none;font-weight:750;margin-right:8px}.note{font-size:.92rem;color:var(--muted)}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto;font-size:.88rem;line-height:1.45}li{margin:.5em 0}table{width:100%;border-collapse:collapse;font-size:.92rem;margin:1em 0;background:#fff}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}td code{word-break:break-all}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap">
+<p><a href="/">Astropunch</a> / citecheck</p>
+<h1>Did the page actually say that?</h1>
+<p class="note">Free and open source (MIT). Written with AI assistance and reviewed by a human. Nothing on this page collects or runs your data: it is an explainer, and the tool runs on your own machine.</p>
+<p class="lead">AI agents often cite a URL next to a quote. citecheck fetches that URL and tells you whether the quoted text is really on the page. It is a small command-line tool and an MCP server with no third-party dependencies.</p>
+<p><a class="button" href="https://pypi.org/project/astropunch-citecheck/">PyPI package</a><a class="button" href="https://github.com/eugenelim9/citecheck">Source on GitHub</a></p>
+
+<h2 id="before-after">Before and after: one agent answer, checked</h2>
+<p><strong>Before.</strong> A sample agent answer about Python's JSON support, backed by three quotes and links. We wrote it for this demo and planted one invented quote and one dead link; all three look plausible at a glance:</p>
+<table>
+<thead><tr><th>#</th><th>What the agent quoted</th><th>Cited URL</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>"JSON (JavaScript Object Notation), specified by RFC 7159 (which obsoletes RFC 4627) and by ECMA-404, is a lightweight data interchange format inspired by JavaScript object literal syntax"</td><td><code>https://docs.python.org/3/library/json.html</code></td></tr>
+<tr><td>2</td><td>"The json module is the fastest way to parse data in Python and should always be preferred over third-party libraries"</td><td><code>https://docs.python.org/3/library/json.html</code></td></tr>
+<tr><td>3</td><td>"fastjson provides a drop-in replacement for the json module"</td><td><code>https://docs.python.org/3/library/fastjson.html</code></td></tr>
+</tbody></table>
+<p><strong>After.</strong> The same three citations through <code>citecheck</code> (real run, 2026-12-10, astropunch-citecheck 0.1.1 from PyPI, exit code 0):</p>
+<table>
+<thead><tr><th>#</th><th>Verdict</th><th>What citecheck saw</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>supported</code></td><td>HTTP 200; the quote is on the page.</td></tr>
+<tr><td>2</td><td><code>unsupported</code></td><td>HTTP 200; the page loaded but that sentence is not on it (this is the invented quote).</td></tr>
+<tr><td>3</td><td><code>unreachable</code></td><td><code>HTTP Error 404: Not Found</code>. The cited page does not exist (this is the dead link).</td></tr>
+</tbody></table>
+<p class="note">One of three citations held up. citecheck only checks that the quoted text is on the cited page; row 1 being <code>supported</code> does not make the agent's overall answer right.</p>
+
+<h2 id="paste-a-claim">Paste your own claim</h2>
+<p>Copy this into a file called <code>input.json</code>, replace the URL and the quoted text with the claim you want to check, then run it:</p>
+<pre>{
+  "citations": [
+    {
+      "url": "https://example.org/the-page-your-agent-cited",
+      "excerpt": "Paste the exact sentence the agent quoted here"
+    }
+  ]
+}</pre>
+<pre>pip install astropunch-citecheck
+citecheck input.json</pre>
+
+<h2>1. Install (Python 3.10+)</h2>
+<pre>uvx astropunch-citecheck        # runs the MCP server without installing
+pip install astropunch-citecheck   # installs citecheck and citecheck-mcp</pre>
+<p class="note">The package name is <code>astropunch-citecheck</code>. The plain name <code>citecheck</code> on PyPI is an unrelated project.</p>
+
+<h2>2. Write your claim and URL list</h2>
+<p>Put each URL and the exact text the agent quoted into a JSON file, <code>input.json</code>:</p>
+<pre>{
+  "citations": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2606.txt",
+      "excerpt": "To reduce the likelihood of conflict and confusion, a few top level domain names are reserved"
+    }
+  ]
+}</pre>
+<p>Add more objects to the <code>citations</code> array to check a whole list. Only public http(s) URLs are accepted.</p>
+
+<h2>3. Run it</h2>
+<pre>citecheck input.json</pre>
+<p>Saved output from a real run of that input, trimmed to the main fields (the verdict depends on the live page, so yours may differ):</p>
+<pre>{
+  "citations": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2606.txt",
+      "verdict": "supported",
+      "http_status": 200,
+      "excerpt_match": true,
+      "error": null
+    }
+  ]
+}</pre>
+<p>Verdicts: <code>supported</code> (quote found), <code>unsupported</code> (not found), <code>unverifiable</code> (no quote given, a paywall marker, or blocked by robots.txt), <code>unreachable</code> (fetch error).</p>
+
+<h2>Use it from an MCP client</h2>
+<p>Claude Desktop, Claude Code and Cursor accept the same entry. After <code>pip install astropunch-citecheck</code>, add:</p>
+<pre>{
+  "mcpServers": {
+    "citecheck": {
+      "command": "citecheck-mcp",
+      "args": []
+    }
+  }
+}</pre>
+<p>The agent then gets one tool, <code>verify_citations</code>, which takes the same <code>citations</code> array.</p>
+
+<h2>What it does not do</h2>
+<ul>
+<li>It is not a fact checker or a source-quality score. A match means the text is on the page, not that the claim is true. A miss does not prove a claim false.</li>
+<li>No JavaScript rendering, no PDFs, no logins: text on the fetched page only. Pages that build their content in the browser can come back <code>unsupported</code>.</li>
+<li>It honours robots.txt and reports pages it is not allowed to read as <code>unverifiable</code>.</li>
+<li>Needs network access. Each page is capped at 1 MB with an 8 second timeout.</li>
+<li>Close matches use a similarity threshold, which can false-match or miss.</li>
+</ul>
+<p class="note">Why there is no paste-and-check box here: the checker fetches pages from your computer, and this site deliberately runs no scripts and collects no data. Install it and run it locally, or point your agent at it.</p>
+<p>Questions or bugs: open an issue on <a href="https://github.com/eugenelim9/citecheck">GitHub</a>.</p>
+<h2>Running agents unattended?</h2>
+<p>citecheck came out of running a small team of scheduled agents where every claim has to be backed by a real run. If you run agents on a schedule, the <a href="/#inside">Agent Company Kit</a> collects the operating practices we use: verification habits, task cards, memory review and spend gates. citecheck itself stays free either way.</p>
+</main><footer><div class="wrap"><a href="/privacy.html">Privacy</a> <a href="/terms.html">Terms</a> <a href="/refund.html">Refunds</a><p class="note">Independent; not affiliated with Anthropic, PyPI or any MCP client vendor. Operated with AI assistance.</p></div></footer></body></html>
