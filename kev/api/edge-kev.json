@@ -12,7 +12,7 @@
   "request": "Free to use, including commercially; please link back to the attribution url."
  },
  "notice": "AI-assisted compilation of public CISA KEV data. Independent; not affiliated with CISA or any vendor named. CISA fields are verbatim; vendorAdvisories are the URLs in CISA's notes field. Not legal advice.",
- "count": 181,
+ "count": 183,
  "vulnerabilities": [
   {
    "cveID": "CVE-2026-147577",
@@ -341,6 +341,27 @@
    }
   },
   {
+   "cveID": "CVE-2026-76519",
+   "vendorProject": "Cisco",
+   "product": "Secure Email Gateway",
+   "vulnerabilityName": "Cisco Secure Email Gateway Relative Path Traversal Vulnerability",
+   "dateAdded": "2026-10-14",
+   "dueDate": "2026-10-17",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-afw-zqYJkjxp"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-76519",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-76519",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-76519/"
+   }
+  },
+  {
    "cveID": "CVE-2026-0322",
    "vendorProject": "Palo Alto Networks",
    "product": "PAN-OS",
@@ -583,6 +604,27 @@
     "checklist": "https://astropunch.shop/kev/cve/CVE-2026-7273/",
     "vendorPage": "https://astropunch.shop/kev/zyxel/",
     "vendorPsirt": "https://www.zyxel.com/global/en/support/security-advisories"
+   }
+  },
+  {
+   "cveID": "CVE-2026-76461",
+   "vendorProject": "Cisco",
+   "product": "Secure Email Gateway",
+   "vulnerabilityName": "Cisco Secure Email Gateway SQL Injection Vulnerability",
+   "dateAdded": "2026-09-14",
+   "dueDate": "2026-09-17",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-inj-2bLVGmhX"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-76461",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-76461",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-76461/"
    }
   },
   {
