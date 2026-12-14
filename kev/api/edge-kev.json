@@ -829,6 +829,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-68686",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-68686",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2025-68686/",
     "vendorPage": "https://astropunch.shop/kev/fortinet/",
     "vendorPsirt": "https://www.fortiguard.com/psirt"
    }
@@ -851,6 +852,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-39808",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-39808",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-39808/",
     "vendorPage": "https://astropunch.shop/kev/fortinet/",
     "vendorPsirt": "https://www.fortiguard.com/psirt"
    }
@@ -873,6 +875,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-25089",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-25089",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-25089/",
     "vendorPage": "https://astropunch.shop/kev/fortinet/",
     "vendorPsirt": "https://www.fortiguard.com/psirt"
    }
@@ -895,6 +898,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-15410",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-15410",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-15410/",
     "vendorPage": "https://astropunch.shop/kev/sonicwall/",
     "vendorPsirt": "https://psirt.global.sonicwall.com/"
    }
