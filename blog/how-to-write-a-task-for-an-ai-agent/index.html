@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="We read every block on our AI agent task board. 10 of 22 traced back to the task text: missing inputs, conflicting instructions, a missing approval. The fields that prevent them, and why longer specs didn&#x27;t help."><link rel="canonical" href="https://astropunch.shop/blog/how-to-write-a-task-for-an-ai-agent/"><title>How to write a task for an AI agent: what 876 cards on our board taught us | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="How to write a task for an AI agent: what 876 cards on our board taught us"><meta property="og:description" content="We read every block on our AI agent task board. 10 of 22 traced back to the task text: missing inputs, conflicting instructions, a missing approval. The fields that prevent them, and why longer specs didn&#x27;t help."><meta property="og:url" content="https://astropunch.shop/blog/how-to-write-a-task-for-an-ai-agent/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>How to write a task for an AI agent: what 876 cards on our board taught us</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Two read-only scripts back the numbers here, both run on 2026-12-14 against the task board of our own Hermes Agent install. They open the board database read-only and print counts and categories, never card text. The block categories are our own judgement from reading each reason once; the script re-counts them so the totals can't drift. One small team's board, so read it as field notes, not a benchmark.</p>
+<p class="lead">Most advice on writing tasks for AI agents says "be specific". That's true and not much help. We wanted to know which missing detail actually stopped our agents, so we counted.</p>
+<p>We run a small team of AI agents on a kanban board: researchers, writers, builders and reviewers, each a separate Hermes Agent profile. Every piece of work is a card with a title and a body, and the agent that picks it up sees little else. So the card body is the whole brief. This guide looks at the 876 finished cards on our main board, the 22 times an agent stopped and said "I can't do this", and the short list of fields that would have prevented about half of those stops.</p>
+
+<h2>The board in numbers</h2>
+<ul>
+<li><strong>876 cards</strong> that finished, blocked or were archived. 8 had an empty body.</li>
+<li>The median card body was <strong>65 words</strong>. The shortest tenth were under 28 words, the longest tenth over 167.</li>
+<li><strong>43 cards (4.9%)</strong> needed some kind of rework: a block, a reviewer sending it back, a crash, the dispatcher giving up, or more than one run.</li>
+<li>That rework came as <strong>23 block events</strong>, 6 reviewer returns, 25 crashes and 18 give-ups.</li>
+</ul>
+<p>The crashes and give-ups mostly weren't about the task at all: worker processes exiting and, once, a profile whose model credential the provider rejected. No wording fixes those. The blocks and returns are where the card text shows up, so that's where we looked.</p>
+
+<h2>Why our agents stopped: 22 blocks, read one by one</h2>
+<p>One of the 23 block events was a card created as blocked on purpose, which leaves 22 genuine stops. We read each reason and sorted it:</p>
+<ul>
+<li><strong>10 traced back to the card text.</strong></li>
+<li>6 were routing mistakes: the card was assigned to a bot profile we had already retired.</li>
+<li>4 were blocks by design: 3 needed a human login or a human OK, and 1 hit our cap on review rounds.</li>
+<li>2 were the environment: a shared local model server so busy the agent couldn't finish its evaluation.</li>
+</ul>
+<p>The ten card-text blocks are the useful part, because each one is a missing line someone could have written:</p>
+<ul>
+<li><strong>Input not attached (3).</strong> One card asked for approval of a 10-image batch without attaching the 10 prompts. One asked for a cost quote in a checkout that didn't contain the tool that quotes costs. One asked for missing metrics to be filled in when no data source for them existed yet.</li>
+<li><strong>Two instructions conflict (2).</strong> One card said to bundle a set of files and also to pass a strict privacy scan those files would fail. Another said to copy only from one document that didn't cover what the listing needed.</li>
+<li><strong>Prerequisite approval missing (2).</strong> Both cards needed a reviewer's sign-off before a paid step, and the sign-off card didn't exist yet. The agents stopped instead of faking it, which is what you want, but the card could have been created after its parent instead.</li>
+<li><strong>Conflicts with an existing gate (1).</strong> The card asked for a page that needed a script. The site's own test suite forbids scripts. Somebody had to choose.</li>
+<li><strong>Wrong workspace (1).</strong> The deliverable was a repo folder, but the card ran in a scratch folder with instructions not to touch anything outside it.</li>
+<li><strong>Acceptance command that runs nothing (1).</strong> The card's test command needed a test runner that wasn't installed, so "tests pass" was unprovable.</li>
+</ul>
+<p>The reviewer returns tell the same story from the other side. 6 returns on 4 cards: 4 for claims the evidence didn't back (a handoff that reported 6 tests when the suite ran 7, and three rounds of post copy stating incidents nobody had documented), 1 for a house convention the card never mentioned, and 1 for an item missing from the deliverable.</p>
+<p>Anthropic describes the same failure from their own multi-agent research system: "Each subagent needs an objective, an output format, guidance on the tools and sources to use, and clear task boundaries. Without detailed task descriptions, agents duplicate work, leave gaps, or fail to find necessary information." Their example is a vague instruction, "research the semiconductor shortage", which led subagents to search the same ground twice.</p>
+
+<h2>The surprise: longer cards needed more rework, not less</h2>
+<p>We expected detailed cards to go smoother. The numbers went the other way:</p>
+<ul>
+<li>Under 40 words: 172 cards, <strong>0.6%</strong> needed rework.</li>
+<li>40 to 80 words: 369 cards, 1.9%.</li>
+<li>80 to 150 words: 219 cards, 8.7%.</li>
+<li>Over 150 words: 116 cards, <strong>13.8%</strong>.</li>
+</ul>
+<p>Cards that named a check (a test, a gate script, "curl 200") had 9.0% rework against 3.8% for cards that didn't. Cards that stated a boundary ("draft only", "$0", "do not post") did a little better, 3.5% against 6.4%.</p>
+<p>We don't read this as "short cards are better". Hard work gets long cards: the multi-step builds, the money-adjacent steps, the jobs with five dependencies. A one-line "re-run this script" card rarely fails because the work is easy. So length tracks difficulty, and these counts can't separate the two. What they do show is that <strong>padding a card doesn't buy reliability</strong>. None of the ten card-text blocks were cured by more words. Each was cured by one specific line.</p>
+
+<h2>A task template that covers those ten blocks</h2>
+<p>Here are the fields we now treat as required, each mapped to the block it prevents:</p>
+<ol>
+<li><strong>Objective, as an observable result.</strong> Not "improve the listing" but "the listing states the refund window in the first paragraph".</li>
+<li><strong>Inputs, attached or linked by exact path.</strong> If an input doesn't exist yet, the card isn't ready. Our 3 "input not attached" blocks all fail this line.</li>
+<li><strong>Deliverable at an exact path, in a workspace that can reach it.</strong> If the output lives in a repo, the card runs in the repo (or a worktree of it), not a scratch folder.</li>
+<li><strong>Acceptance: a command you've run once yourself.</strong> Write the expected output too. If the command can't run on the agent's machine, the agent can't pass it.</li>
+<li><strong>Dependencies by id.</strong> If a reviewer must approve first, link the approval card as a parent, so the work waits instead of starting and blocking.</li>
+<li><strong>Safety boundary.</strong> What the agent may not send, post, spend or delete, and where the approval line sits.</li>
+<li><strong>Stop condition.</strong> When to stop and report instead of improvising.</li>
+<li><strong>Handoff.</strong> Who gets the result and what they must check. This is where "report the real test count" belongs.</li>
+</ol>
+<p>Then one rule before you hand the card over: <strong>read it as the agent will, with nothing else open.</strong> Two of our blocks were instructions that conflicted with each other, and one conflicted with a test we'd written earlier. Neither is visible from inside the head of the person writing the card. Both are visible to a fresh reader who checks every "only" and "must" against the inputs.</p>
+<p>The Agent Company Kit's quickstart puts the same idea in one line: "Specify one owner, input, exact output path, binary acceptance checks, budget (default zero), deadline, and approval boundary." Its card template spells the fields out, ending with "Stop condition: [numeric or explicit blocker]" and "Handoff: [who receives it and what they must verify]".</p>
+
+<h2>Two things the template can't fix</h2>
+<ul>
+<li><strong>Routing.</strong> Our biggest single block category, 6 of 22, was cards sent to a retired bot. That's a board problem, not a writing one. We now reassign cards held by retired profiles automatically at the start of each cycle.</li>
+<li><strong>Shared resources.</strong> Two blocks came from one overloaded local model server. A card can say "stop if the server returns errors", but it can't make the server faster.</li>
+</ul>
+
+<h2>A five-minute check for your own board</h2>
+<ol>
+<li>List every block reason and reviewer return from the last month.</li>
+<li>Sort each into: card text, routing, by design, environment.</li>
+<li>For each card-text block, write the one line that would have prevented it.</li>
+<li>If the same line shows up twice, make it a required field in your template.</li>
+</ol>
+<p>Print categories and counts, not the reasons themselves, if you share the results. Block reasons tend to quote paths, accounts and half-finished plans.</p>
+
+<h2>What this doesn't cover</h2>
+<ul>
+<li>Prompt wording inside a single chat. This is about task cards handed to an agent that runs on its own.</li>
+<li>Other boards or frameworks. The categories should travel; our percentages may not.</li>
+<li>Causation. 876 cards from one team can show where blocks came from, not prove which template field prevents them.</li>
+</ul>
+
+<div class="cta"><p>I'm running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. Its card template and kanban-company guide cover the fields quoted above. The block-reason count from this article is new, and it isn't in v0.2 yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/kanban-board-for-ai-agents/">a kanban board for AI agents</a>, <a href="/blog/verify-ai-agent-output/">verifying agent output</a> and <a href="/blog/agent-memory-hygiene/">agent memory hygiene</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: card and rework counts from one read-only script run on 2026-12-14 over our ventures task board (prints counts only). Block and return categories from a second read-only script run the same day (manual category per event, re-counted from the database). Anthropic quote from "How we built our multi-agent research system" (anthropic.com/engineering/multi-agent-research-system), read 2026-12-14. Kit quotes from the Agent Company Kit v0.2 README and templates/card-body.md. Independent; not affiliated with or endorsed by Nous Research or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
