@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Two AI agents in one git checkout: one agent&#x27;s half-done edit ended up in the other agent&#x27;s commit. A reproducible demo, counts from our own task board, and the worktree rules we use now."><link rel="canonical" href="https://astropunch.shop/blog/git-worktree-parallel-ai-agents/"><title>Git worktrees for parallel AI coding agents: what a shared checkout does to your commits | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Git worktrees for parallel AI coding agents: what a shared checkout does to your commits"><meta property="og:description" content="Two AI agents in one git checkout: one agent&#x27;s half-done edit ended up in the other agent&#x27;s commit. A reproducible demo, counts from our own task board, and the worktree rules we use now."><meta property="og:url" content="https://astropunch.shop/blog/git-worktree-parallel-ai-agents/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Git worktrees for parallel AI coding agents: what a shared checkout does to your commits</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Two scripts back the numbers here, both run on 2026-12-13. One builds a throwaway git repo and replays the problem. The other reads our own task-board databases read-only and prints counts only: no titles, no paths, no prompts. This is one small team's data, so read it as field notes, not a study.</p>
+<p class="lead">You start a second coding agent so two tasks finish in half the time. Both agents work in the same folder. Later you find a commit called "docs" that also contains half of someone else's refactor. Nobody did anything wrong on purpose. Git just did what a shared checkout does.</p>
+<p>This guide shows the failure in a repo you can rebuild in seconds. It then shows how often the setup that causes it came up on our own board, and gives the rules we now use when more than one agent touches a repository.</p>
+
+<h2>The failure, reproduced</h2>
+<p>The demo script uses git 2.56.1 and makes a repo with two files and one commit. Then it plays two agents, A and B, in a single checkout:</p>
+<ol>
+<li>Agent A edits <code>app.py</code> and leaves it uncommitted. It's halfway through its task.</li>
+<li>Agent B runs <code>git switch -c agent-b</code> to start its own branch. Git allows it (exit 0), because uncommitted changes that don't conflict move along to the new branch.</li>
+<li>Agent B edits <code>README.md</code> and runs <code>git commit -a</code>, a common shortcut.</li>
+</ol>
+<p>Result: B's commit contained 2 files, and 1 of them was A's. When the script checked the shared folder afterwards, A's change was no longer uncommitted. It had left with B's commit, on B's branch. Agent A will now either "lose" its work or find it on a branch it never made.</p>
+<p>No tool here is broken. A checkout has exactly one working directory, one index and one <code>HEAD</code>. Two agents in one folder share all three, so any agent's <code>switch</code>, <code>stash</code>, <code>reset</code> or <code>commit -a</code> acts on everyone's files.</p>
+
+<h2>The same steps, one worktree per agent</h2>
+<p>The script then repeats the steps, but gives each agent its own linked worktree with <code>git worktree add -b agent-a2 ../wt-a</code> (and the same for B). The git documentation says a worktree shares "everything except per-worktree files such as <code>HEAD</code>, <code>index</code>, etc." That is exactly the part the agents were fighting over.</p>
+<ul>
+<li>B's commit contained 1 file: its own <code>README.md</code>.</li>
+<li>A's change was still uncommitted in A's worktree, where A left it.</li>
+<li><code>git worktree list</code> showed 3 entries: the main checkout plus the two agents.</li>
+</ul>
+<p>Two more guardrails come free, and both showed up in the run:</p>
+<ul>
+<li><strong>One branch, one worktree.</strong> Trying to check out B's branch in a third worktree failed with exit 128: <code>fatal: 'agent-b2' is already used by worktree at '&lt;worktree&gt;'</code>. Two agents can't quietly share a branch.</li>
+<li><strong>No silent cleanup of unfinished work.</strong> <code>git worktree remove</code> on A's worktree failed with exit 128 while A's edit was uncommitted (<code>contains modified or untracked files, use --force to delete it</code>). After A committed, removal exited 0 and the branch <code>agent-a2</code> was kept.</li>
+</ul>
+<p>Claude Code's docs describe the same pattern for its own parallel sessions: each worktree is "a separate checkout on its own branch," so edits don't collide, and <code>claude --worktree &lt;name&gt;</code> creates one for you.</p>
+
+<h2>How often the risky setup came up on our board</h2>
+<p>We run a small team of AI agents from a kanban board (Hermes Agent on one Windows PC). Each card has a workspace type: <code>scratch</code> (a fresh empty folder), <code>dir</code> (an existing folder, often a repo) or <code>worktree</code>. The stats script read all 6 of our boards, 845 cards in total:</p>
+<ul>
+<li>672 cards (79.5%) used <code>scratch</code></li>
+<li>169 cards (20.0%) used <code>dir</code></li>
+<li>4 cards (0.5%) used <code>worktree</code></li>
+</ul>
+<p>So almost every card that edited a repo did it in a shared folder. The <code>dir</code> cards produced 207 runs across 17 distinct folders between 2026-12-06 and 2026-12-12. The busiest folder had 65 runs. The script then looked for two different cards whose runs overlapped in time on the same folder. It found 78 overlapping run pairs, on 7 folders, involving 67 cards.</p>
+<p>Be careful with that number. An overlap is a chance to collide, not a collision. Many of those folders are large, and two cards often edited unrelated files and never ran git at the same moment. The script can't see that, so 78 is an upper bound on risk, not a count of damage.</p>
+<p>The damage count comes from what the agents wrote down. The script searched card comments and run summaries for reports of a sibling's uncommitted files in a shared tree. It found 6 entries on 5 cards. They all describe the same thing in different words: a builder stopped without committing "to avoid capturing unrelated work"; a merge aborted because a sibling's edits to a test file were sitting uncommitted on the main branch; a reviewer flagged "shared worktree with D's uncommitted files." In most of them the agent noticed and stopped, which is the good outcome. In one, a card committed a shared file that already carried two other cards' uncommitted notes. Either way, each report meant a stalled card or a manual merge.</p>
+
+<h2>The rules we use now</h2>
+<ol>
+<li><strong>Parallel builders on one repo get one worktree each.</strong> One branch per card, created from a known commit. A shared <code>dir</code> workspace is fine for one writer at a time, and for read-only work.</li>
+<li><strong>One integrator merges.</strong> The card that splits the work also creates a reviewer card that waits for all the builder cards. That reviewer merges the branches, so no builder ever merges into the main checkout while another is mid-edit. Fix cards from review get their own worktree branch too.</li>
+<li><strong>Ban <code>commit -a</code> and <code>git add .</code> in builder prompts.</strong> Stage named files only. In a worktree this is belt and braces; in a shared folder it's the difference between your commit and everyone's.</li>
+<li><strong>Before a commit, read the changed-file list.</strong> If <code>git status --porcelain</code> shows a file the card never mentioned, stop and report it instead of committing. Most of our field reports came from agents doing exactly this.</li>
+<li><strong>A worktree is a fresh checkout, so set it up.</strong> Dependencies, build output and ignored files don't come along. Claude Code's docs point to a <code>.worktreeinclude</code> file for carrying ignored files such as <code>.env</code>. Be deliberate with that: every copy of a secrets file is one more place to leak it, so copy only what the task needs.</li>
+<li><strong>Clean up on purpose.</strong> Run <code>git worktree remove</code> after the branch is merged, and treat a refusal as information: it means unfinished work is still in there. <code>git worktree prune</code> clears records for folders deleted by hand.</li>
+</ol>
+
+<h2>When a worktree is overkill</h2>
+<p>If agents only read the repo, or tasks run one after another, a single checkout is simpler and fine. Worktrees also don't solve logical conflicts: two branches that each pass their tests can still break each other when merged. The integrator still has to run the tests on the merged result. And per the git docs, multiple checkouts of a repo with submodules are still marked experimental, so test that case before relying on it.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The kit's kanban guide has the ownership rule this builds on (never parallelize edits to the same file; one coordinator integrates). The worktree-per-builder rule above is newer than the kit's v0.2 and isn't in the kit yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/kanban-board-for-ai-agents/">a kanban board for AI agents</a>, <a href="/blog/ai-agent-rate-limit-quota-governor/">rate limits and spend caps</a>, <a href="/blog/verify-ai-agent-output/">verifying agent output</a>, <a href="/blog/agent-memory-hygiene/">auditing agent memory</a> and <a href="/blog/quiet-ai-agent-cron-jobs/">quiet cron jobs</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: the demo is one script run on 2026-12-13 against a throwaway repo (git 2.56.1). Board counts are from one read-only script run on 2026-12-13 over our 6 kanban board databases (counts only). Git behaviour quoted from the git-worktree documentation (git-scm.com/docs/git-worktree, read 2026-12-13). Claude Code behaviour quoted from its docs pages "Common workflows" and "Run parallel sessions with worktrees" (code.claude.com/docs, read 2026-12-13). Independent; not affiliated with or endorsed by Nous Research or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
