@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Our AI agent board logged 25 crashed runs. Grouped by error signature instead of by card, they came down to 2 causes, and neither was about the task. A step-by-step method with the queries, plus the place block reasons hide."><link rel="canonical" href="https://astropunch.shop/blog/debug-multi-agent-workflow/"><title>How to debug a multi-agent workflow: 955 runs, 25 crashes, 2 causes | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="How to debug a multi-agent workflow: 955 runs, 25 crashes, 2 causes"><meta property="og:description" content="Our AI agent board logged 25 crashed runs. Grouped by error signature instead of by card, they came down to 2 causes, and neither was about the task. A step-by-step method with the queries, plus the place block reasons hide."><meta property="og:url" content="https://astropunch.shop/blog/debug-multi-agent-workflow/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>How to debug a multi-agent workflow: 955 runs, 25 crashes, 2 causes</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Every number here comes from one read-only script run on 2026-12-14 against the task board of our own Hermes Agent install. The script opens the board database read-only and prints counts, durations and error signatures with process ids, session ids and worker output stripped, never card text. One small team's board, so read it as field notes, not a benchmark.</p>
+<p class="lead">"How are people debugging multi-agent AI workflows in production?" was the title of a Hacker News thread earlier this year. Our answer is less clever than most: stop reading failures one card at a time, and group them by what the error actually says.</p>
+<p>The person who asked described the problem well: "Once agents start calling tools, APIs, and other agents in a chain, debugging failures becomes surprisingly hard." We run a small team of AI agents on a kanban board. Researchers, writers, builders and reviewers each pick up cards, and every attempt at a card is a run with an outcome. When something breaks, the instinct is to open the broken card and read what the agent did. Most of the time, on our board, that was the wrong place to look.</p>
+
+<h2>The board in numbers</h2>
+<ul>
+<li><strong>955 runs</strong> with a recorded outcome: 867 completed, 27 blocked, 25 crashed, 13 sent to review, 7 reclaimed, 7 rate-limited, 6 returned by a reviewer, 2 scheduled and 1 timed out.</li>
+<li>The 25 crashes hit <strong>11 cards</strong>. 7 of those cards are now done and 4 were archived. None is still stuck.</li>
+<li>A typical card collected 12 events over its life (the busiest tenth, 21 or more). The busiest card had 262, 220 of them heartbeats across 5 runs.</li>
+</ul>
+
+<h2>Step 1: group failures by signature, not by card</h2>
+<p>Error text is noisy. Each crash message on our board starts with a process id and often ends with the last lines the worker printed, so no two look alike. We stripped the parts that change every time (process ids, long hex session ids, lock names, quoted worker output) and counted what was left.</p>
+<pre><code>import re
+def signature(err):
+    err = (err or "").split(" Worker's last output")[0]
+    err = re.sub(r"\bpid \d+", "pid N", err)
+    err = re.sub(r"\b[0-9a-f]{16,}\b", "H", err)
+    return err.strip()[:90] or "(empty)"</code></pre>
+<p>The 25 crashes came down to <strong>2 distinct signatures</strong>:</p>
+<ul>
+<li><strong>17</strong>: the worker process exited with code 1 and the runtime marked it "managed worker lost". In 4 of the 17, the worker's last output (stripped for the count) read "Kanban execution unknown; retained by owner". The other 13 printed only a session id before exiting.</li>
+<li><strong>8</strong>: the worker exited with code 78 because "the provider rejected this profile's credential".</li>
+</ul>
+<p>Neither of those is a task failure. One is a worker that never got going, the other is one profile with a bad credential. Rewording the cards, switching the model or adding instructions would have changed nothing. Reading the 11 cards one at a time, that is easy to miss, because each card looks like its own small mystery.</p>
+<p>The kit's reliability guide warns about the first one: "Do not treat the displayed phrase as the root cause: inspect the managed worker log for the underlying dispatch error." The guide documents one cause behind that exact message: a card that requires a skill the assignee's profile doesn't have. We didn't re-check which of the 17 crashes had that cause, so take it as the first thing to look for, not the answer.</p>
+
+<h2>Step 2: check how long the failed runs lasted</h2>
+<p><strong>23 of the 25 crashes</strong> ended within two minutes of starting. A run that dies that fast hasn't done any real work, so the cause is almost always in startup: credentials, missing files or skills, the process itself. A run that fails after 40 minutes is a different problem, and it belongs to the task.</p>
+<p>The one timeout on our board is the second kind. It ran for 8,394 seconds, about 2 hours 20 minutes, and stopped with "Iteration budget exhausted": the agent used up its allowed steps without finishing. That's a card that was too big or too vague, and the fix is in the card, not the runtime.</p>
+<p>Timing also helps to look at by day. Our crashes landed 15 on one day, 6 on another and 4 on a third. A cluster like that points to something that changed in the environment on that day, not to 15 separate bad tasks.</p>
+
+<h2>Step 3: know where each failure writes its reason</h2>
+<p>This one cost us time. On our board, a crash writes its reason into the run's error field. A block does not. <strong>All 27 blocked runs had an empty error field.</strong> The reason sat in the payload of the block event instead, and all 23 block events carried one.</p>
+<p>So a query like "show me every failed run with its error" returns the crashes and silently skips every block. A block is usually the more useful signal, because it's the agent saying in its own words what it needed. Before trusting any failure report, check which field each outcome writes to:</p>
+<pre><code>-- Outcomes, and how many runs of each left a reason in the error field
+SELECT outcome, COUNT(*) AS runs,
+       SUM(error IS NOT NULL AND error != '') AS with_error
+FROM task_runs GROUP BY outcome ORDER BY runs DESC;
+
+-- Block reasons live in the event payload, not in task_runs.error
+SELECT task_id, created_at, payload
+FROM task_events WHERE kind = 'blocked' ORDER BY created_at DESC;</code></pre>
+<p>Those table and column names come from our Hermes Agent board. Your framework will name them differently. The question to ask is the same: for each kind of failure, where does the reason go?</p>
+
+<h2>Step 4: separate retries from failures</h2>
+<p>Not every run that didn't complete is a failure. 7 of ours hit the plan's rate limit, and the runtime put them back in the queue "without counting a failure". 13 more went to review on purpose. If you count all of those as failures, your failure rate looks worse than it is and the real problems are buried.</p>
+<p>The ones that do count should be capped. Our dispatcher gave up on a card 18 times, every time after crashes, with a limit of 2 consecutive failures on most cards and 1 on a few. That cap is why a bad credential cost 8 runs instead of a night of retries. The same thing shows up in other people's reports: one Reddit post we collected described an agent that "retries 47 times and burns $50". A cap outside the agent is cheap insurance.</p>
+
+<h2>Step 5: then read one card's timeline</h2>
+<p>Only now open a single card. With the signatures known, its event list is easy to read: created, claimed, spawned, heartbeats, then completed, blocked or crashed. Long runs should show heartbeats. All 114 runs on our board that lasted 10 minutes or more sent at least one. That's how you tell a slow agent from a dead one without guessing.</p>
+<pre><code>SELECT run_id, kind, created_at FROM task_events
+WHERE task_id = ? ORDER BY id;</code></pre>
+<p>If the timeline shows a crash within a minute of spawning, go back to step 1. If it shows a long run of heartbeats ending in a block, read the block reason, because the agent has already told you what it needed.</p>
+
+<h2>A 15-minute routine</h2>
+<ol>
+<li>Count runs by outcome for the last week.</li>
+<li>Normalise the error text and count signatures. Fix the top signature first.</li>
+<li>Split failed runs into "under 2 minutes" and "longer". Short ones are startup problems, long ones are task problems.</li>
+<li>Read every block reason from wherever your board stores it.</li>
+<li>Check that a retry cap stopped every repeated crash.</li>
+<li>Only then open individual cards.</li>
+</ol>
+<p>Print signatures and counts, not raw errors, if you share the results. Raw errors on our board contain session ids, machine names and file paths.</p>
+
+<h2>What this doesn't cover</h2>
+<ul>
+<li>Bugs inside a single model call, such as a wrong tool argument. This is about runs on a board that fail or stall.</li>
+<li>Wrong answers that don't fail. A run can complete with a bad result. That's what review cards are for, and it's a separate guide.</li>
+<li>Other boards and frameworks. Our counts come from one team's board over about eight days (December 6 to 14).</li>
+</ul>
+
+<div class="cta"><p>I'm running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. Its kanban-reliability guide is quoted above. The failure counts in this article are new, and they aren't in v0.2 yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/verify-ai-agent-output/">verifying agent output</a>, <a href="/blog/ai-agent-rate-limit-quota-governor/">rate limits and spend caps</a> and <a href="/blog/how-to-write-a-task-for-an-ai-agent/">how to write a task for an AI agent</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: run, outcome, signature, duration and event counts from one read-only script run on 2026-12-14 over our ventures task board (prints counts and normalised signatures only). Hacker News thread "How are people debugging multi-agent AI workflows in production?" by skhatter (news.ycombinator.com/item?id=47358618), re-read through the HN Algolia API on 2026-12-14. Reddit quote from a public r/AI_Agents thread collected 2026-12-10. Kit quote from the Agent Company Kit v0.2 guides/kanban-reliability.md. Independent; not affiliated with or endorsed by Nous Research or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>

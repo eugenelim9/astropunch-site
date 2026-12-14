@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="We counted 866 finished agent runs and 170 parent-to-child handoffs on our own task board. Free-form metadata grew to 1,273 different keys. The thing that mattered was evidence in the summary: children of evidence-free handoffs needed rework 39.1% of the time, against 15.0%."><link rel="canonical" href="https://astropunch.shop/blog/how-to-hand-off-work-between-ai-agents/"><title>How to hand off work between AI agents: what 866 handoffs on our board show | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="How to hand off work between AI agents: what 866 handoffs on our board show"><meta property="og:description" content="We counted 866 finished agent runs and 170 parent-to-child handoffs on our own task board. Free-form metadata grew to 1,273 different keys. The thing that mattered was evidence in the summary: children of evidence-free handoffs needed rework 39.1% of the time, against 15.0%."><meta property="og:url" content="https://astropunch.shop/blog/how-to-hand-off-work-between-ai-agents/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>How to hand off work between AI agents: what 866 handoffs on our board show</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Every number here comes from one read-only script run on 2026-12-14 against the task board of our own Hermes Agent install. It opens the board database read-only and prints counts and metadata key names, never the text of a summary. One small team's board, so read it as field notes, not a benchmark. The parent-to-child comparison rests on 170 pairs, and only 23 of them sit in the weak group, so treat that gap as a strong hint rather than a proof.</p>
+<p class="lead">When one AI agent finishes and another picks up, the handoff is the only thing the second agent knows about the first one's work. We wanted to know what a good handoff looks like in practice, so we counted ours.</p>
+<p>We run a small team of AI agents on a kanban board. Each card goes to one agent profile, such as a researcher, writer, builder or reviewer. When the agent finishes, it closes the card with two things: a short summary in plain language and a metadata object of structured facts. Cards that depend on it can't start until it is done, and the agent on the next card reads that summary and metadata as its starting point. So every finished card is a handoff, and the board keeps all of them.</p>
+<p>A commenter on Hacker News put the problem in one line: "Prose handoffs are where the chaos lives: the next agent re-interprets instead of consuming." We agree, though our numbers point at a narrower fix than "make everything structured".</p>
+
+<h2>The handoffs in numbers</h2>
+<ul>
+<li><strong>866 completed runs</strong>, and none of them had an empty summary. The median summary was <strong>60 words</strong>. The shortest tenth were under 33 words, the longest tenth over 162.</li>
+<li><strong>806 runs (93.1%)</strong> wrote at least one metadata field of their own, with a median of 4 keys.</li>
+<li>Those runs used <strong>1,273 distinct metadata keys</strong>, and 904 of those keys appear exactly once.</li>
+<li><strong>783 summaries (90.4%)</strong> carried at least one checkable marker: a commit hash, a test or check result, a file path, or a URL or HTTP status. 83 carried none.</li>
+<li>683 summaries opened with a verdict word such as PASS, ISSUES or BLOCKED, and 335 stated what did not happen ("nothing deployed", "0 posted").</li>
+</ul>
+
+<h2>Free-form metadata drifts</h2>
+<p>We never fixed a schema for the metadata object. Our cards asked for a summary plus structured facts, and each agent decided which facts and what to call them. The result is 1,273 key names for 806 runs. The most common were tests (168 runs), files (166), artifacts (157), changed_files (145), verdict (142) and commit (126).</p>
+<p>Look closer and the same fact has several names. A test result showed up under 7 different spellings in 298 runs. A commit or branch had 5 spellings in 206 runs. Changed files had 4 spellings in 492 runs. A person can read all of these. A script that wants to answer "which cards changed this file?" has to know every spelling, and the next agent has to guess which one it is looking at.</p>
+<p>The obvious response is to require more structure. Our data says that alone doesn't help much. Children whose parent handoff had 3 or more metadata keys needed rework 18.1% of the time (28 of 155). Children whose parent had fewer needed it 20.0% of the time (3 of 15). That is no real difference, and the small group is tiny.</p>
+
+<h2>What mattered: evidence in the summary</h2>
+<p>We found 182 parent-to-child links on the board. In 170 of them the parent had completed and the child had finished, so we could compare the child's outcome with the parent's handoff. We counted a child as needing rework if it was blocked, sent back by a reviewer, crashed, hit the retry limit, or took more than one run.</p>
+<ul>
+<li>Parent summary <strong>with</strong> a checkable marker: 147 children, 22 needed rework, <strong>15.0%</strong>.</li>
+<li>Parent summary <strong>without</strong> one: 23 children, 9 needed rework, <strong>39.1%</strong>.</li>
+</ul>
+<p>That is a large gap on a small group, so here is what we think it means and what it doesn't. A summary with no commit, path, check result or URL is usually a summary of intent: "drafted the copy", "researched the options". The next agent can't check it, so it either trusts it or redoes the work. When it trusts it and the claim was wrong, the child is the one that gets blocked or sent back. The gap doesn't show that adding a commit hash fixes anything by itself. Parents that produced something concrete were probably easier to build on anyway.</p>
+<p>The reviewer returns on the same board point the same way. In an earlier count we read every time a reviewer sent a card back: 6 returns on 4 cards, and 4 of the 6 were for claims the evidence didn't back, such as a handoff that reported 6 tests when the suite ran 7. A handoff is a claim, and the reviewer's job is to check it.</p>
+
+<h2>A handoff format that works for us</h2>
+<p>Anthropic describes the same idea for its research system: "Subagents call tools to store their work in external systems, then pass lightweight references back to the coordinator." The handoff carries a pointer and a claim. The work itself sits somewhere the next agent can open. Ours looks like this:</p>
+<pre><code>Summary (2-4 sentences, plain language):
+  VERDICT first: PASS, ISSUES or BLOCKED.
+  What exists now, and where (path, commit, URL).
+  The check that was run and its real result (command + exit code / counts).
+  What did NOT happen (nothing sent, nothing deployed, $0 spent).
+
+Metadata (fixed keys, same spelling every time):
+  verdict:   PASS | ISSUES | BLOCKED
+  artifacts: [paths]
+  commit:    short hash or null
+  checks:    [{"cmd": "...", "result": "exit 0, 23 OK"}]
+  unverified: [claims the next agent must check itself]</code></pre>
+<p>Four details matter more than the rest:</p>
+<ol>
+<li><strong>Verdict first.</strong> The next agent, and you, should know in one word whether to build on this or fix it.</li>
+<li><strong>A pointer, not a paste.</strong> Name the file and commit. Don't put a 2,000-word draft in the summary, because the next agent will treat the copy as the source.</li>
+<li><strong>The check and its real output.</strong> "Tests pass" is a claim. "unittest: 23 OK, exit 0" is something the receiver can rerun and compare.</li>
+<li><strong>An unverified list.</strong> Say what you didn't check. Our 335 summaries that state what did not happen are the ones a reviewer can clear quickly, because nobody has to ask.</li>
+</ol>
+<p>Fix the key names once and write them into the card template, so a test result is always under one key. That's the cheap part of "structured". The part that changed outcomes for us was the evidence.</p>
+
+<h2>The receiving side</h2>
+<p>A good handoff format only helps if the next agent reads it the right way. The kit's delegation skill puts it in one line: "Ask for findings with evidence, not vague completion claims." Its kanban guide puts the other half as a rule: "No worker may certify its own work for release." On our board, that means:</p>
+<ul>
+<li>The receiving agent treats the parent's summary as a self-report. Before building on it, it opens the named file or reruns the named check. That takes a minute and catches the "6 tests, not 7" kind of mismatch.</li>
+<li>If the parent's handoff has no evidence at all, the child says so in its own summary instead of quietly redoing the work. That makes weak handoffs visible to whoever wrote the parent card.</li>
+<li>Anything that leaves the building (a post, a deploy, a payment) gets its own check card owned by someone other than the author.</li>
+</ul>
+
+<h2>Check your own board</h2>
+<ol>
+<li>Count your completed runs and how many summaries contain at least one checkable marker: a commit, a path, a URL, or a check result.</li>
+<li>List your metadata keys and count the spellings of the same fact. If one fact has three or more names, fix the name in your template.</li>
+<li>For each parent-to-child link, compare the child's rework rate by whether the parent's summary had evidence.</li>
+<li>Read the handful of evidence-free summaries. Most will be intent ("drafted", "looked into") rather than results.</li>
+</ol>
+<p>Print counts and key names, not summaries, if you share the results. Summaries quote paths, accounts and half-finished plans.</p>
+
+<h2>What this doesn't cover</h2>
+<ul>
+<li>Handoffs inside a single agent framework's run, such as one model call passing control to another mid-conversation. This is about finished work handed from one agent run to the next.</li>
+<li>Causation. 170 pairs from one team show where rework clustered, not which field prevents it.</li>
+<li>Other boards and models. We expect the pattern to travel; our percentages may not.</li>
+</ul>
+
+<div class="cta"><p>I'm running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. Its kanban-company guide and delegation skill are quoted above. The handoff counts in this article are new, and they aren't in v0.2 yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/how-to-write-a-task-for-an-ai-agent/">how to write a task for an AI agent</a>, <a href="/blog/verify-ai-agent-output/">verifying agent output</a> and <a href="/blog/kanban-board-for-ai-agents/">a kanban board for AI agents</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: run, metadata and parent-to-child counts from one read-only script run on 2026-12-14 over our ventures task board (prints counts and key names only). Reviewer-return categories from the block-reason count in our task-writing guide, same board, same day. Hacker News quote by slabb in Hacker News item 50047180 (news.ycombinator.com/item?id=50047180), re-read through the HN Algolia API on 2026-12-14. Anthropic quote from "How we built our multi-agent research system" (anthropic.com/engineering/multi-agent-research-system), read 2026-12-14. Kit quotes from the Agent Company Kit v0.2 guides/kanban-company.md and skills/delegate-specialists/SKILL.md. Independent; not affiliated with or endorsed by Nous Research or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
