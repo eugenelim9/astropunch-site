@@ -967,6 +967,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-34909",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-34909",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-34909/",
     "vendorPage": "https://astropunch.shop/kev/ubiquiti/",
     "vendorPsirt": "https://community.ui.com/releases"
    }
@@ -989,6 +990,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-34908",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-34908",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-34908/",
     "vendorPage": "https://astropunch.shop/kev/ubiquiti/",
     "vendorPsirt": "https://community.ui.com/releases"
    }
