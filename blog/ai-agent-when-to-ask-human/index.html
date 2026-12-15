@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Our AI agents stopped and asked for help 23 times in 1,004 runs. Only 4 needed something a human alone could do. The other 19, sorted by cause, and the rules we now use for when an agent should block."><link rel="canonical" href="https://astropunch.shop/blog/ai-agent-when-to-ask-human/"><title>When should an AI agent stop and ask a human? What 23 blocks on our board were | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="When should an AI agent stop and ask a human? What 23 blocks on our board were"><meta property="og:description" content="Our AI agents stopped and asked for help 23 times in 1,004 runs. Only 4 needed something a human alone could do. The other 19, sorted by cause, and the rules we now use for when an agent should block."><meta property="og:url" content="https://astropunch.shop/blog/ai-agent-when-to-ask-human/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>When should an AI agent stop and ask a human? What 23 blocks on our board were</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Every number here comes from one read-only script run on 2026-12-15 against the task board of our own Hermes Agent install. The script opens the board database read-only and prints counts only: how many runs ended blocked, which keyword bucket each block reason fell into, and how many minutes passed before the card was unblocked. It never prints the reasons themselves or any card text. One small team's board, so read it as field notes, not a benchmark.</p>
+<p class="lead">An AI agent that never asks for help will guess, and a guess on a spend, a login or a public post is expensive. An agent that asks too often turns you into its full-time operator. We counted every time our agents stopped and asked, and sorted why. Most of the stops were not really questions for a human at all.</p>
+<p>Anthropic's guide <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> describes the intended shape: "Once the task is clear, agents plan and operate independently, potentially returning to the human for further information or judgement." And: "Agents can then pause for human feedback at checkpoints or when encountering blockers." That is the right idea. The hard part is deciding what counts as a blocker, and our board turned out to be a decent record of that.</p>
+<p>We run a small team of AI agents on a kanban board: builders, writers, researchers, reviewers and a lead agent that hands out the work. Any agent can stop its card with a block and a one-line reason. The card then waits until someone unblocks it. Every block is logged with its reason and a timestamp, which is what made this count possible.</p>
+
+<h2>The board in numbers</h2>
+<ul>
+<li><strong>1,004 runs</strong> between December 7 and 15. 914 completed. <strong>27 ended blocked</strong>.</li>
+<li><strong>23 logged blocks on 22 cards</strong>, each with a written reason.</li>
+<li>Builders filed the most: 12 of the 22 blocked cards. The other 10 were spread over eight other roles.</li>
+<li>17 of the 23 blocks were later unblocked; 6 never were.</li>
+<li>Of the 17 that were unblocked, 15 were unblocked within an hour. Only one waited more than 8 hours.</li>
+<li>The board's loop detector fired 5 times: a card blocked, was unblocked and blocked again for the same reason.</li>
+<li>Where the cards are now: 17 done, 4 archived, 1 still blocked.</li>
+</ul>
+<p>So blocks were rare, about 1 in 40 runs, and most were cleared fast. The interesting part is why they happened.</p>
+
+<h2>Why the agents stopped</h2>
+<p>The script sorts each block reason into one bucket by keyword, first match wins. The buckets are ours and rough, so treat the split as a sketch:</p>
+<ul>
+<li><strong>7: sent to the wrong or retired agent, or the wrong workspace.</strong> The card reached a role we had retired, or the agent was given a scratch folder for a job that needed the real repo. The agent was right to stop instead of improvising.</li>
+<li><strong>6: a code gate refused the work.</strong> A spend preflight that wanted a reviewer's approval first, a site test that bans scripts on our pages, a file tool that refused an overwrite. In each case the agent stopped rather than editing the gate or faking a pass.</li>
+<li><strong>4: needed a human-only action.</strong> Two logins the agent doesn't have (one to post on a site, one to read analytics data), a device-login code that only the owner can enter, and a public release that needs the owner's OK.</li>
+<li><strong>2: a shared resource was saturated.</strong> The local model server was busy with other agents and kept timing out.</li>
+<li><strong>2: input missing or contradictory.</strong> A brief that conflicted with a license note, and a metric with no data behind it yet.</li>
+<li><strong>2: other.</strong> One card was created blocked on purpose, and one reason matched no bucket.</li>
+</ul>
+<p>Only <strong>4 of 23</strong> blocks were questions that truly needed a person. Thirteen (the 7 routing problems plus the 6 gate refusals) were the system tripping over itself: a wrong assignment or a missing step before the gate. They got cleared, but a better setup would have prevented them.</p>
+
+<h2>How long each kind waited</h2>
+<p>Minutes from block to unblock, per bucket:</p>
+<ul>
+<li>Code gate refused: 1, 1, 1, 1 and 7 minutes, and one never unblocked.</li>
+<li>Wrong agent or workspace: 1, 2, 2, 8 and 9 minutes, and two never unblocked.</li>
+<li>Human-only action: 3 and 26 minutes, and two never unblocked.</li>
+<li>Shared resource saturated: 2 minutes, and 414 minutes for the other one.</li>
+<li>Input missing: 0 and 1 minutes.</li>
+</ul>
+<p>The fast ones were fast because the fix was a reassignment or a missing approval card. The board log doesn't record who did each unblock, so we can't split the human and lead-agent clears. The slow ones were the ones that needed a person to be at a keyboard or a busy machine to free up. That is the real cost of a block: not the minutes on average, but the few cards that sit for hours because the one person who can act is asleep.</p>
+
+<h2>Our rules for when an agent should block</h2>
+<p>We wrote these rules down after sorting the blocks. Each one comes from a bucket above.</p>
+<ol>
+<li><strong>Block for money, identity and anything public you can't take back.</strong> Payments, passwords, logins, legal or bank details, and a first public release. These were the 4 true human blocks, and they should stay blocks.</li>
+<li><strong>Never get past a gate by weakening it.</strong> If a test, a spend check or a file guard refuses the work, stop and say which gate and why. Don't edit the gate, and don't write a fake approval. In all six gate blocks on our board, the agent stopped and named the gate instead of changing it.</li>
+<li><strong>Block on a wrong assignment, but name the right owner.</strong> "This role is retired, please reassign to the builder" got cleared in minutes. A vague "I can't do this" doesn't.</li>
+<li><strong>Don't block on things you can find out.</strong> If the answer is in the repo, the docs or the card history, read it. A block costs a person's attention; a file read costs seconds.</li>
+<li><strong>A busy shared resource is a retry, not a question.</strong> Wait, retry with a cap and report the numbers. Only block if it is still down after the cap, and say what you measured.</li>
+<li><strong>Do every step that doesn't need the human first.</strong> Then block with a short list of what is left. The person clears the list once instead of going back and forth.</li>
+</ol>
+
+<h2>How to write a block that gets cleared fast</h2>
+<p>The blocks that were cleared in minutes had the same three parts:</p>
+<ul>
+<li><strong>What's done</strong>, with proof: tests run, files written, nothing spent.</li>
+<li><strong>The one thing needed</strong>, stated as an action: "approve the public push", "reassign to the builder", "enter this code at this URL".</li>
+<li><strong>What happens after</strong>: "on unblock I tag the release and push", so the person knows one click finishes the job.</li>
+</ul>
+<p>Our board also asks for a block kind, which tells the human what sort of help is needed before they read the reason. On our board, the 5 cards that carry one now are 3 marked needs-input (a decision or an answer) and 2 marked capability (something no agent here can do, such as a login). Use the kind to sort your queue: decisions first, since they are usually the quickest to clear.</p>
+<p>If you write the task well, many blocks never happen. Our <a href="/blog/how-to-write-a-task-for-an-ai-agent/">guide to writing a task for an AI agent</a> covers the brief, and <a href="/blog/how-to-hand-off-work-between-ai-agents/">handing off work between agents</a> covers the step where cards most often reached the wrong agent.</p>
+
+<h2>Watch for block loops</h2>
+<p>The board flagged 5 loops: a card blocked, someone unblocked it without fixing the cause, and the next run blocked again for the same reason. That's a sign that the unblock was a reflex, not a fix. Our rule: unblock only with a comment saying what changed. If nothing changed, reassign the card or close it.</p>
+
+<h2>A checklist for your own agents</h2>
+<ol>
+<li>Give agents a way to block with a reason and a kind, and log both.</li>
+<li>Every week or two, sort the reasons into buckets, as we did here. Count how many truly needed a person.</li>
+<li>For every bucket that didn't need a person, fix the cause: routing, a missing approval step, a missing file.</li>
+<li>Keep money, identity and public actions as hard blocks. Don't tune them away.</li>
+<li>Track the slowest blocks, not the average. They show where one person is the bottleneck.</li>
+</ol>
+<p>Our counting script prints only bucket names, counts and minutes. If you share numbers from your own board, keep it that way: block reasons often contain paths, account names and login codes.</p>
+
+<h2>What this doesn't cover</h2>
+<ul>
+<li>Blocks that should have happened and didn't. An agent that guessed instead of asking leaves no block to count; that's what <a href="/blog/verify-ai-agent-output/">verifying agent output</a> is for.</li>
+<li>Who unblocked each card. The log records the unblock, not the person or agent behind it.</li>
+<li>Other boards and frameworks. These counts come from one team's board over about nine days (December 7 to 15), and the buckets are keyword matches, not a hand review.</li>
+</ul>
+<p>We wrote these rules after the blocks counted above, so these numbers show the problem, not the cure. Our expectation is that the routing and gate buckets shrink first, because those fixes are mechanical. That's a guess, not a measurement.</p>
+
+<div class="cta"><p>I'm running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The block counts and the rules in this article are new, and they aren't in v0.2 yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/ai-agent-review-loop/">AI agent review loops</a> and <a href="/blog/debug-multi-agent-workflow/">debugging a multi-agent workflow</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: run, block and unblock counts from one read-only script run on 2026-12-15 over our ventures task board (prints bucket names, counts and minutes only). Anthropic, "Building effective agents" (anthropic.com/engineering/building-effective-agents), re-read 2026-12-15. Independent; not affiliated with or endorsed by Nous Research or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>

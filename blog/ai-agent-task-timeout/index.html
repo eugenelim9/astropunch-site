@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="915 of our AI agent runs finished with a median of 4 minutes and none over 37. The one runaway ran 140 minutes before an iteration cap stopped it. Run times by role, and how we set wall-clock caps, iteration caps and heartbeats."><link rel="canonical" href="https://astropunch.shop/blog/ai-agent-task-timeout/"><title>How long should an AI agent task run? Setting timeouts from 1,003 runs | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="How long should an AI agent task run? Setting timeouts from 1,003 runs"><meta property="og:description" content="915 of our AI agent runs finished with a median of 4 minutes and none over 37. The one runaway ran 140 minutes before an iteration cap stopped it. Run times by role, and how we set wall-clock caps, iteration caps and heartbeats."><meta property="og:url" content="https://astropunch.shop/blog/ai-agent-task-timeout/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>How long should an AI agent task run? Setting timeouts from 1,003 runs</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Every number here comes from one read-only script run on 2026-12-15 against the task board of our own Hermes Agent install. The script opens the board database read-only and prints durations and counts only: run length by role and by outcome, how many runs passed common timeout values, and the largest gap between heartbeats. It never prints card text. One small team's board, so read it as field notes, not a benchmark.</p>
+<p class="lead">Every agent runner asks you for a limit sooner or later: a maximum number of turns, a maximum runtime, a staleness timeout. Most people pick a round number and forget it. We looked at how long our agents' tasks actually took, and what the one runaway task looked like, before choosing ours.</p>
+<p>Anthropic's guide <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> puts it in one line: "it's also common to include stopping conditions (such as a maximum number of iterations) to maintain control." The <a href="https://openai.github.io/openai-agents-python/running_agents/">OpenAI Agents SDK docs</a> show the same idea as a setting: "If another turn would exceed `max_turns`, the runner raises `MaxTurnsExceeded`." Both are turn limits. Our data says you also want a clock limit, and the reason is the one runaway below.</p>
+<p>We run a small team of AI agents on a kanban board. Each card is one task; each attempt at a card is a run with a start time, an end time and an outcome. That is all the script needs.</p>
+
+<h2>How long our runs took</h2>
+<ul>
+<li><strong>1,003 runs</strong> with a start and an end between December 7 and 15. <strong>915 completed.</strong></li>
+<li>Completed runs: <strong>median 4.0 minutes, p90 10.8, p99 18.0, longest 36.8.</strong></li>
+<li>Completed runs longer than 10 minutes: 113. Longer than 15: 28. Longer than 30: 2. <strong>Longer than 60: 0.</strong></li>
+</ul>
+<p>By role (completed runs only):</p>
+<ul>
+<li>Researcher: 178 runs, median 2.1 min, p90 8.0, longest 20.6.</li>
+<li>Growth: 243 runs, median 3.5 min, p90 9.0, longest 21.5.</li>
+<li>Analyst: 21 runs, median 3.5 min, p90 6.8, longest 10.5.</li>
+<li>Builder: 211 runs, median 4.1 min, p90 10.4, longest 28.1.</li>
+<li>Interrogator (our code reviewer): 55 runs, median 5.3 min, p90 13.0, longest 36.8.</li>
+<li>Writer: 137 runs, median 8.0 min, p90 13.2, longest 22.2.</li>
+</ul>
+<p>Our tasks are small on purpose: one card is one unit of work. If your tasks are bigger, your numbers will be bigger. The shape is what matters: a long tail, but a short one. Nothing that finished took more than about 37 minutes.</p>
+
+<h2>The runaway: 140 minutes, stopped by an iteration cap</h2>
+<p>Exactly one run timed out. Its outcome reads <strong>"Iteration budget exhausted (100/100)"</strong>, and it ran for <strong>139.9 minutes</strong>. That's almost four times longer than the longest run that finished.</p>
+<p>The iteration cap did its job: the run stopped. But it stopped late. A turn limit counts steps, not time, and an agent that is slow per step (waiting on a tool, re-reading big files, retrying) can use a lot of clock before it reaches 100 steps. On our board, a 60-minute clock limit would have cut zero completed runs and stopped this one about 80 minutes sooner.</p>
+<p>That's the case for having both limits. The turn cap stops loops that are fast and stuck. The clock cap stops runs that are slow and stuck.</p>
+
+<h2>What the failures looked like</h2>
+<ul>
+<li><strong>Crashed: 25 runs, median 1.0 minute.</strong> 24 of the 25 died within 5 minutes. Crashes are not long runs. A timeout will never catch them; you catch them by checking the exit code and reading the last output. Our <a href="/blog/debug-multi-agent-workflow/">guide to debugging a multi-agent workflow</a> covers that part.</li>
+<li><strong>Blocked: 27 runs, median 2.4 minutes</strong>, one at 65.8. An agent that stops to ask a question usually does it early.</li>
+<li><strong>Rate limited: 7 runs, all about 1 minute.</strong> These ended when the model provider refused more work, not because the task was hard. Our <a href="/blog/ai-agent-rate-limit-quota-governor/">quota governor guide</a> covers how we pace that.</li>
+<li><strong>Reclaimed: 7 runs, median 1.8 minutes.</strong> The runner took the card back and queued it again.</li>
+</ul>
+<p>So the long tail of our board is not where things break. Things break fast. The rare slow failure is the expensive one, because it holds a worker slot and quota the whole time.</p>
+
+<h2>Heartbeats: how the runner knows a long run is alive</h2>
+<p>A clock limit tells you when to give up. A heartbeat tells you, before then, whether the run is still doing anything. Our agents send a short heartbeat during long work, and the board logged <strong>5,205 of them</strong>.</p>
+<p>All <strong>4 runs over 30 minutes</strong> sent heartbeats. The largest silent gap inside each of those runs had a <strong>median of 1.1 minutes and a maximum of 1.4</strong>. That gives the runner a much better signal than total runtime: a run that has been silent for 10 minutes is in trouble even if it is well under its time limit.</p>
+<p>Our runner uses a slow version of this: it reclaims a card after 4 hours only if there has been no heartbeat in the last hour. That's a safety net, not a timeout. On these numbers, a tighter staleness check would be safe, since no long run went quiet for even two minutes.</p>
+
+<h2>How we are setting our limits</h2>
+<p>These are rules of thumb from one board, not a formula:</p>
+<ol>
+<li><strong>Measure first.</strong> Pull start and end times for completed runs and look at the p99 and the longest, per role. Ours: p99 18 minutes, longest under 37.</li>
+<li><strong>Set the clock cap at about three times your p99, rounded up.</strong> For us that's 60 minutes. On our data it would have cut 0 of 915 completed runs. The factor of three is our choice, not a measured optimum.</li>
+<li><strong>Keep a turn cap as well.</strong> It catches the fast loop. No run that finished hit the 100-turn cap on our board, but we haven't counted turns per run, so we can't tell you how close the slowest ones came.</li>
+<li><strong>Ask for heartbeats on anything that might run long,</strong> and treat a long silence as a stronger signal than total time.</li>
+<li><strong>Raise the cap per task, not globally.</strong> Only 4 of our runs had a custom limit set (50 minutes each). A big job should say so on its card instead of making every card's limit looser.</li>
+<li><strong>Re-measure when the work changes.</strong> New kinds of task bring new run times, and a cap that fit last month can start cutting real work.</li>
+</ol>
+<p>The same habit applies to scheduled jobs: a job that takes longer than its own schedule interval will overlap itself. Our <a href="/blog/quiet-ai-agent-cron-jobs/">guide to quiet AI agent cron jobs</a> covers that case.</p>
+
+<h2>What this doesn't cover</h2>
+<ul>
+<li>Turn counts. The board records run times, not how many model calls each run made, so we can't show how close finished runs came to the 100-turn cap.</li>
+<li>Cost per run. Long runs usually cost more, but this script doesn't measure tokens.</li>
+<li>Other boards and frameworks. These counts come from one team's board over about nine days (December 7 to 15), with small tasks by design.</li>
+</ul>
+<p>We picked the 60-minute rule from the runs counted above and have not run under it yet, so these numbers show the problem, not the cure. We expect it to stop the next runaway about an hour sooner than the turn cap alone did. That's a guess, not a measurement.</p>
+
+<div class="cta"><p>I'm running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The run-time counts and the cap rules in this article are new, and they aren't in v0.2 yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/ai-agent-review-loop/">AI agent review loops</a> and <a href="/blog/kanban-board-for-ai-agents/">a kanban board for AI agents</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: run durations, outcomes and heartbeat counts from one read-only script run on 2026-12-15 over our ventures task board (prints durations and counts only). Anthropic, "Building effective agents" (anthropic.com/engineering/building-effective-agents) and OpenAI Agents SDK, "Running agents" (openai.github.io/openai-agents-python/running_agents/), both re-read 2026-12-15. Independent; not affiliated with or endorsed by Nous Research, Anthropic or OpenAI.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
