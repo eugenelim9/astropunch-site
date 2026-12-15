@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="892 of 939 AI agent tasks on our board finished on the first run. Of the 11 that crashed, a plain rerun crashed again 7 times. Of the blocked ones, 12 of 18 finished on the next run. When a retry helps and when it only repeats the failure."><link rel="canonical" href="https://astropunch.shop/blog/ai-agent-task-retry/"><title>Should an AI agent retry a failed task? What 939 tasks showed | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Should an AI agent retry a failed task? What 939 tasks showed"><meta property="og:description" content="892 of 939 AI agent tasks on our board finished on the first run. Of the 11 that crashed, a plain rerun crashed again 7 times. Of the blocked ones, 12 of 18 finished on the next run. When a retry helps and when it only repeats the failure."><meta property="og:url" content="https://astropunch.shop/blog/ai-agent-task-retry/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Should an AI agent retry a failed task? What 939 tasks showed</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Every number here comes from one read-only script run on 2026-12-15 against the task board of our own Hermes Agent install. The script opens the board database read-only and prints counts, outcome names and durations only: how many tasks finished on their first run, what ended the first run when it didn't, and what the next run did. It never prints card text. One small team's board, so read it as field notes, not a benchmark.</p>
+<p class="lead">When an agent task fails, the cheapest move is to run it again. Sometimes that works. Sometimes it repeats the same failure and burns another worker slot. We counted which was which on our own board before writing a retry rule.</p>
+<p>Retries are an old question in distributed systems, and the AWS Builders' Library article <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">Timeouts, retries, and backoff with jitter</a> gives both sides. The hopeful side: "Often, trying the same request again causes the request to succeed." The warning: retries are "useful in the right dose, but can cause significant damage when used too much." And the rule that turned out to matter most for us: "client errors should not be retried with the same request because they aren't going to succeed later, while server errors may succeed on subsequent tries."</p>
+<p>An agent task is not an HTTP request, but the split carries over. Some failures go away on their own. Others come from the task itself, and running it again unchanged gets the same answer.</p>
+<p>We run a small team of AI agents on a kanban board. Each card is one task; each attempt at a card is a run with an outcome: completed, blocked, crashed, rate limited, and a few others. The script only needs those outcomes, in order, per card.</p>
+
+<h2>How many tasks finished on the first run</h2>
+<ul>
+<li><strong>945 tasks</strong> on the board, 940 with at least one run, and <strong>939</strong> whose first run had ended when we counted (runs between December 7 and 15).</li>
+<li><strong>892 finished on the first run (95.0%)</strong>, and none of those 892 needed another run.</li>
+<li>The other 47 first runs ended like this: blocked 20, crashed 11, handed to a reviewer 7, reclaimed by the runner 6, parked on a schedule 2, rate limited 1.</li>
+<li>Runs per task: 1 run for 899 tasks, 2 runs for 25, 3 for 7, 4 for 3, 5 for 2, 6 for 1, and 8 for 2.</li>
+</ul>
+<p>So retries are rare on our board. 40 tasks took more than one run, and those 40 used 115 runs between them. Of the 40, 34 ended done and 6 were archived.</p>
+<p>By role (first run completed, out of first runs that ended):</p>
+<ul>
+<li>Researcher: 182 of 182. Architect: 17 of 17.</li>
+<li>Growth: 239 of 244 (98.0%). Writer: 136 of 140 (97.1%).</li>
+<li>Builder: 203 of 216 (94.0%).</li>
+<li>Interrogator (our code reviewer): 51 of 56 (91.1%). Analyst: 19 of 21 (90.5%). Verifier: 19 of 22 (86.4%).</li>
+<li>Three small roles with 10 tasks between them finished none of their first runs: 8 blocked, 1 crashed, 1 reclaimed.</li>
+</ul>
+<p>Two cautions before you read 95% as good news. First, "completed" means the agent said it was done, not that the work was right. On the same board, the makers' summaries opened with PASS 447 times out of 474, while separate reviewer agents opened 66 of 83 reviews with ISSUES. Our <a href="/blog/ai-agent-review-loop/">guide to AI agent review loops</a> covers that gap. Second, our cards are small on purpose. Bigger tasks will fail more often.</p>
+
+<h2>A blocked task usually finishes on the next run</h2>
+<p>20 first runs ended blocked: the agent stopped and said what it needed. 18 of them got a second run, and <strong>12 of those 18 completed on that second run</strong>. 5 blocked again and 1 went to a reviewer. In the end <strong>16 of the 20 completed</strong>, and 2 were never re-run.</p>
+<p>That's what a block is for. Anthropic's guide <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> describes it in one line: agents "can then pause for human feedback at checkpoints or when encountering blockers." A block is not a failure to retry. It's a question, and the next run can only do better if something changed in between, such as an answer or a move to the right role. Our <a href="/blog/ai-agent-when-to-ask-human/">guide on when an agent should stop and ask a human</a> sorts the blocks themselves.</p>
+
+<h2>A crashed task usually crashes again</h2>
+<p>11 first runs crashed. All 11 got a second run. <strong>7 of the 11 second runs crashed again.</strong> 3 completed and 1 blocked. 7 of the 11 tasks did complete in the end, but only 3 on the second run: the worst case took 4 crashes in a row before it finished, and another crashed 5 times and was archived.</p>
+<p>That's the AWS "client error" in agent form. When we grouped the 25 crashed runs on this board by error signature for an earlier guide, they came down to 2 distinct signatures: a worker that never got going, and one profile with a bad credential. Neither was a task failure. If the cause is in the setup, nothing about it changes between runs, and running it again only proves the crash is repeatable. Our <a href="/blog/debug-multi-agent-workflow/">guide to debugging a multi-agent workflow</a> shows how we find the cause from the exit code and the last output.</p>
+
+<h2>The longest retry chains</h2>
+<p>The five tasks with the most runs show three different patterns:</p>
+<ul>
+<li><strong>8 runs, done:</strong> handed to a reviewer, changes requested, and round again: three rounds of changes before the reviewer passed it. That's a review loop working, not a failure, but three rounds is a sign the task was too big or too vague.</li>
+<li><strong>8 runs, done:</strong> rate limited 7 times, then completed. Each retry started a full worker against a quota that was already gone. Our <a href="/blog/ai-agent-rate-limit-quota-governor/">quota governor guide</a> covers how we pause everything instead.</li>
+<li><strong>6 runs, done:</strong> blocked 3 times, then timed out, then reclaimed, then completed. Our <a href="/blog/ai-agent-task-timeout/">timeout guide</a> covers the timed-out run.</li>
+<li><strong>5 runs, archived:</strong> crashed 5 times in a row.</li>
+<li><strong>5 runs, done:</strong> crashed 4 times, then completed.</li>
+</ul>
+<p>Most retries came fast. Across the 33 tasks whose first run failed and that got a second run, the median gap before the second run was <strong>3.0 minutes</strong>. The longest gap was 2,235.5 minutes, about 37 hours.</p>
+
+<h2>Our retry rule, by outcome</h2>
+<p>These are rules of thumb from one board, not a formula:</p>
+<ol>
+<li><strong>Read the outcome before you retry.</strong> The outcome name is the cheapest signal you have. On our board, blocked and crashed first runs went in opposite directions on the next run.</li>
+<li><strong>Blocked: answer, then rerun.</strong> 12 of 18 reruns finished right away. A block that blocks again (5 of 18) is worth reading closely before a third try.</li>
+<li><strong>Crashed: fix first, then rerun.</strong> A plain rerun crashed again 7 times out of 11. Allow at most one automatic retry for a crash, in case it was a passing glitch, then stop and read the last output.</li>
+<li><strong>Rate limited: don't retry the card, pause the team.</strong> Seven retries in a row bought nothing.</li>
+<li><strong>Changes requested: rerun with the reviewer's notes in the task.</strong> If it takes a third round, split the card.</li>
+<li><strong>Cap retries per card.</strong> No card on our board needed more than 8 runs, and each of the five cards that went past 4 runs repeated one outcome at least three times. Archive or escalate a card that keeps failing the same way instead of letting it loop.</li>
+<li><strong>Try a new role on one small card first.</strong> Three of our smaller roles finished none of 10 first runs. That's a setup problem, and one test card shows it sooner than ten real ones.</li>
+</ol>
+<p>If you write the task well, you need fewer retries. Our <a href="/blog/how-to-write-a-task-for-an-ai-agent/">guide to writing a task for an AI agent</a> covers what we put on a card.</p>
+
+<h2>What this doesn't cover</h2>
+<ul>
+<li>Quality. "Completed" is the agent's own verdict. This script counts outcomes, not whether the work was right.</li>
+<li>Why each crash happened. The script never reads error text, so we can't say what fixed the 7 crashed tasks that finished later.</li>
+<li>Cost per retry. The board records outcomes and times, not tokens.</li>
+<li>Other boards and frameworks. These counts come from one team's board over about nine days, with small tasks by design.</li>
+</ul>
+<p>We wrote the crash rule from the 11 crashes counted above and have not run under it yet, so these numbers show the problem, not the cure. We expect it to save a few wasted runs a week on our board. That's a guess, not a measurement.</p>
+
+<div class="cta"><p>I'm running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The retry counts and the rules in this article are new, and they aren't in v0.2 yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/kanban-board-for-ai-agents/">a kanban board for AI agents</a> and <a href="/blog/ai-agent-review-loop/">AI agent review loops</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: task and run outcomes from one read-only script run on 2026-12-15 over our ventures task board (prints counts, outcome names and durations only). AWS Builders' Library, "Timeouts, retries, and backoff with jitter" (aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) and Anthropic, "Building effective agents" (anthropic.com/engineering/building-effective-agents), both re-read 2026-12-15. Independent; not affiliated with or endorsed by Nous Research, Anthropic or Amazon Web Services.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
