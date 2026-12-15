@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Seven nightly archives, a clean restore drill, 6 of 6 databases intact. Then we compared the archive to the live folder: 101 of 107 databases weren&#x27;t in it. What to back up for an AI agent team, and how to check."><link rel="canonical" href="https://astropunch.shop/blog/back-up-ai-agent-setup/"><title>How to back up an AI agent setup: our nightly backup passed every check and still missed the task board | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="How to back up an AI agent setup: our nightly backup passed every check and still missed the task board"><meta property="og:description" content="Seven nightly archives, a clean restore drill, 6 of 6 databases intact. Then we compared the archive to the live folder: 101 of 107 databases weren&#x27;t in it. What to back up for an AI agent team, and how to check."><meta property="og:url" content="https://astropunch.shop/blog/back-up-ai-agent-setup/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>How to back up an AI agent setup: our nightly backup passed every check and still missed the task board</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Two read-only scripts back the numbers here, both run on 2026-12-14 against our own Hermes Agent install on Windows. One restores the newest backup into a temp folder and checks it. The other compares that backup with the live folder. Both print counts and file types only, never file contents. This is one small team's setup, so read it as field notes, not a benchmark.</p>
+<p class="lead">Most backup advice for AI agents stops at "make a nightly zip". Ours did that for two weeks and every check came back green. The gap only showed up when we asked a different question: not "does the backup restore?" but "is the thing we'd actually miss inside it?"</p>
+<p>We run a small team of AI agents on a task board: researchers, writers, builders and reviewers, each a separate Hermes Agent profile, all on one Windows PC. A nightly job zips the agent's home folder to a synced OneDrive folder at 02:00. This guide walks through the restore drill we ran, the coverage check that failed, and the short list of what an agent team really needs backed up.</p>
+
+<h2>Step 1: the restore drill (it passed)</h2>
+<p>The Agent Company Kit's backup guide starts from one rule: "Never treat “archive file exists” as a successful restore test." So the first script did the boring part properly. It listed the archives, picked the newest, tested the zip, restored it into a fresh temp folder, opened every SQLite database read-only and ran <code>PRAGMA integrity_check</code>, looked for secret-named files, then deleted the temp folder.</p>
+<ul>
+<li><strong>7 archives</strong>, one per night from 2026-12-08 to 2026-12-14, the retention limit the job is set to keep.</li>
+<li>The newest was <strong>412.5 MB with 1,089 files</strong>, and the zip test came back OK.</li>
+<li>Restore took <strong>5.0 seconds</strong>. All <strong>6 of 6</strong> databases in it passed the integrity check.</li>
+<li><strong>0 secret-named files</strong> (<code>.env</code>, <code>auth.json</code>, key files) were in the archive.</li>
+<li>Both memory-store exports were present.</li>
+</ul>
+<p>By the usual standard this is a healthy backup. It is also growing fast: the archive went from 292.5 MB on 12-08 to 412.5 MB on 12-14, about 41% in six days, so watch the space a 7-copy retention will need.</p>
+
+<h2>Step 2: the coverage check (it didn't)</h2>
+<p>The second script walked the live agent folder, listed every <code>.db</code> file (skipping the program code, browser profile and media caches) and checked whether each one was in the newest archive.</p>
+<ul>
+<li><strong>107 live databases. 6 were in the backup. 101 were not.</strong></li>
+<li>The 101 break down as 76 inside agent profiles, 18 old state snapshots, 6 task boards and 1 cache. 9 of the missing files had been written in the last 24 hours.</li>
+<li>The busiest task board, 5.6 MB and written to minutes before the scan, wasn't in the archive. The board database that <em>was</em> archived is an older one at the root of the folder, last written on 2026-12-10.</li>
+<li>We run 27 agent profiles. 25 of them have their own state database, and there are 50 memory files across profiles. The archive held <strong>0 files</strong> from any profile.</li>
+</ul>
+<p>Not every missing file matters. The 18 state snapshots are rollback copies, and the cache rebuilds itself. But the task board is the team's working memory: who owns what, what was decided, what is blocked and why. The profile folders hold each agent's own memory and sessions. Losing the disk would have meant restoring a clean-looking backup of the main assistant and an empty company.</p>
+
+<h2>Why the drill couldn't catch it</h2>
+<p>The backup script lists what to copy: a handful of config files, six folders (skills, memories, scripts, hooks, cron, plugins) and three named databases at the top of the folder. Because it names what to copy, anything added later is invisible to it. Our agent profiles live under <code>profiles/</code> and our task boards under <code>kanban/boards/&lt;name&gt;/</code>, and neither path is on the list. Nothing broke, nothing errored, and the size check (it refuses archives under 10 KB) had no reason to fire. A restore drill only proves that what went in comes back out. It can't tell you what never went in.</p>
+<p>That's the general lesson for any agent setup that grows: <strong>an allow-list backup goes stale silently.</strong> Every new bot, board or memory store is a new folder the list doesn't know about.</p>
+
+<h2>Databases need a real snapshot, not a file copy</h2>
+<p>Agent frameworks lean on SQLite for sessions, boards and job history, and a busy agent writes to it all the time. SQLite's own docs list this as a way to corrupt a database: "Systems that run automatic backups in the background might try to make a backup copy of an SQLite database file while it is in the middle of a transaction. The backup copy then might contain some old and some new content, and thus be corrupt."</p>
+<p>There's a second trap. In WAL mode recent writes sit in a side file next to the database. SQLite warns that "any rollback journal (the *-journal file) or write-ahead log (the *-wal file) be copied together with the database file itself." Our busiest board had a 466 KB <code>-wal</code> file at scan time. A plain copy of the <code>.db</code> alone would have left those writes behind.</p>
+<p>The safe options are the ones SQLite provides. The Online Backup API "allows the contents of one database to be copied into another database file" while other connections keep working, and "The VACUUM command with an INTO clause is an alternative to the backup API for generating backup copies of a live database." Our nightly job already used the backup API for the three databases it knew about, which is why all six restored clean. The fix is to point the same method at every database, not to switch methods.</p>
+<p>The kit's own <code>backup_hermes.py</code> is simpler: it zips a folder you choose and skips secret names. Its guide is upfront that it won't snapshot a busy database for you: "Quiesce a changing database or use its native consistent backup operation before archiving." If you use it on a live agent folder, run the snapshot step first.</p>
+
+<h2>What an AI agent team actually needs in its backup</h2>
+<ol>
+<li><strong>Every task board database</strong>, wherever the framework keeps it now. Find them with a search for <code>*.db</code>, not from memory.</li>
+<li><strong>Every agent profile's memory and state</strong>: memory files, skills the agent wrote itself, its config, its session database.</li>
+<li><strong>Schedules and scripts</strong>: cron job definitions and the scripts they call. These are small and painful to rebuild.</li>
+<li><strong>Memory-store exports</strong> if you run a separate memory service. Use its own export command, not a copy of its data folder.</li>
+<li><strong>Not credentials.</strong> Keep <code>.env</code> files, auth files and keys out of the archive and re-enter them from a password manager. Watch built-in tools here: <code>hermes backup --help</code> says its quick mode is "only critical state files (config, state.db, .env, auth, cron)". That's handy for a fast snapshot, but it means that archive holds secrets and needs to be stored like one.</li>
+</ol>
+<p>Skip the bulky stuff that rebuilds itself: browser profiles, image and audio caches, model caches, the framework's own code, <code>node_modules</code> and virtual environments.</p>
+
+<h2>The check to add: compare the backup with the live folder</h2>
+<p>This is the one step that would have caught our gap on day one. After each backup, or at least weekly:</p>
+<ol>
+<li>List every <code>.db</code> file and every memory or skill folder in the live agent home.</li>
+<li>List the members of the newest archive.</li>
+<li>Print what's live but not archived, grouped by top folder, with how recently each was written.</li>
+<li>Fail loudly if anything written in the last day is missing, unless it's on an explicit ignore list (snapshots, caches).</li>
+</ol>
+<p>It runs in seconds and needs only the standard library. Print paths and counts, never contents: your agents' memory files are exactly the kind of thing that shouldn't end up in a log.</p>
+
+<h2>Two smaller things we'd change</h2>
+<ul>
+<li><strong>Check before you rotate.</strong> Our job deletes the oldest archive before it runs the size check on the new one. One bad night costs one good copy. The kit's guide puts the order the other way round: "Do not overwrite the most recent known-good archive before the new archive completes." Check the new archive first, then prune.</li>
+<li><strong>Know where the second copy lives.</strong> Our archives sit in a OneDrive folder, so a synced copy leaves the machine. We haven't yet restored from a second device, so that copy counts as unproven until we do.</li>
+</ul>
+
+<h2>What this doesn't cover</h2>
+<ul>
+<li>Encryption and off-site retention. Use a reviewed backup tool for those; don't build your own.</li>
+<li>Restoring onto a new machine. Paths, scheduled tasks and the framework install all need their own runbook.</li>
+<li>Other frameworks. The folder names here are Hermes Agent's on Windows; the coverage check works the same anywhere.</li>
+</ul>
+
+<div class="cta"><p>I'm running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. Its backup guide covers the nightly archive, the eight-step restore drill and the secret-name exclusions quoted above. The coverage check from this article is new, and it isn't in v0.2 yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/agent-memory-hygiene/">agent memory hygiene</a>, <a href="/blog/quiet-ai-agent-cron-jobs/">quiet cron jobs for AI agents</a>, <a href="/blog/kanban-board-for-ai-agents/">a kanban board for AI agents</a> and <a href="/blog/verify-ai-agent-output/">verifying agent output</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: archive and restore numbers from one read-only script run on 2026-12-14 over our nightly backup folder (restores into a temp folder, prints counts, deletes the folder). Coverage numbers from one read-only script run on 2026-12-14 comparing the newest archive with the live agent folder (prints counts and folder groups only). SQLite quotes from "How To Corrupt An SQLite Database File" (sqlite.org/howtocorrupt.html), "SQLite Backup API" (sqlite.org/backup.html) and "VACUUM" (sqlite.org/lang_vacuum.html), all read 2026-12-14. Hermes quote from <code>hermes backup --help</code> on our install, 2026-12-14. Independent; not affiliated with or endorsed by Nous Research, Anthropic or the SQLite project.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>

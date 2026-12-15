@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Our builder and writer agents opened 447 of 474 verdicts with PASS. Separate reviewer agents opened 66 of 83 with ISSUES. Counts from our own board, how we set up review cards, and why we cap the loop at round 3."><link rel="canonical" href="https://astropunch.shop/blog/ai-agent-review-loop/"><title>AI agent review loops: what 88 reviewer cards found, and when to stop | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="AI agent review loops: what 88 reviewer cards found, and when to stop"><meta property="og:description" content="Our builder and writer agents opened 447 of 474 verdicts with PASS. Separate reviewer agents opened 66 of 83 with ISSUES. Counts from our own board, how we set up review cards, and why we cap the loop at round 3."><meta property="og:url" content="https://astropunch.shop/blog/ai-agent-review-loop/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>AI agent review loops: what 88 reviewer cards found, and when to stop</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Every number here comes from one read-only script run on 2026-12-15 against the task board of our own Hermes Agent install. The script opens the board database read-only and prints counts only: the verdict word that opens each run summary, grouped by role, and how many review cards each product needed. It never prints card text. One small team's board, so read it as field notes, not a benchmark.</p>
+<p class="lead">If you run AI agents in a loop where one writes and another reviews, two questions come up fast: does the reviewer find anything the writer missed, and when do you stop going round? Here is what our board says about both.</p>
+<p>Anthropic's guide <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> names the pattern: "In the evaluator-optimizer workflow, one LLM call generates a response while another provides evaluation and feedback in a loop." It also says when it fits: "when we have clear evaluation criteria, and when iterative refinement provides measurable value." And on loops in general: "it's also common to include stopping conditions (such as a maximum number of iterations) to maintain control."</p>
+<p>We run a small team of AI agents on a kanban board. Builders, writers and growth agents do the work. Separate reviewer agents (we call them interrogator, verifier and critic) get their own cards to check that work before anything goes public. Every finished run ends with a summary, and by convention the summary opens with a verdict word: PASS or ISSUES. That convention is what made this count possible.</p>
+
+<h2>The board in numbers</h2>
+<ul>
+<li><strong>908 completed runs</strong> on the board.</li>
+<li><strong>586 runs by makers</strong> (builder, writer, growth). 474 of them opened with PASS or ISSUES: <strong>447 PASS and 27 ISSUES</strong>. The other 112 opened with something else, such as a score or a file name.</li>
+<li><strong>84 runs by reviewers</strong> (interrogator, verifier, critic). 83 opened with a verdict: <strong>17 PASS and 66 ISSUES</strong>.</li>
+<li>By reviewer: interrogator 9 PASS and 46 ISSUES, verifier 8 PASS and 12 ISSUES, critic 0 PASS and 8 ISSUES.</li>
+<li><strong>88 review cards</strong> in total. 29 of them were re-checks of earlier fixes (the title says re-verify, re-check, round N or final gate).</li>
+<li>Cards linked as children of review cards: 21 assigned to the builder, 5 to other roles.</li>
+</ul>
+<p>So makers said PASS about 94% of the time (447 of 474), and reviewers said ISSUES about 80% of the time (66 of 83). Same board, same week, often the same piece of work.</p>
+
+<h2>Read that gap carefully</h2>
+<p>It's tempting to read 94% against 80% as "agents grade their own work too kindly". Part of it is that. But three things make the gap look bigger than it is, and you should know them before you copy the numbers:</p>
+<ul>
+<li><strong>Reviewers are sent where the risk is.</strong> We open review cards for code that touches money, secrets or outbound sends, and for public claims. A random sample of maker work would likely show fewer issues.</li>
+<li><strong>ISSUES is not FAIL.</strong> On our board ISSUES means "something to fix", from a wrong number in a README to a security hole. Many ISSUES verdicts were small. The script counts the word, not the severity.</li>
+<li><strong>A maker's PASS often is true.</strong> Many maker runs ran real tests before saying PASS. The point is not that the PASS was false. It's that a PASS is a claim from the agent that did the work, and a separate reader with a different brief keeps finding things the first one didn't look for.</li>
+</ul>
+<p>Our <a href="/blog/verify-ai-agent-output/">guide to verifying agent output</a> covers how to check a single PASS. This guide is about the loop around it.</p>
+
+<h2>How we set up review cards</h2>
+<p>Four rules, each added after something went wrong:</p>
+<ol>
+<li><strong>The reviewer is a separate card, created with the build cards.</strong> When a lead agent splits work into builder cards, it creates the review card in the same step, with every builder card as a parent, so the review can't start until all the work is done. Lead agents that were not told to do this in the same step tended to forget it.</li>
+<li><strong>The reviewer gets a different brief.</strong> Not "check this works" but "attack it": secrets, claims against sources, what happens on bad input, does the README match what ships. Our critic only ever said ISSUES (8 of 8), because its job is to find the weakest part.</li>
+<li><strong>Fixes go to new cards, not back into the review.</strong> The reviewer files one fix card per defect for the builder, plus one re-check card gated on those fixes. On our board, 21 builder cards are linked as children of review cards.</li>
+<li><strong>The re-check card checks the fixes and names anything new.</strong> It doesn't just re-run the original list.</li>
+</ol>
+
+<h2>When the loop doesn't stop</h2>
+<p>Rule 4 is where loops come from. Each fix is new code, and new code can have a new edge case. Our clearest example is toolwatch, a small open-source tool we built and reviewed on this board. It got <strong>26 review cards</strong>, and <strong>10 of them were re-checks</strong> of earlier fixes. Card titles name rounds 2, 3, 4 and 5. The re-check runs on toolwatch opened with ISSUES 7 times and PASS once.</p>
+<p>That's the trap. A reviewer that keeps finding something gives you no natural reason to stop, and each round costs at least one builder run and one reviewer run.</p>
+<p>A second product, a small web app, got 5 review cards, 2 of them re-checks: one ISSUES, then one PASS. Smaller, but the same shape: a fix, then something to fix in the fix.</p>
+
+<h2>Our stopping rule: cap the loop at round 3</h2>
+<p>This is the "maximum number of iterations" from the Anthropic guide, made concrete for a board:</p>
+<ul>
+<li><strong>Round 1</strong> is the first review. It may file fix cards.</li>
+<li><strong>Round 2</strong> re-checks those fixes. It may file fix cards once more.</li>
+<li><strong>Round 3 is final.</strong> If it finds a new defect, it does not file another fix card. It blocks and asks a human (or the lead agent) to decide.</li>
+<li>Whoever picks it up fixes small defects directly, with a regression test, and checks that the test fails on the old code before merging. That last step matters: a test that passes on the broken code proves nothing.</li>
+</ul>
+<p>We added the cap after the runs counted above, so these numbers show the problem, not the cure. We don't have data yet on whether the cap lowers cost or lets defects through. Our expectation is that most of the value comes from rounds 1 and 2, and that round 3 is where a person's judgement is cheaper than another loop. That's a guess, not a measurement.</p>
+
+<h2>A checklist for your own review loop</h2>
+<ol>
+<li>Make review its own task, created at the same time as the work, gated on all of it.</li>
+<li>Give the reviewer a different brief from the maker: find problems, don't confirm success.</li>
+<li>Ask every agent to open its summary with a fixed verdict word. Then you can count, as we did here.</li>
+<li>Count verdicts by role every week or two. If your reviewers almost never find anything, the brief may be too soft. If they always find something, look at severity before you add more rounds.</li>
+<li>Write the stopping rule down before you need it: a round number after which a person decides.</li>
+<li>Keep fixes in their own branches and their own tasks, so a re-check knows exactly what changed.</li>
+</ol>
+<p>Our counting script prints only role names, verdict words and counts. If you share results from your own board, keep it that way: run summaries often contain paths, account names and task ids.</p>
+
+<h2>What this doesn't cover</h2>
+<ul>
+<li>Severity. The script counts the verdict word, not how serious each issue was.</li>
+<li>Same-card review. Our board also lets a maker send its own card to review (13 requests, 6 sent back). That's a lighter mechanism and not what this guide is about.</li>
+<li>Other boards and frameworks. These counts come from one team's board over about nine days (December 7 to 15).</li>
+</ul>
+
+<div class="cta"><p>I'm running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The review counts and the round-3 cap in this article are new, and they aren't in v0.2 yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/debug-multi-agent-workflow/">debugging a multi-agent workflow</a>, <a href="/blog/how-to-hand-off-work-between-ai-agents/">handing off work between agents</a> and <a href="/blog/git-worktree-parallel-ai-agents/">git worktrees for parallel agents</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: run, verdict and card counts from one read-only script run on 2026-12-15 over our ventures task board (prints role names, verdict words and counts only). Anthropic, "Building effective agents" (anthropic.com/engineering/building-effective-agents), re-read 2026-12-15. Independent; not affiliated with or endorsed by Nous Research or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
