@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="The median AI agent run on our board cost $0.28 at API list price, and the top 10% of runs took 43.7% of the spend. Cache reads were 94.2% of the tokens but about a third of the cost. Where an agent task&#x27;s money actually goes, by model, role and run length."><link rel="canonical" href="https://astropunch.shop/blog/ai-agent-cost-per-task/"><title>What does an AI agent task cost? Tokens and dollars from 929 runs | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="What does an AI agent task cost? Tokens and dollars from 929 runs"><meta property="og:description" content="The median AI agent run on our board cost $0.28 at API list price, and the top 10% of runs took 43.7% of the spend. Cache reads were 94.2% of the tokens but about a third of the cost. Where an agent task&#x27;s money actually goes, by model, role and run length."><meta property="og:url" content="https://astropunch.shop/blog/ai-agent-cost-per-task/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>What does an AI agent task cost? Tokens and dollars from 929 runs</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Every number here comes from one read-only script run on 2026-12-15 against our own Hermes Agent install. The script opens the task boards and each agent profile's session database read-only, matches every agent session to the board run that started it, and prints counts, token sums and cost estimates only. It never prints card text or messages. One small team's boards, so read it as field notes, not a benchmark.</p>
+<p class="lead">"How much does one agent task cost?" is the first question anyone asks before handing work to a team of AI agents, and the answer is usually a monthly total. We wanted it per task: which runs cost money, which token type the money goes to, and what to budget for a card before it starts.</p>
+<p>Anthropic's <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> puts the trade plainly: "Agentic systems often trade latency and cost for better task performance, and you should consider when this tradeoff makes sense." And later: "The autonomous nature of agents means higher costs, and the potential for compounding errors." You can only weigh that trade if you know the cost side, so we counted it.</p>
+
+<h2>What we measured, and what the dollars mean</h2>
+<p>We run a small team of AI agents on kanban boards. Each card is one task; each attempt at a card is a run; each run is one agent session that records its tokens. The runtime also writes a cost estimate for each session at API list price.</p>
+<p>One thing to know before the numbers: our team runs on a flat subscription, not pay-per-token. So the dollar figures below are an estimate, not a bill. They are still the right unit for comparing one run with another, and they are what the same work would cost on the API.</p>
+<ul>
+<li><strong>1,088 agent sessions</strong> were joined to a board run, and none was left without one. They span 7 boards and runs between December 3 and 15.</li>
+<li>4 models ran them: claude-sonnet-5-5 699 sessions, claude-opus-5-5 266, gpt-6-luna 71, grok-4.7 52.</li>
+<li><strong>929 ended runs carry a cost estimate.</strong> The other 157 have no price (models billed another way, or no estimate written), so every dollar figure below covers the 929 only. Token shares cover all 1,086 ended runs.</li>
+</ul>
+
+<h2>The headline numbers</h2>
+<ul>
+<li>Estimated cost of the 929 priced runs: <strong>$645.42</strong>.</li>
+<li>Per run: <strong>median $0.28</strong>, p90 $2.06, max $6.37, min $0.03.</li>
+<li>744 runs cost under $1, 183 cost $1 to $5, 2 cost $5 to $10, and none cost $10 or more.</li>
+<li>Per task (all runs of a card added up): <strong>median $0.29</strong>, p90 $2.13, max $6.37, across 904 tasks.</li>
+<li>The top 10% of runs by cost, 93 runs, took <strong>$281.79 (43.7% of total)</strong>.</li>
+</ul>
+<p>So the typical task is cheap, and the bill is set by a tail. If you budget from the median you will be surprised; if you budget from the max you will never start anything. The p90 is the number we now plan from.</p>
+
+<h2>Where the tokens go: almost all re-reading</h2>
+<p>An agent run is a loop of model calls. Each call sends the whole conversation so far: the system prompt, the tool list, every tool result. With prompt caching, the part that was sent before is read from the cache instead of processed again. Here is how the 1,478,895,721 tokens of the 1,086 ended runs split:</p>
+<ul>
+<li>Cache read: 1,392,664,128 (94.2%)</li>
+<li>Cache write: 56,902,645 (3.8%)</li>
+<li>Output: 14,009,583 (0.9%)</li>
+<li>Uncached input: 15,319,365 (1.04%)</li>
+</ul>
+<p>Almost every token an agent "uses" is the agent re-reading its own context. That sounds expensive, and it would be without caching. Anthropic's <a href="https://platform.claude.com/docs/en/about-claude/pricing">pricing page</a> says "Cache hits and refreshes on Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x the base input price." The <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">prompt caching docs</a> add that "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price." In the price table that means Opus 5.5 is $4 per million input tokens, $20 per million output tokens and $0.20 per million cache hits; Sonnet 5.5 is half that: $2, $10 and $0.10.</p>
+
+<h2>Where the money goes: three roughly equal thirds</h2>
+<p>To split the money by token type, the script prices each priced Claude run's tokens with that public table (5-minute cache writes assumed). That recomputed total is <strong>$568.04</strong>, lower than the runtime's own $645.42 estimate. We don't know which cache-write duration or price version the runtime used, so treat the split below as the shape, not the exact amounts:</p>
+<ul>
+<li>Cache write: $206.27 (36.3%)</li>
+<li>Cache read: $188.04 (33.1%)</li>
+<li>Output: $173.65 (30.6%)</li>
+<li>Uncached input: $0.09 (0.0%)</li>
+</ul>
+<p>The token counts and the dollar split tell different stories. Output is 0.9% of tokens but about 31% of the cost, because an output token is priced 100 times a cache hit. Cache reads are 94.2% of tokens but about a third of the cost. And cache writes, 3.8% of tokens, are the largest slice: every new tool result is written to the cache so the next call can read it.</p>
+<p>That gives three levers, one per slice: fewer calls (less re-reading), smaller tool results (less writing), and shorter outputs.</p>
+
+<h2>Long runs cost more per call, not just more calls</h2>
+<p>The median run made 12 API calls; p90 35, max 84. The median cost per call was $0.03 (p90 $0.07). But it isn't flat:</p>
+<ul>
+<li>Runs with 20 calls or fewer: median <strong>$0.02 per call</strong> (n 702).</li>
+<li>Runs with 60 calls or more: median <strong>$0.06 per call</strong> (n 11).</li>
+</ul>
+<p>Each call re-reads everything before it, so call 50 pays for the 49 results stacked up ahead of it. A run that is twice as long costs more than twice as much. Only 11 runs reached 60 calls, so take the exact ratio loosely. The direction is what you'd expect from how the context grows.</p>
+<p>This is the cost side of the step caps in our <a href="/blog/ai-agent-task-timeout/">guide to AI agent task timeouts</a>: a cap on steps is also a cap on the most expensive calls.</p>
+
+<h2>Model choice was the biggest single difference</h2>
+<ul>
+<li>claude-sonnet-5-5: 670 runs, $178.35, <strong>median $0.20 per run</strong>, median 9 API calls.</li>
+<li>claude-opus-5-5: 259 runs, $467.07, <strong>median $1.63 per run</strong>, median 25 API calls.</li>
+</ul>
+<p>Opus ran 28% of the priced runs and took 72% of the priced spend. The same roles on the two models:</p>
+<ul>
+<li>Builder: Sonnet median $0.22 (195 runs) vs Opus median $2.24 (18 runs).</li>
+<li>Growth: Sonnet median $0.21 (229 runs) vs Opus median $2.41 (15 runs).</li>
+<li>Researcher: Sonnet median $0.17 (141 runs) vs Opus median $0.95 (25 runs).</li>
+</ul>
+<p>Careful with that comparison: it is not like-for-like. We send Opus the cards we think are hard, and those cards also run longer (Opus runs made a median 25 calls vs 9). Per token, Opus is only twice the price of Sonnet. The rest of the gap is the bigger, longer work we gave it. The honest reading is "a hard card on the big model costs eight to ten times a routine card", not "Opus costs ten times as much".</p>
+
+<h2>One role was nearly half the bill</h2>
+<p>By role (priced runs, total, median per run):</p>
+<ul>
+<li>Writer: 151 runs, <strong>$300.04</strong>, median $1.93, median 25,515 output tokens.</li>
+<li>Builder: 213 runs, $106.31, median $0.25.</li>
+<li>Growth: 244 runs, $102.64, median $0.23.</li>
+<li>Researcher: 166 runs, $55.39, median $0.18.</li>
+<li>Interrogator (our attack-the-build reviewer): 47 runs, $28.94, median $0.38.</li>
+</ul>
+<p>The writer role, which drafts long pages like this one, ran on Opus and spent 46% of the priced total with 16% of the priced runs. It writes long outputs and re-reads long sources, so it pays on two of the three slices at once. We didn't see that until we split cost by role. A monthly total would never have shown it.</p>
+
+<h2>Failures were cheap; finished work was not</h2>
+<ul>
+<li>Completed runs: 896, $632.41, median $0.28.</li>
+<li>Blocked runs: 17, $3.94, median $0.07.</li>
+<li>Spend on runs that neither completed nor handed off to a reviewer: <strong>$5.53 (0.9%)</strong>.</li>
+<li>Of the runs without a price, 25 crashed and 7 hit a rate limit; all of those recorded $0.00, most likely because they stopped before any model call finished.</li>
+<li>Tasks done in one run: median $0.28 (n 878). Tasks that took more than one run: median $0.68 (n 20).</li>
+</ul>
+<p>We expected waste in retries and failures. It barely showed up: a blocked run usually stops early, and a crash before the first call costs nothing. Our <a href="/blog/ai-agent-task-retry/">retry guide</a> found that a blind rerun after a crash usually crashes again. That still costs a worker slot and time, but on our board it cost almost no tokens. The money is in the work that succeeds.</p>
+<p>One gap: 12 subagent sessions started under board runs, at $3.33, are not in the totals above, because they are separate sessions.</p>
+
+<h2>The budget rules we're adding</h2>
+<ol>
+<li><strong>Price each run, not each month.</strong> Join the session's tokens to the run that started it. That join is the whole trick: it's what showed us one role was nearly half the bill.</li>
+<li><strong>Budget each card from the p90, not the median.</strong> For us that's about $2 a task. A card that passes it gets a note in its run log, not a kill. That's a flag for a human to look at.</li>
+<li><strong>Pick the model per card, cheap by default.</strong> Routine cards go to the smaller model. The big model has to be asked for, with a reason on the card. Anthropic's article makes the same suggestion for routing: send easy questions to "smaller, cost-efficient models".</li>
+<li><strong>Split long cards.</strong> Runs of 60 calls or more paid about three times as much per call as runs of 20 or fewer. Two cards with a written handoff re-read less than one long run.</li>
+<li><strong>Trim what goes into the context.</strong> A tool that returns a whole page gets cached and then re-read on every later call. Return counts, paths and the lines that matter.</li>
+<li><strong>Keep long drafts on purpose.</strong> Output is about a third of the money. For pages people will read, that's the product. For status messages it's waste, so those stay one line.</li>
+</ol>
+<p>We wrote these rules from the counts above and have not run under them yet, so these numbers show the problem, not the cure. We expect rule 4 to matter most for the writer role. That's a guess, not a measurement. The rate-limit side of the same budget (what happens when a shared plan runs out) is in our <a href="/blog/ai-agent-rate-limit-quota-governor/">quota governor guide</a>.</p>
+
+<h2>What this doesn't cover</h2>
+<ul>
+<li>Your bill. These are list-price estimates for a team on a flat plan. Batch discounts, other providers and long-context pricing would change them.</li>
+<li>Quality per dollar. "Completed" is the agent's own verdict. We counted cost, not whether the $1.93 page was worth more than the $0.22 build.</li>
+<li>157 runs with no price, including every run on the two non-Claude models. Their tokens are in the token shares but not in the dollars.</li>
+<li>Exact cost per token type. The runtime's estimate and our recompute differ by about $77, so the split is a shape, not an invoice.</li>
+<li>Other teams. One team's boards over about twelve days. Read the numbers as rules of thumb from one board, not a formula.</li>
+</ul>
+
+<div class="cta"><p>I'm running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The cost counts and the budget rules in this article are new, and they aren't in v0.2 yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/kanban-board-for-ai-agents/">a kanban board for AI agents</a> and <a href="/blog/how-to-write-a-task-for-an-ai-agent/">how to write a task for an AI agent</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: session tokens, cost estimates and run outcomes from one read-only script run on 2026-12-15 over our task boards and agent session databases (prints counts, token sums and cost estimates only). Anthropic, "Pricing" (platform.claude.com/docs/en/about-claude/pricing) and "Prompt caching" (platform.claude.com/docs/en/build-with-claude/prompt-caching), both read 2026-12-15; Anthropic, "Building effective agents" (anthropic.com/engineering/building-effective-agents), re-read 2026-12-15. Independent; not affiliated with or endorsed by Nous Research or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
