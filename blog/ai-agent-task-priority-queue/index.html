@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Our agents picked up 1,025 cards a median of 0.6 minutes after they were ready, and priority 5 waited no less than priority 0. What the wait numbers say about priority flags, WIP limits and when a queue is worth managing."><link rel="canonical" href="https://astropunch.shop/blog/ai-agent-task-priority-queue/"><title>Do AI agent task priorities matter? Queue wait from 1,025 board cards | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Do AI agent task priorities matter? Queue wait from 1,025 board cards"><meta property="og:description" content="Our agents picked up 1,025 cards a median of 0.6 minutes after they were ready, and priority 5 waited no less than priority 0. What the wait numbers say about priority flags, WIP limits and when a queue is worth managing."><meta property="og:url" content="https://astropunch.shop/blog/ai-agent-task-priority-queue/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Do AI agent task priorities matter? Queue wait from 1,025 board cards</h1>
+<p class="note">Written with AI assistance and reviewed by a human. Every number here comes from one read-only script run on 2026-12-16 against the task board of our own Hermes Agent install. The script opens the board database read-only and prints counts and wait times only: minutes from a card being ready to its first claim, by priority value, by role and by whether the card waited on a parent. It never prints card text or ids. One small team's board, so read it as field notes, not a benchmark.</p>
+<p class="lead">Most agent boards give you a priority field. We set it on some cards and wondered if it ever changed what happened. So we measured how long cards waited before an agent picked them up, and whether the flagged ones waited less.</p>
+<p>Atlassian's guide to kanban <a href="https://www.atlassian.com/agile/kanban/wip-limits">WIP limits</a> says why the queue matters: "More important, WIP limits make blockers and bottlenecks visible." A work-in-progress limit is only interesting when work is actually waiting. A priority flag is the same: it only changes the order of a line, so it can't help if there is no line. Here is what ours looked like.</p>
+<p>We run a small team of AI agents on a kanban board. Each card is one task, assigned to a role (growth, builder, researcher, writer and a few more). A dispatcher starts a worker for a ready card. For each card the script takes the moment it became ready (when it was created, or when its parent card finished and promoted it) and the moment of its first claim.</p>
+
+<h2>How long cards waited</h2>
+<ul>
+<li><strong>1,031 cards</strong> on the board between December 7 and 16; <strong>1,025 were claimed at least once.</strong></li>
+<li>Wait to first claim: <strong>median 0.6 minutes, p90 1.0, p99 1.3.</strong></li>
+<li>Waited longer than 1 minute: 41. Longer than 2: 2. Longer than 5: 2. Longer than 15: 1.</li>
+<li>The one long wait was <strong>968.8 minutes</strong> (about 16 hours). It's a single card and we haven't traced why, so we're not drawing anything from it.</li>
+</ul>
+<p>A median under a minute, with a p99 of 1.3, looks like a polling interval, not a queue. We haven't checked that against the dispatcher's code, so treat it as a guess. What the numbers do say is that cards were picked up almost as soon as they were ready.</p>
+
+<h2>Did priority change the wait?</h2>
+<p>Priority is a number on the card, default 0. Counts among the 1,025 claimed cards:</p>
+<ul>
+<li>Priority 0: 958 cards, median 0.5 min, p90 1.0, longest 968.8.</li>
+<li>Priority 1: 15 cards, median 0.4 min, longest 1.0.</li>
+<li>Priority 4: 2 cards, median 0.8 min.</li>
+<li>Priority 5: 47 cards, median 0.6 min, p90 0.8, longest 0.9.</li>
+<li>Priority 10: 3 cards, median 0.6 min.</li>
+</ul>
+<p><strong>958 of 1,025 cards (93.5%) never had a priority set.</strong> The 67 that did waited about as long as the rest. Priority 5 had a median of 0.6 minutes against 0.5 for priority 0. We can't call that a difference. That's what you'd expect when nothing is queued: the flag has no one to jump ahead of.</p>
+<p>One honest caveat: 67 flagged cards in four groups is a small sample, and the flag may be doing something we can't see here, such as the order of picking when many cards become ready at the same instant. Our data doesn't test that.</p>
+
+<h2>Cards waiting on a parent didn't wait longer</h2>
+<ul>
+<li>Promoted after a parent finished: <strong>148 cards</strong>, median 0.6 min, p90 1.1, longest 8.0.</li>
+<li>Ready at creation: 877 cards, median 0.6 min, p90 0.9.</li>
+</ul>
+<p>Dependencies do add waiting, but that waiting happens before the card is ready and is counted in the parent's run, not in the queue. Once a parent finishes, the child starts about as quickly as any other card. If you only look at the dependency graph, you can miss that. Our <a href="/blog/kanban-board-for-ai-agents/">guide to a kanban board for AI agents</a> covers how we set the graph up.</p>
+
+<h2>By role</h2>
+<ul>
+<li>Growth: 279 cards, median 0.6, p90 0.9, longest 1.1.</li>
+<li>Builder: 233 cards, median 0.6, p90 1.0, longest 968.8.</li>
+<li>Researcher: 190 cards, median 0.6, p90 0.9, longest 1.9.</li>
+<li>Writer: 162 cards, median 0.5, p90 0.9, longest 1.3.</li>
+<li>Interrogator (our code reviewer): 60 cards, median 0.6, p90 1.0, longest 8.0.</li>
+<li>Verifier: 25 cards, median 0.5, longest 1.6.</li>
+<li>Analyst: 21 cards, median 0.5, longest 1.2.</li>
+</ul>
+<p>No role was a bottleneck. The 968.8-minute card was a builder card, and the next longest wait for any role was 8.0 minutes.</p>
+
+<h2>Why there was no queue: the board was mostly idle</h2>
+<p>We swept over every run's start and end time to count how many were live at once.</p>
+<ul>
+<li>At least one run was live for <strong>26.7% of the nine-day span.</strong></li>
+<li>Of that busy time, <strong>38.2% had 2 or more runs live</strong> and <strong>7.4% had 4 or more.</strong></li>
+<li>The peak was <strong>13 runs overlapping.</strong> A sweep over start and end stamps can overcount if a stale run record never closed cleanly, so treat the peak as an upper bound.</li>
+</ul>
+<p>Most of the span had no run live at all, so worker slots were not scarce. In our experience the scarce things are model quota and our own review time, and that is where our limits sit, not on queue order (that's our judgment, not something this script measured). See our <a href="/blog/ai-agent-rate-limit-quota-governor/">quota governor guide</a>.</p>
+
+<h2>What we're doing with this</h2>
+<p>These are rules of thumb from one board, not a formula:</p>
+<ol>
+<li><strong>Don't tune priorities before you have a queue.</strong> Measure wait time first. If the median is about a minute and the p99 is under two, the flag has nothing to reorder.</li>
+<li><strong>Use a WIP limit where money or review time is scarce, not where workers are.</strong> Our own CEO loop allows at most 3 ideas in validate, plan or build at once, and at most 2 deep-reasoning delegations a day. Those limits bind on attention and quota, not on idle workers.</li>
+<li><strong>Keep tasks small.</strong> Atlassian's advice: "Nothing slows down a team and aggravates WIP limits like a big work item clogging up the pipeline." Our <a href="/blog/ai-agent-task-timeout/">run-time numbers</a> show the same shape: a short tail, nothing that finished longer than 37 minutes.</li>
+<li><strong>Alert on the outlier, not the median.</strong> One card waiting 16 hours matters more than the 1,023 that waited under two minutes. A check for "ready for more than 15 minutes" would have fired once in 1,025 cards.</li>
+<li><strong>Re-measure when load changes.</strong> If you add more agents or more cards per day, the wait distribution will change and a priority flag might start to matter.</li>
+</ol>
+<p>Atlassian's list of anti-patterns includes "WIP limits are raised as needed so the team doesn't hit them anymore." The agent version is a priority flag that every card sets high. If everything is priority 10, nothing is.</p>
+
+<h2>What this doesn't cover</h2>
+<ul>
+<li>Why one card waited 16 hours. We haven't traced it.</li>
+<li>Whether priority breaks ties when several cards are ready at once. Our wait times are too short to show it.</li>
+<li>Any other board, scheduler or framework. One team, about nine days, small tasks by design.</li>
+</ul>
+<p>This is a finding about one lightly loaded board, so these numbers show that priority wasn't needed for us, not that it never is. We expect the picture to change if we multiply the number of cards, and that's a guess, not a measurement.</p>
+
+<div class="cta"><p>I'm running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The queue-wait counts in this article are new, and they aren't in v0.2 yet. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> has our memory-hygiene skill and its guide, so you can see the style before paying anything. Related guides in this series: <a href="/blog/ai-agent-review-loop/">AI agent review loops</a> and <a href="/blog/ai-agent-task-timeout/">how long an AI agent task should run</a>.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows, with nine guides, seven skills and small standard-library scripts. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: wait times, priority values, roles and run overlap from one read-only script run on 2026-12-16 over our ventures task board (prints counts and durations only). Atlassian, "Working with WIP limits for kanban" (atlassian.com/agile/kanban/wip-limits), read 2026-12-16. Independent; not affiliated with or endorsed by Nous Research or Atlassian.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
