@@ -1,7 +1,7 @@
 {
  "title": "Edge-device entries in CISA's Known Exploited Vulnerabilities catalog (firewalls, VPNs, edge gateways)",
- "catalogVersion": "2026.12.11",
- "dateReleased": "2026-12-11T20:18:40.5654Z",
+ "catalogVersion": "2026.12.16",
+ "dateReleased": "2026-12-16T17:50:52.8355Z",
  "source": {
   "name": "CISA Known Exploited Vulnerabilities Catalog",
   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
@@ -12,8 +12,100 @@
   "request": "Free to use, including commercially; please link back to the attribution url."
  },
  "notice": "AI-assisted compilation of public CISA KEV data. Independent; not affiliated with CISA or any vendor named. CISA fields are verbatim; vendorAdvisories are the URLs in CISA's notes field. Not legal advice.",
- "count": 183,
+ "count": 188,
  "vulnerabilities": [
+  {
+   "cveID": "CVE-2026-41225",
+   "vendorProject": "F5",
+   "product": "BIG-IP",
+   "vulnerabilityName": "F5 BIG-IP Incorrect Use of Privileged APIs Vulnerability",
+   "dateAdded": "2026-12-16",
+   "dueDate": "2026-12-19",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "my.f5.com",
+     "url": "https://my.f5.com/manage/s/article/K000160916"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-41225",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-41225",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-41225/",
+    "vendorPage": "https://astropunch.shop/kev/f5/",
+    "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
+   }
+  },
+  {
+   "cveID": "CVE-2026-142383",
+   "vendorProject": "Fortinet",
+   "product": "FortiWeb",
+   "vulnerabilityName": "Fortinet FortiWeb Path Traversal Vulnerability",
+   "dateAdded": "2026-12-16",
+   "dueDate": "2026-12-19",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "www.fortiguard.com",
+     "url": "https://www.fortiguard.com/psirt/FG-IR-26-280"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-142383",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-142383",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-142383/",
+    "vendorPage": "https://astropunch.shop/kev/fortinet/",
+    "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-131524",
+   "vendorProject": "Cisco",
+   "product": "Secure Firewall Adaptive Security Appliance (ASA) Software and Secure Firewall Threat Defense (FTD) Software",
+   "vulnerabilityName": "Cisco Secure Firewall Adaptive Security Appliance (ASA) Software and Secure Firewall Threat Defense (FTD) Software Heap-based Buffer Overflow Vulnerability",
+   "dateAdded": "2026-12-16",
+   "dueDate": "2026-12-19",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-131524",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-131524",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-131524/",
+    "vendorPage": "https://astropunch.shop/kev/cisco/",
+    "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+   }
+  },
+  {
+   "cveID": "CVE-2022-0342",
+   "vendorProject": "Zyxel",
+   "product": "Multiple Firewalls",
+   "vulnerabilityName": "Zyxel Multiple Firewalls Improper Authentication Vulnerability",
+   "dateAdded": "2026-12-16",
+   "dueDate": "2026-12-19",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "www.zyxel.com",
+     "url": "https://www.zyxel.com/support/Zyxel-security-advisory-for-authentication-bypass-vulnerability-of-firewalls.shtml"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2022-0342",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2022-0342",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2022-0342/",
+    "vendorPage": "https://astropunch.shop/kev/zyxel/",
+    "vendorPsirt": "https://www.zyxel.com/global/en/support/security-advisories"
+   }
+  },
   {
    "cveID": "CVE-2026-147577",
    "vendorProject": "Fortinet",
@@ -450,6 +542,27 @@
     "checklist": "https://astropunch.shop/kev/cve/CVE-2026-104286/",
     "vendorPage": "https://astropunch.shop/kev/fortinet/",
     "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2026-76504",
+   "vendorProject": "Cisco",
+   "product": "Catalyst SD-WAN Manager",
+   "vulnerabilityName": "Cisco Catalyst SD-WAN Manager Hex Encoding Vulnerability",
+   "dateAdded": "2026-09-30",
+   "dueDate": "2026-10-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "sec.cloudapps.cisco.com",
+     "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-sdwan-webauth-xr8beuuU"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-76504",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-76504",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-76504/"
    }
   },
   {
@@ -1063,6 +1176,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-0300",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-0300",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-0300/",
     "vendorPage": "https://astropunch.shop/kev/palo-alto/",
     "vendorPsirt": "https://security.paloaltonetworks.com/"
    }
@@ -1085,6 +1199,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-21643",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-21643",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-21643/",
     "vendorPage": "https://astropunch.shop/kev/fortinet/",
     "vendorPsirt": "https://www.fortiguard.com/psirt"
    }
@@ -1107,6 +1222,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-35616",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-35616",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-35616/",
     "vendorPage": "https://astropunch.shop/kev/fortinet/",
     "vendorPsirt": "https://www.fortiguard.com/psirt"
    }
@@ -1129,6 +1245,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-3055",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-3055",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-3055/",
     "vendorPage": "https://astropunch.shop/kev/citrix/",
     "vendorPsirt": "https://support.citrix.com/securitybulletins"
    }
@@ -1159,6 +1276,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-53521",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-53521",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2025-53521/",
     "vendorPage": "https://astropunch.shop/kev/f5/",
     "vendorPsirt": "https://my.f5.com/manage/s/article/K4602"
    }
@@ -1181,6 +1299,7 @@
    "links": {
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-20131",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-20131",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-20131/",
     "vendorPage": "https://astropunch.shop/kev/cisco/",
     "vendorPsirt": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
    }
