@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A free, local way to check that an MCP server is up, answers in time, and still has the tools your agent expects. Real runs of a crash, a stall, a renamed tool and a schema change, plus what changed when the 2026-07-28 spec removed ping."><link rel="canonical" href="https://astropunch.shop/blog/monitor-mcp-server-uptime/"><title>How to monitor an MCP server&#x27;s uptime and tool drift for free (and why ping is gone in 2026-07-28) | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="How to monitor an MCP server&#x27;s uptime and tool drift for free (and why ping is gone in 2026-07-28)"><meta property="og:description" content="A free, local way to check that an MCP server is up, answers in time, and still has the tools your agent expects. Real runs of a crash, a stall, a renamed tool and a schema change, plus what changed when the 2026-07-28 spec removed ping."><meta property="og:url" content="https://astropunch.shop/blog/monitor-mcp-server-uptime/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Astropunch</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>How to monitor an MCP server&#x27;s uptime and tool drift for free (and why ping is gone in 2026-07-28)</h1>
+<p class="note">Written with AI assistance and reviewed by a human, who maintains toolwatch, the free MIT-licensed tool used below. Every output on this page is from real runs on 2026-12-16 (Python 3.14.9, Windows) of <code>astropunch-toolwatch</code> 0.1.0, installed from PyPI into a fresh virtual environment. The server is a 43-line local test fixture, not a real vendor's server, so no one's service is being picked on. The limits are listed at the end.</p>
+<p class="lead">An MCP server can fail in four ways that matter to an agent: the process dies, it hangs, it renames a tool, or it changes a tool's input schema. A plain up/down check sees the first one and maybe the second. The agent breaks on all four.</p>
+
+<h2>First, the spec change: ping is gone</h2>
+<p>Many MCP uptime guides use the JSON-RPC <code>ping</code> request. In the 2025-11-25 spec that was fine: it describes "an optional ping mechanism that allows either party to verify that their counterpart is still responsive and the connection is alive."</p>
+<p>The 2026-07-28 revision removed it. The spec changelog says: "Remove `ping`, `logging/setLevel`, and `notifications/roots/list_changed`." The same revision drops the handshake: "Make MCP stateless: remove the `initialize`/`notifications/initialized` handshake." The official Python SDK docs explain the reasoning, "every request a modern client sends already proves the server is there", and say that on a modern connection a ping gets back "Method not found".</p>
+<p>So if your monitor only sends <code>ping</code>, check what it asserts. Against a server that only speaks 2026-07-28, a ping gets an error back. Whether your dashboard shows that as down or as up depends on whether it reads the JSON-RPC body or just the HTTP status. Either way, ping never told you whether the tools were still there.</p>
+<p>The better probe is <code>tools/list</code>. It is read-only, it exists in every spec version, and its answer is exactly what your agent depends on. openstatus, whose own guide is built on ping, says as much: "A ping proves the server is answering. It does not prove the server still exposes the tools your agents call".</p>
+
+<h2>Step 1: describe the server</h2>
+<p><a href="https://github.com/eugenelim9/toolwatch">toolwatch</a> is a Python CLI and MCP server with no third-party dependencies. It starts the server (or calls its URL), asks for <code>tools/list</code>, and records status, latency and the tool list in a local SQLite file. Install it and write one config entry. For a local stdio server:</p>
+<pre><code>$ pip install astropunch-toolwatch
+$ cat config.json
+{"targets": [{"id": "docs-mcp", "kind": "mcp-stdio",
+  "command": ["python", "fixture_mcp.py"], "timeout_seconds": 2}]}</code></pre>
+<p>For a remote server, use <code>"kind": "mcp-http"</code> and a <code>"url"</code> instead of <code>"command"</code>. The command is a list and is not passed through a shell.</p>
+
+<h2>Step 2: what each failure looks like</h2>
+<p>I ran <code>toolwatch check --config config.json --db history.sqlite</code> once per state, switching the fixture between runs. The first run saved the tool list as the baseline. Status and exit code are as printed. The detail column is the report's <code>drift_details</code> or <code>error</code> field.</p>
+<table>
+<tr><th>Fixture state</th><th>Status</th><th>Exit</th><th>Detail</th></tr>
+<tr><td>Normal (first run, baseline saved)</td><td><code>up</code></td><td>0</td><td>tools: search_docs, 68.9 ms</td></tr>
+<tr><td>Tool renamed <code>search_docs</code> to <code>search</code></td><td><code>drift</code></td><td>1</td><td>added tools: search; removed tools: search_docs</td></tr>
+<tr><td>New required argument <code>index</code></td><td><code>drift</code></td><td>1</td><td>search_docs: inputSchema changed</td></tr>
+<tr><td>Stalls 3 s before answering (2 s timeout)</td><td><code>slow</code></td><td>1</td><td>timeout</td></tr>
+<tr><td>Process exits before replying</td><td><code>down</code></td><td>1</td><td>MCP stdio closed</td></tr>
+</table>
+<p>The rename and the schema change are the rows a ping would have passed. In both, the server was up and answering in under 70 ms.</p>
+<p>Two more results from an <code>mcp-http</code> target pointed at a closed local port. Without <code>--allow-private</code>, toolwatch refused to connect at all and reported <code>blocked</code> ("private or non-public network address blocked"), because loopback and private addresses are off by default. With the flag, the result was <code>slow</code> with the error <code>timeout</code>, not <code>down</code>. On Windows a closed port can look like a timeout, so treat <code>slow</code> and <code>down</code> as one alert.</p>
+
+<h2>Step 3: run it on a schedule and alert on changes only</h2>
+<p>The exit code is 0 only when every target is <code>up</code>, so any scheduler or CI job can act on it. For a log you actually read, print a line only when a status changes. Here's a 30-line wrapper run for 9 rounds, one second apart, while the fixture went normal, crashed for two rounds, recovered, renamed a tool for two rounds, then recovered:</p>
+<pre><code>round 1: docs-mcp - -&gt; up (exit 0)
+round 4: docs-mcp up -&gt; down (exit 1) MCP stdio closed
+round 6: docs-mcp down -&gt; up (exit 0)
+round 7: docs-mcp up -&gt; drift (exit 1) added tools: search; removed tools: search_docs
+round 9: docs-mcp drift -&gt; up (exit 0)</code></pre>
+<p>Nine checks, five lines. Rounds 2, 3, 5 and 8 printed nothing because nothing changed. On a real server you would run it every 5 or 15 minutes from cron or Windows Task Scheduler, and send the printed line to wherever you get alerts. These scheduler lines are templates; I didn't install them for this test:</p>
+<pre><code># cron, every 15 minutes
+*/15 * * * * toolwatch check --config /path/config.json --db ~/.local/share/toolwatch/history.sqlite --json /tmp/tw.json || echo "MCP check failed"
+
+# Windows Task Scheduler
+schtasks /Create /SC MINUTE /MO 15 /TN toolwatch /TR "toolwatch check --config C:\tw\config.json --db C:\tw\history.sqlite"</code></pre>
+<p>Keep the <code>--db</code> file: without it there is no saved baseline, so a renamed tool can't be detected. When a change is expected, for example you upgraded the server on purpose, run once with <code>--accept-snapshot</code> to make the new tool list the baseline.</p>
+
+<h2>Limits we hit while writing this</h2>
+<ul>
+<li><strong>One vantage point.</strong> This is a check from one machine and one network path. It is not multi-region and not an uptime guarantee.</li>
+<li><strong>Tools are listed, never called.</strong> A tool can be listed and still fail when called. Some hosted monitors call one tool per check; elmah.io's docs describe a check that "Calls the tool without arguments."</li>
+<li><strong><code>toolwatch drift</code> showed nothing after a later outage.</strong> After the drift run and then the crash run, <code>toolwatch drift</code> printed <code>{"drifts": []}</code>, because it lists the latest row per target and the latest was <code>down</code>. Keep the JSON reports (<code>--json</code>) if you want the full trail.</li>
+<li><strong>The PyPI version speaks the older handshake.</strong> 0.1.0 sends <code>initialize</code> with protocol version 2024-11-05, then <code>tools/list</code>. Against a fixture mode that rejects <code>initialize</code> and <code>ping</code> with "Method not found" but still answers <code>tools/list</code>, it reported <code>up</code> with the right tool. I have not tested it against a real 2026-07-28 HTTP server, which also expects the new request headers. Treat that case as unverified.</li>
+<li><strong>0.1.0 compares tool names and input schemas, not descriptions.</strong> Description checks are in the source on GitHub but not released to PyPI yet.</li>
+<li><strong>No alerting, status page or on-call.</strong> You get a JSON report and an exit code.</li>
+</ul>
+
+<h2>When a hosted monitor is the better choice</h2>
+<p>If your server has a public URL and you need alerts from several regions, a hosted monitor does more. On 2026-12-16 their public pages said: openstatus sends JSON-RPC ping requests "from multiple global locations"; Cronitor's MCP check runs <code>server/discover</code> then <code>tools/list</code> on 2026-07-28 servers and falls back to <code>initialize</code> on older ones, and by default alerts only on breaking changes such as a removed tool; elmah.io checks that a chosen tool still exists and calls it. We are not affiliated with any of them, and their features may have changed since.</p>
+<p>A local check fits a different job: a stdio server that only runs on your machine, which a hosted probe can't reach without a public URL, or a CI step that fails the build when a server you depend on renamed a tool. If you also check the sources your agent cites, our earlier guide covers that: <a href="/blog/verify-llm-citations-check-mcp-tool-drift/">How to verify an LLM's citations with a script</a>. For keeping scheduled agent jobs quiet until something breaks, see <a href="/blog/quiet-ai-agent-cron-jobs/">Quiet AI agent cron jobs</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+<li>MCP specification 2026-07-28, Key Changes (changelog), read 2026-12-16.</li>
+<li>MCP specification 2025-11-25, Ping utility, read 2026-12-16.</li>
+<li>MCP Python SDK v2 docs, "Deprecated features", read 2026-12-16.</li>
+<li>openstatus, "How to Monitor an MCP Server"; Cronitor, "How to Monitor MCP Servers"; elmah.io docs, "Monitor MCP Servers with Uptime Checks"; all read 2026-12-16.</li>
+</ul>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer></body></html>
