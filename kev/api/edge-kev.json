@@ -12,7 +12,7 @@
   "request": "Free to use, including commercially; please link back to the attribution url."
  },
  "notice": "AI-assisted compilation of public CISA KEV data. Independent; not affiliated with CISA or any vendor named. CISA fields are verbatim; vendorAdvisories are the URLs in CISA's notes field. Not legal advice.",
- "count": 188,
+ "count": 193,
  "vulnerabilities": [
   {
    "cveID": "CVE-2026-41225",
@@ -628,6 +628,29 @@
    }
   },
   {
+   "cveID": "CVE-2026-67279",
+   "vendorProject": "MikroTik",
+   "product": "RouterOS",
+   "vulnerabilityName": "Mikrotik RouterOS Improper Enforcement of Behavioral Workflow Vulnerability",
+   "dateAdded": "2026-09-25",
+   "dueDate": "2026-09-28",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "mikrotik.com",
+     "url": "https://mikrotik.com/supportsec/september-2026-vulnerability"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-67279",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-67279",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-67279/",
+    "vendorPage": "https://astropunch.shop/kev/mikrotik/",
+    "vendorPsirt": "https://blog.mikrotik.com/security/"
+   }
+  },
+  {
    "cveID": "CVE-2026-94127",
    "vendorProject": "F5",
    "product": "BIG-IP APM",
@@ -738,6 +761,52 @@
     "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-76461",
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-76461",
     "checklist": "https://astropunch.shop/kev/cve/CVE-2026-76461/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-86060",
+   "vendorProject": "MikroTik",
+   "product": "RouterOS",
+   "vulnerabilityName": "MikroTik RouterOS Improper Neutralization of Argument Delimiters in a Command Vulnerability",
+   "dateAdded": "2026-09-10",
+   "dueDate": "2026-09-13",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "mikrotik.com",
+     "url": "https://mikrotik.com/supportsec/september-2026-vulnerability"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-86060",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-86060",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-86060/",
+    "vendorPage": "https://astropunch.shop/kev/mikrotik/",
+    "vendorPsirt": "https://blog.mikrotik.com/security/"
+   }
+  },
+  {
+   "cveID": "CVE-2026-67277",
+   "vendorProject": "MikroTik",
+   "product": "RouterOS",
+   "vulnerabilityName": "MikroTik RouterOS Missing Authentication for Critical Function Vulnerability",
+   "dateAdded": "2026-09-10",
+   "dueDate": "2026-09-13",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+   "vendorAdvisories": [
+    {
+     "label": "mikrotik.com",
+     "url": "https://mikrotik.com/supportsec/september-2026-vulnerability/"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-67277",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-67277",
+    "checklist": "https://astropunch.shop/kev/cve/CVE-2026-67277/",
+    "vendorPage": "https://astropunch.shop/kev/mikrotik/",
+    "vendorPsirt": "https://blog.mikrotik.com/security/"
    }
   },
   {
@@ -3140,6 +3209,32 @@
    }
   },
   {
+   "cveID": "CVE-2018-7445",
+   "vendorProject": "MikroTik",
+   "product": "RouterOS",
+   "vulnerabilityName": "MikroTik RouterOS Stack-Based Buffer Overflow Vulnerability",
+   "dateAdded": "2022-09-08",
+   "dueDate": "2022-09-29",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [
+    {
+     "label": "www.coresecurity.com",
+     "url": "https://www.coresecurity.com/core-labs/advisories/mikrotik-routeros-smb-buffer-overflow#vendor_update,"
+    },
+    {
+     "label": "mikrotik.com",
+     "url": "https://mikrotik.com/download"
+    }
+   ],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2018-7445",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2018-7445",
+    "vendorPage": "https://astropunch.shop/kev/mikrotik/",
+    "vendorPsirt": "https://blog.mikrotik.com/security/"
+   }
+  },
+  {
    "cveID": "CVE-2018-13374",
    "vendorProject": "Fortinet",
    "product": "FortiOS and FortiADC",
@@ -3628,6 +3723,23 @@
     "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2021-44168",
     "vendorPage": "https://astropunch.shop/kev/fortinet/",
     "vendorPsirt": "https://www.fortiguard.com/psirt"
+   }
+  },
+  {
+   "cveID": "CVE-2018-14847",
+   "vendorProject": "MikroTik",
+   "product": "RouterOS",
+   "vulnerabilityName": "MikroTik Router OS Directory Traversal Vulnerability",
+   "dateAdded": "2021-12-01",
+   "dueDate": "2022-06-01",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply updates per vendor instructions.",
+   "vendorAdvisories": [],
+   "links": {
+    "kev": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2018-14847",
+    "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2018-14847",
+    "vendorPage": "https://astropunch.shop/kev/mikrotik/",
+    "vendorPsirt": "https://blog.mikrotik.com/security/"
    }
   },
   {
