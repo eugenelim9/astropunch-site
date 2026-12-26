@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="One worktree per AI agent or one clone per agent? A replayed run (git 2.56.1) compares disk use, the &#x27;already checked out&#x27; / &#x27;already used by worktree&#x27; guard and what --force does, what worktrees share (stash, config), why pushing back to your main folder is refused, and why a worktree mounted alone in a container breaks."><link rel="canonical" href="https://astropunch.shop/blog/git-worktree-vs-clone-parallel-ai-agents/"><title>Git worktree vs multiple clones for parallel AI agents (and the &quot;already checked out&quot; error) | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Git worktree vs multiple clones for parallel AI agents (and the &quot;already checked out&quot; error)"><meta property="og:description" content="One worktree per AI agent or one clone per agent? A replayed run (git 2.56.1) compares disk use, the &#x27;already checked out&#x27; / &#x27;already used by worktree&#x27; guard and what --force does, what worktrees share (stash, config), why pushing back to your main folder is refused, and why a worktree mounted alone in a container breaks."><meta property="og:url" content="https://astropunch.shop/blog/git-worktree-vs-clone-parallel-ai-agents/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Git worktree vs multiple clones for parallel AI agents (and the &quot;already checked out&quot; error)</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and reviewed by a human. Every command and output line below comes from one script, run on 2026-12-26 with git 2.56.1 on Windows against a throwaway repo it builds and deletes. The script is plain Python, makes no network calls and pins commit dates, so a re-run prints the same hashes. It's one small team's setup, so read it as field notes, not a benchmark.</p>
+<p class="lead">When two or more AI coding agents work in one repo at the same time, each needs its own folder. There are two common ways to get one: <code>git worktree add</code> or a plain <code>git clone</code> per agent. Both work. They fail in different places, and most of those places are about what the agents share without knowing it. This guide runs both side by side and shows where each one bites.</p>
+<p>This page is part of a short series. <a href="/blog/git-worktree-parallel-ai-agents/">Why parallel AI coding agents need their own checkout</a> covers the problem. <a href="/blog/git-worktree-env-file-node-modules/">What to copy into each agent's worktree</a> covers .env and node_modules. <a href="/blog/git-worktree-merge-parallel-ai-agents/">Merging the worktrees back to main</a> covers the end. This one answers the question that comes before all of them: worktree or clone?</p>
+
+<h2>The setup</h2>
+<p>The demo repo has four commits, a tiny <code>app.py</code> and one 2 MB binary file so that disk numbers mean something. From the main folder it creates one worktree (<code>wt-a</code>), one ordinary local clone (<code>clone-b</code>) and one clone with <code>--no-hardlinks</code> (<code>clone-c</code>).</p>
+
+<h2>Disk: smaller than you think either way</h2>
+<pre>main .git/objects: 14 files, 2049 KB
+wt-a/.git is a file: True; contents: gitdir: &lt;tmp&gt;/main/.git/worktrees/wt-a
+clone-b .git/objects: 14 files, 2049 KB, hardlinked to main: 14 of 14
+clone-c (--no-hardlinks) .git/objects: 14 files, 2049 KB, hardlinked to main: 0 of 14</pre>
+<p>A worktree has no object store at all. Its <code>.git</code> is a one-line file pointing back into the main repo. That's the usual argument for worktrees, and it's true, but the gap is smaller than it looks. A clone from a local path hardlinks the object files instead of copying them: all 14 of 14 in our run. The git docs say so for local clones: <q>The files under .git/objects/ directory are hardlinked to save space when possible.</q> On the same drive, a default clone costs about the same disk as a worktree. Only <code>--no-hardlinks</code>, a URL, or a different drive gives you a real second copy. The working files (here the 2 MB binary) are copied in every case, worktree or clone.</p>
+<p>So disk is rarely the deciding factor. The real differences are below.</p>
+
+<h2>"Already checked out": one branch, one worktree</h2>
+<p>This is the error people search for. Two agents are told to "work on main", or a script reuses a branch name, and the second <code>git worktree add</code> fails:</p>
+<pre>$ git worktree add ../wt-x main   [exit 128]
+fatal: 'main' is already used by worktree at '&lt;tmp&gt;/main'
+$ git worktree add ../wt-x agent-a   [exit 128]
+fatal: 'agent-a' is already used by worktree at '&lt;tmp&gt;/wt-a'
+$ git branch -D agent-a   [exit 1]
+error: cannot delete branch 'agent-a' used by worktree at '&lt;tmp&gt;/wt-a'</pre>
+<p>People search for this as "already checked out", and Google's autocomplete suggests <code>git worktree fatal is already checked out at</code>. git 2.56.1 words it <code>is already used by worktree at</code>. It's the same rule, from the docs: <q>By default, add refuses to create a new worktree when &lt;commit-ish&gt; is a branch name and is already checked out by another worktree</q>. The third line is the same guard working for you: you can't delete a branch out from under an agent that's using it.</p>
+<p>The fix is almost always a new branch per agent (<code>git worktree add -b agent-b ../wt-b</code>), not a flag. Clones have no such guard:</p>
+<pre>$ git branch --show-current   # clone-b   [exit 0]
+main
+$ git branch --show-current   # clone-c   [exit 0]
+main</pre>
+<p>Two clones on main is allowed. It looks friendlier, but it only moves the conflict to push time, as you'll see in a moment.</p>
+
+<h2>What --force actually does</h2>
+<p>The docs are clear that <code>--force</code> skips the guard: <q>This option overrides these safeguards.</q> Here is why the guard exists. We put a second worktree on main with <code>--force</code> and had "agent f" commit there, while nobody touched the main folder:</p>
+<pre>$ git worktree add -q --force ../wt-f main   [exit 0]
+$ git commit -q -am "agent f edits app.py on main"   # in wt-f   [exit 0]
+$ git status --short   # in main, which nobody touched   [exit 0]
+M  app.py</pre>
+<p>The main folder now shows a staged change to <code>app.py</code> that no one made there. Its files still hold the old content while the shared branch moved on, so git reports the difference as if you had staged a revert of agent f's commit. An agent that runs <code>git commit -a</code> in main next would quietly undo agent f's work. We had to run <code>git reset --hard</code> in main to line the files up again. Don't use <code>--force</code> to get past "already checked out". Give the agent its own branch.</p>
+
+<h2>What worktrees share that clones don't</h2>
+<p>Worktrees are one repository with several folders. Branches, tags and most other refs are common to all of them. The docs: <q>all refs starting with refs/ are shared</q>. Most of the time that's the point, because a commit is visible everywhere at once:</p>
+<pre>$ git log --oneline -1 agent-a   # in main, no fetch   [exit 0]
+e56183f agent a: feature</pre>
+<p>Two things are shared that agents don't expect. The stash lives at <code>refs/stash</code>, so it's one stash for every worktree:</p>
+<pre>$ git stash -q   # in wt-a   [exit 0]
+$ git stash list   # in main   [exit 0]
+stash@{0}: WIP on agent-a: e56183f agent a: feature
+$ git stash drop -q   # in main, drops agent a's stash   [exit 0]
+$ git stash list   # in wt-a   [exit 0]</pre>
+<p>Agent A stashed half-done work. Anyone in another worktree who runs <code>git stash pop</code> or <code>git stash drop</code> gets agent A's work, not their own, and in our run agent A's list came back empty. The clone's stash list was empty all along, because a clone has its own.</p>
+<p>The config file is shared too:</p>
+<pre>$ git config user.name agent-a-bot   # in wt-a   [exit 0]
+$ git config user.name   # in main   [exit 0]
+agent-a-bot
+$ git config user.name   # in clone-b   [exit 1]</pre>
+<p>Agent A set a repo-level name inside its own worktree, and the main folder picked it up. The docs: <q>By default, the repository config file is shared across all worktrees.</q> The same goes for hooks, remotes and anything else an agent writes with <code>git config</code>. Git has an opt-in <code>extensions.worktreeConfig</code> for per-worktree settings, but the safer habit is simpler: agents don't run <code>git config</code> or <code>git stash</code> at all. They commit work in progress to their own branch instead.</p>
+
+<h2>Clones: every hand-back is a push, and your main folder refuses it</h2>
+<p>A clone shares nothing, which is safer and more work. Agent B's commit doesn't exist in main until it's pushed:</p>
+<pre>$ git log --oneline -1 agent-b   # in main   [exit 128]
+fatal: ambiguous argument 'agent-b': unknown revision or path not in the working tree.
+$ git push -q origin agent-b   # in clone-b   [exit 0]
+$ git log --oneline -1 agent-b   # in main, after push   [exit 0]
+af594ab agent b: work</pre>
+<p>Pushing a branch works. Pushing to main is where a clone-per-agent setup built on your normal dev folder breaks. Agent C committed on main in its clone and pushed. The first push failed because main had moved (the usual <code>fetch first</code>). After a rebase, the second push failed for a different reason:</p>
+<pre>$ git push -q origin main   # in clone-c, again   [exit 1]
+remote: error: refusing to update checked out branch: refs/heads/main
+! [remote rejected] main -> main (branch is currently checked out)</pre>
+<p>Your main folder isn't a server. Git won't move the branch you have checked out there, because the files on disk would stop matching it. So with clones, agents push their own branches and you merge, or you clone from a bare repo or a real remote instead of your working folder. Either way it's extra plumbing a worktree setup doesn't need.</p>
+
+<h2>Containers: a worktree can't travel alone</h2>
+<p>If agents run in Docker or another sandbox, this one decides it. A worktree's <code>.git</code> file holds an absolute path to the main repo. We copied <code>wt-a</code> somewhere the main repo couldn't be reached, as you would by mounting only the worktree into a container:</p>
+<pre>$ git status --short   # in the copy, main not reachable   [exit 128]
+fatal: gitfile does not point to a valid repository: &lt;tmp&gt;/container/wt-a/.git</pre>
+<p>Newer git can write the link as a relative path. The docs describe <code>--relative-paths</code> as <q>Link worktrees using relative paths or absolute paths (default).</q></p>
+<pre>$ git worktree add -q --relative-paths -b agent-r ../wt-r   [exit 0]
+wt-r/.git contents: gitdir: ../main/.git/worktrees/wt-r</pre>
+<p>That helps only if the main repo is mounted next to the worktree in the same layout, which hands the container the whole repository anyway. If the point of the sandbox is that the agent sees one folder, a clone is the cleaner choice: it carries its own <code>.git</code>.</p>
+
+<h2>Which one to use</h2>
+<ul>
+<li><strong>Use worktrees</strong> when agents run on the same machine, outside containers, each on its own branch, and you merge their branches yourself. You get instant visibility of commits and almost no setup.</li>
+<li><strong>Use clones</strong> when agents run in containers or on other machines, when an agent might run risky git commands (config, stash, hooks, gc) you don't want leaking into your folder, or when several agents truly need the same branch name. Clone from a bare repo or a remote, not from your working folder, and expect to push and fetch.</li>
+<li><strong>Either way:</strong> one branch per agent, no <code>--force</code> past "already checked out", and no <code>git stash</code> or <code>git config</code> inside agent folders.</li>
+</ul>
+
+<h2>When not to bother</h2>
+<p>If your agents take turns in one folder, you need neither. If only one agent writes code and the others research or review, give the writer a worktree and the rest a scratch folder with no checkout. However the folders are made, the work between agents still has to be handed over cleanly; <a href="/blog/how-to-hand-off-work-between-ai-agents/">how to hand off work between AI agents</a> covers that part.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything. The worktree-or-clone comparison above is newer than the kit's v0.2 and isn't in the kit yet.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00">Get the kit, from $1</a> <a href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: the demo is one script run on 2026-12-26 against a throwaway repo (git 2.56.1.windows.1, Python 3.14); commit dates are pinned, so a re-run prints the same output. Git behaviour quoted from the git-worktree and git-clone manual pages shipped with git 2.56.1. Independent; not affiliated with or endorsed by the Git project or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/kev/">KEV alerts</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.git-worktree-vs-clone-parallel-ai-agents/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
