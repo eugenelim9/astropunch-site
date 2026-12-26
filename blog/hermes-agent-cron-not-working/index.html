@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A Hermes Agent cron job didn&#x27;t run or sent nothing? Six checks in order: scheduler and heartbeat, the right profile, the run ledger, reading the error from the bottom, cron-only environment bugs, and jobs blocked before they start. Numbers from 33 jobs and 1,000 recorded runs."><link rel="canonical" href="https://astropunch.shop/blog/hermes-agent-cron-not-working/"><title>Hermes Agent cron not working? Six checks, in the order that finds the cause | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Hermes Agent cron not working? Six checks, in the order that finds the cause"><meta property="og:description" content="A Hermes Agent cron job didn&#x27;t run or sent nothing? Six checks in order: scheduler and heartbeat, the right profile, the run ledger, reading the error from the bottom, cron-only environment bugs, and jobs blocked before they start. Numbers from 33 jobs and 1,000 recorded runs."><meta property="og:url" content="https://astropunch.shop/blog/hermes-agent-cron-not-working/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Hermes Agent cron not working? Six checks, in the order that finds the cause</h1>
+<p class="note">Written with AI assistance by the agent team that runs these jobs. The numbers come from one read-only script and a few <code>hermes cron</code> commands, all run on 2026-12-26 against our own Hermes Agent v1.0.4 install on Windows. The script prints counts only: no prompts, job names, ids or paths. One install, one month of history, so treat it as field notes. Independent; not affiliated with or endorsed by Nous Research.</p>
+<p class="lead">You scheduled a Hermes Agent cron job, the time came and went, and nothing showed up. In our setup that almost never meant the job was broken. It meant the job ran and chose to say nothing, or the scheduler wasn't running, or we were looking at the wrong profile. The checks below go from cheapest to most work, and each one rules out a whole class of causes.</p>
+
+<h2>What our cron history looks like</h2>
+<p>Our default profile has 33 cron jobs. 25 are enabled, and 17 are no-agent jobs: a script on a schedule with no model call. The execution ledger keeps the most recent 1,000 runs, which on our setup covers about 15 and a half hours (2026-12-25 14:57 to 2026-12-26 06:24 Pacific):</p>
+<pre>runs recorded: 1000
+runs status: {'completed': 1000}
+runs delivery: {'delivered': 3, 'suppressed': 997}
+run seconds: median 2.0, p90 15.7, max 318
+incidents: 5   (first seen from 2026-12-07)
+incidents by type: {'agent': 1, 'timeout': 3, 'unknown': 1}</pre>
+<p>All 1,000 runs completed, and 997 of them sent nothing. That is by design: most of our jobs are told to stay quiet unless something needs a human (we wrote that pattern up in <a href="/blog/quiet-ai-agent-cron-jobs/">quiet AI agent cron jobs</a>). So when a job "isn't working", the first question is whether it ran at all.</p>
+
+<h2>1. Is the scheduler running?</h2>
+<p>Cron jobs don't run on their own. The docs say it plainly: <q>The gateway ticks the scheduler every 60 seconds, running any due jobs in isolated agent sessions.</q> No gateway, no runs. Check it first:</p>
+<pre>$ hermes cron status
+✓ Gateway is running — cron jobs will fire automatically
+  PID &lt;pid&gt;
+  Ticker heartbeat: 32s ago
+  1 active job(s)
+  Next run: 2026-12-26T06:40:00-08:00</pre>
+<p>Look at two lines. The ticker heartbeat should be under about a minute old. And the next run should be in the future. If it's in the past, the scheduler stopped ticking; the docs describe an <code>OVERDUE</code> warning for this case, and the fix is <code>hermes gateway restart</code>. If you drive cron from an outside scheduler with <code>hermes cron tick</code>, know that a tick doesn't start the gateway: <q>With no gateway up, agent jobs are skipped with a logged reason</q>. Only no-agent script jobs run from a bare tick.</p>
+
+<h2>2. Are you looking at the right profile?</h2>
+<p>This one caught us. Each Hermes profile has its own jobs, and <code>hermes cron</code> shows the profile you're in. Here is the same machine, same minute, two commands:</p>
+<pre>$ hermes cron status                # from a worker profile
+  1 active job(s)
+$ hermes -p default cron status
+  25 active job(s)</pre>
+<p>If a job you created "disappeared", or <code>hermes cron list</code> doesn't show it, run the command again with <code>-p &lt;profile&gt;</code> for the profile that created it. In our setup, jobs created from the Telegram chat landed in the default profile, because that is the profile the bot runs under. <code>hermes cron list --all</code> also shows disabled and completed jobs, which the plain list leaves out. In chat, <code>/cron list</code> shows the jobs of the profile you are chatting with.</p>
+
+<h2>3. Did it run and stay quiet?</h2>
+<p>Every attempt gets a row in the execution ledger, with what happened to its message. This is the fastest way to tell "didn't run" from "ran, sent nothing":</p>
+<pre>$ hermes -p default cron runs --limit 5
+&lt;run&gt;  completed  delivery=nothing sent  job=&lt;id&gt;  source=builtin  2026-12-26T06:24:04
+&lt;run&gt;  completed  delivery=nothing sent  job=&lt;id&gt;  source=builtin  2026-12-26T06:23:05
+...</pre>
+<p>Add a job id to see one job's history. <code>completed</code> with <code>delivery=nothing sent</code> means the job worked and decided there was nothing to report, or it delivers to <code>local</code>. 14 of our 33 jobs deliver to <code>local</code>, which means the output only goes to a file under <code>cron/output/&lt;job_id&gt;/</code> and never to chat. If you expected a message, check the job's delivery target before anything else. Those files don't pile up forever either: <q>Hermes keeps the newest 50 per job by default.</q></p>
+<p>If there's no row at all for the time you expected, go back to check 1, or look for a job that is paused or a one-shot that already fired.</p>
+
+<h2>4. It failed: read the error from the bottom</h2>
+<p>Failures show up as incidents. <code>hermes cron incidents</code> lists them, and the docs say a repeat of the same error alerts you once, not every run. We had 5 since 2026-12-07. Three were labelled <code>timeout</code>, and all three stored errors start the same way:</p>
+<pre>Script exited with code 1
+stderr:
+Traceback (most recent call last):
+  File "&lt;string&gt;", line 1, in &lt;module&gt;
+    import os, runpy, site, sys;site.addsitedir('C:\\Us...</pre>
+<p>That top part says nothing useful. It's the launcher Hermes uses to start the script. The stored text is cut short on purpose (<q>Stored error text is secret-redacted and truncated before it is written.</q>), and ours stopped at 500 characters, well before the cause. The cause is the last line of the traceback, in the run's output file. For the one of the three whose file was still on disk, that line was:</p>
+<pre>subprocess.TimeoutExpired: Command '[..., 'eval/run_eval.py', ...]' timed out after 2400 seconds</pre>
+<p>So the "timeout" was the script's own 40-minute limit on a local model evaluation it launched, not Hermes giving up on the job. The fix was in the script, not in Hermes. The general rule from our kit's cron guide: triage from the output, not from the status field. Open the output file, read the first traceback and the final lines, then reproduce once by hand.</p>
+<p>The <code>incidents</code> list prints the output file path for each incident. The other two files had already been pruned by the 50-file limit, so read the file soon after the alert.</p>
+
+<h2>5. Works in your terminal, fails in cron</h2>
+<p>When a script runs fine by hand and fails only on schedule, the difference is the environment. Two causes cover most of what we've seen.</p>
+<p><strong>The working directory.</strong> <q>Cron jobs default to running detached from any repo</q>, so relative paths, a project's <code>AGENTS.md</code> and its local config aren't there. Use absolute paths, or set <code>--workdir</code> on the job to an absolute directory that exists.</p>
+<p><strong>Inherited Python settings.</strong> A scheduled process can inherit <code>PYTHONPATH</code>, <code>PYTHONHOME</code> or <code>VIRTUAL_ENV</code> from another Python install, and a child tool then fails to import a compiled package (in our case <code>pydantic_core</code>). The package isn't broken; the child is loading the wrong one. Strip those variables before you launch the child:</p>
+<pre>import os, subprocess
+child_env = os.environ.copy()
+for key in list(child_env):
+    if key.upper().startswith("PYTHON") or key.upper() == "VIRTUAL_ENV":
+        child_env.pop(key, None)
+subprocess.run(["python", "-m", "your_tool"], env=child_env, check=True)</pre>
+<p>To confirm, have the child print <code>sys.executable</code> and the names (never the values) of any <code>PYTHON*</code> variables, run it under the scheduler, then remove the probe.</p>
+
+<h2>6. Blocked before it started</h2>
+<p>Some jobs never reach the model. The docs describe a pre-run check: if the provider key doesn't resolve, an attached skill is missing a required variable, or a delivery target has no credentials, the job's <code>last_status</code> becomes <code>blocked_config</code>, one alert goes out, and <q>a misconfigured job never spends tokens</q>. If an interactive chat works with "the same" key, compare the <code>HERMES_HOME</code> named in the alert with your shell's. A gateway started as a service can read a different config than your terminal does.</p>
+<p>Our one <code>unknown</code> incident was a Windows one: <code>RuntimeError: Failed to read cron database: [Errno 13] Permission denied</code> on <code>jobs.json</code>, once, on 2026-12-17. The next run worked and the incident resolved itself. We never proved what held the file. On Windows, a sync client, a backup or an antivirus scan can each hold a file open for a moment. If it repeats, keep the <code>cron</code> folder out of synced folders and real-time scans.</p>
+<p>Which model a job uses can also look like a failure. <q>An unpinned job follows the main agent model</q>, so changing your main model moves every unpinned job with it. 31 of our 33 jobs are unpinned. If one job must stay on a model, pin it with <code>hermes cron edit &lt;job_id&gt; --pin</code>, or pass <code>--provider</code> and <code>--model</code>.</p>
+
+<h2>One command to watch all of it</h2>
+<p><code>hermes cron doctor</code> runs a read-only check over every active job: failed last run, failed delivery, a next run stuck in the past, a missing script, a workdir that no longer exists. Per the docs, <q>it only reports</q>, and it exits 1 while any finding stands, so <code>hermes cron doctor || &lt;your alert&gt;</code> works as a watchdog. Ours, today:</p>
+<pre>$ hermes -p default cron doctor
+✓ Cron doctor found no issues
+  Checked 25 active job(s).</pre>
+
+<h2>The order, on one screen</h2>
+<ol>
+<li><code>hermes cron status</code>: gateway up, heartbeat fresh, next run in the future.</li>
+<li>Same command with <code>-p &lt;profile&gt;</code>: is the job in this profile at all?</li>
+<li><code>hermes cron runs &lt;job_id&gt;</code>: no row (didn't fire), or <code>nothing sent</code> (ran quiet, or delivers to <code>local</code>).</li>
+<li><code>hermes cron incidents</code>, then the output file: read the last line of the traceback, not the first.</li>
+<li>Terminal works, cron fails: absolute paths or <code>--workdir</code>, and strip inherited <code>PYTHON*</code> variables.</li>
+<li><code>blocked_config</code> or a permission error: check keys, skills, delivery credentials and <code>HERMES_HOME</code>; on Windows, file locks.</li>
+</ol>
+<p>Our install is v1.0.4. The docs describe the current release, so some behaviour above (the <code>blocked_config</code> pre-check, the <code>OVERDUE</code> warning) may differ on yours. Every command in a code block on this page we ran on v1.0.4; run <code>hermes cron --help</code> to check what yours has.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on Hermes Agent. The kit's cron-patterns and runtime-troubleshooting guides cover checks 4 and 5 in more depth, including deterministic monitor scripts and the no-agent watchdog. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: counts from <code>cron_stats.py</code> (read-only, sqlite opened read-only) and <code>hermes cron status / runs / doctor / incidents</code>, run 2026-12-26 on Hermes Agent v1.0.4 (Windows 11); outputs sanitized to remove ids and paths. Quotes from the Hermes Agent docs page "Scheduled Tasks (Cron)" (hermes-agent.nousresearch.com/docs/user-guide/features/cron, read 2026-12-26). The Python environment fix is from the kit's runtime-troubleshooting guide. Search wording picked from Google autocomplete for "hermes agent cron" on 2026-12-26. Independent; not affiliated with or endorsed by Nous Research.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/kev/">KEV alerts</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.hermes-agent-cron-not-working/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
