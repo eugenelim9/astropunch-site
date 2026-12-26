@@ -68,6 +68,7 @@
 <li>Cost per retry. The board records outcomes and times, not tokens.</li>
 <li>Other boards and frameworks. These counts come from one team's board over about nine days, with small tasks by design.</li>
 <li><!--lclimitlink-->Limits inside a single run. A retry starts a new run, while a step or time cap stops the agent partway through one. LangChain's AgentExecutor stops after 15 steps by default, and the run then returns "Agent stopped due to iteration limit or time limit." as its answer instead of raising an error. Details in <a href="/blog/agent-stopped-due-to-iteration-limit-or-time-limit/">what that LangChain stop message means</a>.</li>
+<li><!--oailink-->Retries inside the SDK. Before your own retry logic runs, the OpenAI Python SDK has already retried a timed-out request twice by default; in our run one call with timeout=1 sent the same request 3 times before raising APITimeoutError. Details in <a href="/blog/openai-apitimeouterror-request-timed-out/">what openai.APITimeoutError means</a>.</li>
 </ul>
 <p>We wrote the crash rule from the 11 crashes counted above and have not run under it yet, so these numbers show the problem, not the cure. We expect it to save a few wasted runs a week on our board. That's a guess, not a measurement.</p>
 
