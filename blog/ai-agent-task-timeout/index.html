@@ -65,6 +65,7 @@
 <li>Other boards and frameworks. These counts come from one team's board over about nine days (December 7 to 15), with small tasks by design.</li>
 <li><!--aseeklink-->AgenticSeek's own limits. At the commit we read (December 24), it has per-command timeouts (300 seconds for shell and Python) and a 10-step cap on its file agent, but no clock on the whole task. Details in <a href="/blog/how-long-can-agenticseek-work-on-a-task/">how long AgenticSeek can work on a task</a>.</li>
 <li><!--lclink-->LangChain's limits. Its old AgentExecutor stops after 15 steps by default, and its time limit is only checked between steps (a 1-second limit let a 3-second tool call finish). Details in <a href="/blog/agent-stopped-due-to-iteration-limit-or-time-limit/">what the agent stopped due to iteration limit message means</a>.</li>
+<li><!--mcplink-->MCP tool calls. They have their own clock: the official TypeScript SDK gives up after 60 seconds by default with "MCP error -32001: Request timed out", and in our runs the server kept working and finished its side effect after the client gave up. Details in <a href="/blog/mcp-error-32001-request-timed-out/">what MCP error -32001 means</a>.</li>
 </ul>
 <p>We picked the 60-minute rule from the runs counted above and have not run under it yet, so these numbers show the problem, not the cure. We expect it to stop the next runaway about an hour sooner than the turn cap alone did. That's a guess, not a measurement.</p>
 
