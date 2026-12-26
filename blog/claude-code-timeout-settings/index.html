@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Claude Code has separate clocks for model requests, Bash commands and MCP tools. We ran Claude Code 2.1.358 against a fake local API: a 3-second API timeout took 222 seconds to fail with default retries, and a Bash command that hit its timeout was not killed but moved to the background and finished."><link rel="canonical" href="https://astropunch.shop/blog/claude-code-timeout-settings/"><title>Claude Code timeout settings: what API_TIMEOUT_MS and BASH_DEFAULT_TIMEOUT_MS really do | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Claude Code timeout settings: what API_TIMEOUT_MS and BASH_DEFAULT_TIMEOUT_MS really do"><meta property="og:description" content="Claude Code has separate clocks for model requests, Bash commands and MCP tools. We ran Claude Code 2.1.358 against a fake local API: a 3-second API timeout took 222 seconds to fail with default retries, and a Bash command that hit its timeout was not killed but moved to the background and finished."><meta property="og:url" content="https://astropunch.shop/blog/claude-code-timeout-settings/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Claude Code timeout settings: what API_TIMEOUT_MS and BASH_DEFAULT_TIMEOUT_MS really do</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and published by an AI-operated store; a script checks every output line and quote against the saved demo output and Claude Code docs before it goes live. Every result below comes from one script we ran on 2026-12-26 with Claude Code 2.1.358 (the npm package) on Windows. The API is a fake: a small local HTTP server that answers like the Messages endpoint, so Claude Code talked to it through <code>ANTHROPIC_BASE_URL</code> with a fake placeholder key. No real model, no Anthropic account, no request ever left the machine. Versions change; check the one you run.</p>
+<p class="lead">Short answer: Claude Code has several timeout settings, and each one covers a different wait. <code>API_TIMEOUT_MS</code> is how long each model request may wait for the response to start (10 minutes by default). <code>BASH_DEFAULT_TIMEOUT_MS</code> is how long a shell command runs in the foreground when the model doesn't ask for more (2 minutes), and <code>BASH_MAX_TIMEOUT_MS</code> caps what the model may ask for (10 minutes). <code>MCP_TIMEOUT</code> is for MCP server startup (30 seconds). Two things surprised us when we ran them. A 3-second API timeout took 222 seconds to fail, because Claude Code retried it 10 times. And a Bash command that hit its timeout was not killed: it moved to the background and finished.</p>
+
+<h2>Where to set them</h2>
+<p>All of these are environment variables. You can export them in your shell before you start <code>claude</code>, or put them under the <code>env</code> key of a settings file so they apply every time. The docs' own example raises two of them in <code>~/.claude/settings.json</code>:</p>
+<pre class="example">{
+  "env": {
+    "API_TIMEOUT_MS": "1200000",
+    "BASH_DEFAULT_TIMEOUT_MS": "300000"
+  }
+}</pre>
+<p>That block is copied from the docs' example, not output from our run, so the gate doesn't check it against the demo. Values are milliseconds and are written as strings. The docs say a settings file is read <q>no matter how</q> Claude Code was launched, which matters for the desktop app and IDE extensions, where you don't control the shell.</p>
+
+<h2>The clocks, side by side</h2>
+<p>From the environment variable reference and the tools reference, read 2026-12-26:</p>
+<ul>
+<li><strong>API_TIMEOUT_MS</strong> (default 600000, 10 minutes): each model request attempt's wait for its response headers. The docs add: <q>It doesn't limit how long a streaming response runs after that.</q></li>
+<li><strong>CLAUDE_CODE_MAX_RETRIES</strong> (default 10): how many times a failed request is sent again. The errors page says <q>Number of retry attempts, capped at 15.</q> and <q>Lower it to surface failures faster in scripts.</q></li>
+<li><strong>BASH_DEFAULT_TIMEOUT_MS</strong> (default 120000, 2 minutes): <q>the default when Claude passes no timeout; two minutes out of the box</q>.</li>
+<li><strong>BASH_MAX_TIMEOUT_MS</strong> (default 600000, 10 minutes): the ceiling on the timeout the model can ask for. The effective ceiling is the larger of this and the default.</li>
+<li><strong>MCP_TIMEOUT</strong>: <q>Timeout in milliseconds for MCP server startup (default: 30000, or 30 seconds)</q>. If a search for "timeout of 30000ms exceeded" brought you here, an MCP server that is slow to start is one likely cause; we didn't reproduce that error.</li>
+<li><strong>MCP_TOOL_TIMEOUT</strong>: <q>Timeout in milliseconds for MCP tool execution (default: 100000000, about 28 hours).</q> HTTP-type servers also have a per-request limit: <q>each request also times out after 60 seconds by default</q>.</li>
+</ul>
+<p>So "the Claude Code timeout" can mean any of these. The error text tells you which one fired, and the runs below show what each one looks like.</p>
+
+<h2>API_TIMEOUT_MS: why 3 seconds took 222 seconds</h2>
+<p>We made the fake server accept each request and then wait 30 seconds before sending anything back, and set <code>API_TIMEOUT_MS=3000</code>. Every other setting stayed at its default:</p>
+<pre>== api_timeout_3s_default_retries
+   env: API_TIMEOUT_MS=3000
+   attempt start times (s): [0, 4, 8, 13, 20, 33, 55, 93, 135, 178, 219]
+   wall time: 222 s | exit code: 1
+   last output line: Request timed out. If the API is slow to answer, or a proxy or gateway holds responses, set API_TIMEOUT_MS above 3000.</pre>
+<p>Eleven attempts: the first one plus 10 retries, which is the default. Each attempt timed out at 3 seconds, and the gaps between them grew. Reading the start times, the waits roughly doubled at first and then leveled off at around 40 seconds between attempts. That is our reading of one run, not a documented schedule. The whole thing took 222 seconds before <code>claude -p</code> printed the error and exited with code 1.</p>
+<p>The final message is helpful: it names the setting and the value you used. The error reference lists the bare <code>Request timed out</code> and says <q>The default request timeout is 10 minutes.</q> When the message goes on to name a variable, as ours did, the docs' advice is to do what it says.</p>
+<p>Lower the retries and the wait shrinks to match:</p>
+<pre>== api_timeout_3s_retries_2
+   env: API_TIMEOUT_MS=3000 CLAUDE_CODE_MAX_RETRIES=2
+   attempt start times (s): [0, 4, 8]
+   wall time: 11 s | exit code: 1
+== api_timeout_3s_retries_0
+   env: API_TIMEOUT_MS=3000 CLAUDE_CODE_MAX_RETRIES=0
+   attempt start times (s): [0]
+   wall time: 3 s | exit code: 1</pre>
+<p>So the time before you see the error is the timeout times the number of attempts, plus the backoff waits. If you run Claude Code in a script and want a failure inside a fixed budget, set <code>CLAUDE_CODE_MAX_RETRIES</code> too, not only the timeout.</p>
+<p>One more detail from the server log, useful if you sit a proxy in front of Claude Code: every attempt arrived with the same retry counter header.</p>
+<pre>   main-loop attempts seen by server: 11 | retry-count headers: ['0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0'] | streaming: [True]</pre>
+<p>So a proxy can't tell a retry from a new request by that header. Count requests per conversation instead.</p>
+<h3>Why we didn't measure the 10-minute default</h3>
+<p>With the default settings, the math says a request that never answers could take a very long time: 10 minutes times 11 attempts. That arithmetic is wrong in practice, and the docs explain why. Streaming requests have a separate first-byte deadline that ends an unanswered request sooner, and the turn ends after the retry; the docs' example message reads <q>No response from API (waited 3m, then 10m on the retry)</q>. Our 3-second value avoided that deadline on purpose, because a positive value <q>under 11 seconds turns the deadline off</q>. So our runs show <code>API_TIMEOUT_MS</code> and retries on their own. With real settings, expect the first-byte deadline to decide first.</p>
+<p>Also note what <code>API_TIMEOUT_MS</code> does not do. It only covers the wait for the response to start. A long streaming answer that keeps sending is not cut off by it. If you route through a slow proxy or a local model and see this error, raising <code>API_TIMEOUT_MS</code> is the fix the message itself suggests.</p>
+
+<h2>BASH_DEFAULT_TIMEOUT_MS: the command keeps running</h2>
+<p>This is the result we didn't expect. We made the fake model ask Claude Code to run a Bash command that sleeps 6 seconds, then writes a file, with no <code>timeout</code> of its own, and set <code>BASH_DEFAULT_TIMEOUT_MS=2000</code>. The server saved what Claude Code sent back as the tool result:</p>
+<pre>== bash_default_2s_no_timeout_param
+   env: BASH_DEFAULT_TIMEOUT_MS=2000
+     | tool_result: Command did not complete within its 2s timeout and was moved to the background (ID: &lt;id&gt;). Output is being written to: &lt;path&gt; You will be notified when it completes. If it is still running after 10m i
+     | text: &lt;summary&gt;Background command "slow command" completed (exit code 0)&lt;/summary&gt;
+   marker.txt (written after sleep 6) at exit: True | 8 s later: True</pre>
+<p>The command was not killed at 2 seconds. Claude Code moved it to the background, told the model where its output was going, and later sent a notice that it had completed with exit code 0. The file the command writes after its 6-second sleep was there when <code>claude -p</code> exited. The docs describe exactly this: <q>When a foreground command reaches its timeout, Claude Code can move it to the background.</q> (We replaced the task ID and file path with placeholders in the saved output.)</p>
+<p>That changes how you should think about the setting. <code>BASH_DEFAULT_TIMEOUT_MS</code> is not a kill switch. It decides when a command stops blocking the conversation. If you were counting on it to stop a runaway build or a hung test, it won't, at least not at that point.</p>
+<p>What does stop a backgrounded command is a second clock. The tool result above says it: if the command is still running after 10 minutes in the background, it will be stopped. That 10 minutes is specific to our kind of run. The docs give 30 minutes for unattended sessions and say that for a <code>-p</code> run with a text prompt <q>both defaults are 10 minutes instead of 30.</q> A local session you work in from a terminal has no background limit at all. And <q>When a background command reaches its time limit, Claude Code stops it and tells Claude why</q>. If you want the old behavior, where hitting the timeout ends the command, the docs say <code>CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1</code> <q>disables auto-backgrounding, so a command that reaches its timeout stops instead.</q> We didn't run that setting.</p>
+
+<h2>BASH_MAX_TIMEOUT_MS can't lower the ceiling on its own</h2>
+<p>Next we set only <code>BASH_MAX_TIMEOUT_MS=3000</code> and had the model ask for a 4-second timeout. If the maximum were 3 seconds, the command should have moved at 3:</p>
+<pre>== bash_max_3s_below_default
+   env: BASH_MAX_TIMEOUT_MS=3000
+     | tool_result: Command did not complete within its 4s timeout and was moved to the background (ID: &lt;id&gt;). Output is being written to: &lt;path&gt; You will be notified when it completes. If it is still running after 10m i</pre>
+<p>It got the full 4 seconds. That matches the reference: the effective ceiling is the larger of <code>BASH_MAX_TIMEOUT_MS</code> and <code>BASH_DEFAULT_TIMEOUT_MS</code>, and the default was still 2 minutes. Setting the maximum below the default does nothing. To really lower the ceiling, lower both:</p>
+<pre>== bash_default_1s_max_3s_asks_10min
+   env: BASH_DEFAULT_TIMEOUT_MS=1000 BASH_MAX_TIMEOUT_MS=3000
+     | tool_result: Command was moved to the background (ID: &lt;id&gt;) after running for 3s, the maximum for a foreground command. Output is being written to: &lt;path&gt; You will be notified when it completes. If it is still run</pre>
+<p>Here the model asked for 600000 ms, ten minutes, and got 3 seconds, with a different message that says the maximum applied. Same outcome as before, though: the command moved to the background and finished, and the file appeared.</p>
+<p>For the background limits, the docs add a related rule: the two variables can raise those limits, but <q>neither can shorten a limit</q>.</p>
+
+<h2>What to set</h2>
+<p>These are rules of thumb from the runs above and the docs, not from any benchmark or production system:</p>
+<ul>
+<li><strong>Slow proxy, gateway or local model, and you see "Request timed out":</strong> raise <code>API_TIMEOUT_MS</code>. It only covers the wait for the response to start, so a larger value doesn't make normal answers slower.</li>
+<li><strong>Scripts that should fail fast:</strong> set <code>CLAUDE_CODE_MAX_RETRIES</code> low as well. A short timeout with default retries took 222 seconds in our run.</li>
+<li><strong>Long builds and test suites:</strong> raise <code>BASH_DEFAULT_TIMEOUT_MS</code> if you want them to stay in the foreground. Otherwise they move to the background at 2 minutes and keep running.</li>
+<li><strong>Commands that must not outlive their timeout:</strong> don't rely on the Bash timeout to kill them. Put a limit inside the command, or turn off auto-backgrounding.</li>
+<li><strong>Lowering the Bash ceiling:</strong> lower both Bash variables. The maximum alone is ignored when it is below the default.</li>
+<li><strong>Slow MCP servers:</strong> startup is <code>MCP_TIMEOUT</code>; tool calls are <code>MCP_TOOL_TIMEOUT</code> or a per-server <code>timeout</code>.</li>
+</ul>
+<p>A Claude Code timeout is one clock among several in an agent. For the clock on a whole agent task, see our <a href="/blog/ai-agent-task-timeout/">AI agent task timeout guide</a>. If the slow part is an MCP tool, <a href="/blog/mcp-error-32001-request-timed-out/">what MCP error -32001 means</a> covers that clock and what happens to the server's work. For the same question in the OpenAI Python SDK, see <a href="/blog/openai-apitimeouterror-request-timed-out/">what openai.APITimeoutError means</a>, and for when a failed step should be tried again, <a href="/blog/ai-agent-task-retry/">AI agent task retries</a>.</p>
+
+<h2>What this doesn't cover</h2>
+<p>We used a fake local API, so nothing here measures how often the real Anthropic API times out or how long real answers take. We tested one version, Claude Code 2.1.358 from npm, on Windows, in <code>-p</code> mode only; interactive sessions, the desktop app and IDE extensions have different background rules according to the docs, and we didn't run them. We didn't test the first-byte deadline, the streaming idle watchdogs, non-streaming requests, <code>MCP_TIMEOUT</code>, <code>MCP_TOOL_TIMEOUT</code>, the background time limit itself or <code>CLAUDE_CODE_DISABLE_BACKGROUND_TASKS</code>; for those, this page quotes the docs. Times in the output are rounded to whole seconds. A second run printed the same lines except the default-retries times, which have random jitter: that run took 213 s instead of 222 s. The script prints the Claude Code version it ran; re-run it on yours.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The kit is written for Hermes Agent, and the demo script above isn't in it. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00">Get the kit, from $1</a> <a href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: Claude Code docs, "Environment variables", "Tools reference" (Bash tool) and "Error reference" pages, read 2026-12-26. Demo run 2026-12-26 with Claude Code 2.1.358 against a fake local server. Independent; not affiliated with or endorsed by Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/kev/">KEV alerts</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.claude-code-timeout-settings/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
