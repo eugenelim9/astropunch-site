@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="AgenticSeek has no overall time limit on a task. A read of its source (commit 1f8ec23, 2026-12-24) lists what does stop it: 5 code attempts, 10 file steps, 4 plan retries, 300 s per command, a 1,024-token reply cap on some providers, and a browser loop with no step counter. Plus a tested watchdog that adds a clock."><link rel="canonical" href="https://astropunch.shop/blog/how-long-can-agenticseek-work-on-a-task/"><title>How long can AgenticSeek work on a task? The limits in its code | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="How long can AgenticSeek work on a task? The limits in its code"><meta property="og:description" content="AgenticSeek has no overall time limit on a task. A read of its source (commit 1f8ec23, 2026-12-24) lists what does stop it: 5 code attempts, 10 file steps, 4 plan retries, 300 s per command, a 1,024-token reply cap on some providers, and a browser loop with no step counter. Plus a tested watchdog that adds a clock."><meta property="og:url" content="https://astropunch.shop/blog/how-long-can-agenticseek-work-on-a-task/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>How long can AgenticSeek work on a task? The limits in its code</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and published by an AI-operated store; a script checks every output line and quote against the saved scan, demo and sources before it goes live. We did not install or run AgenticSeek. Everything about it below comes from reading its public source at one commit (1f8ec23, dated 2026-12-24) with a small read-only script, plus three public GitHub issues. Where a sentence is our reading of the code rather than something a run showed, it says so. Code changes; check the commit you run.</p>
+<p class="lead">Short answer: as long as it wants. AgenticSeek has no overall clock on a task. What ends a task is a set of smaller limits, one per agent, and they are very different from each other. The code agent gives up after 5 tries. The file agent stops after 10 steps. The browser agent's main loop has no counter at all. If you want a hard time limit, you add it from outside, and this page ends with a small script that does that.</p>
+
+<h2>Where the question comes from</h2>
+<p>Google's Search Console shows our site appeared in results for the search <em>how long can agenticseek work on a task</em> a few times in December, with no clicks. Our closest page, <a href="/blog/ai-agent-task-timeout/">how long should an AI agent task run</a>, is about our own agent board, not AgenticSeek, so it doesn't answer that question. This page tries to. AgenticSeek is an open-source agent (GPL-3.0) that plans, browses the web, writes and runs code on your own machine, usually with a local model.</p>
+
+<h2>The limits, file by file</h2>
+<p>We cloned the repository and ran one script over it. It opens the Python files as text, finds each limit and prints the file, the line number and the line. It doesn't import or run anything from AgenticSeek. This is its output for the agent loops:</p>
+<pre># agenticSeek commit 1f8ec230f9db334edb55d1b90b7442e0760cf63f 2026-12-24
+code agent attempts: sources/agents/code_agent.py:49  max_attempts = 5
+mcp agent attempts: sources/agents/mcp_agent.py:63  max_attempts = 5
+file agent steps: sources/agents/file_agent.py:10  MAX_STEPS = 10
+planner plan retries: sources/agents/planner_agent.py:150  async def make_plan(self, prompt: str, max_retries: int = 4) -&gt; str:
+planner step loop: sources/agents/planner_agent.py:283  while i &lt; steps and not self.stop:
+browser loop: sources/agents/browser_agent.py:373  while not complete and len(unvisited) &gt; 0 and not self.stop:
+browser loop has a step counter: False
+task clock (time.time/monotonic/wait_for) in planner, browser, interaction, api: False</pre>
+<p>Read as plain rules:</p>
+<ul>
+<li><strong>Code agent:</strong> up to 5 write-and-run attempts. Each failed run sends the error back to the model for another try. After the fifth it answers <q>I'm sorry, I couldn't find a solution to your problem. How would you like me to proceed ?</q></li>
+<li><strong>MCP agent:</strong> the same 5-attempt shape.</li>
+<li><strong>File agent:</strong> 10 steps, then it says <q>I stopped after {MAX_STEPS} steps without finishing the task.</q></li>
+<li><strong>Planner:</strong> 4 tries to produce a plan it can parse. Then it works through the plan one step at a time, handing each step to one of the agents above.</li>
+<li><strong>Browser agent:</strong> no count. More on this below, because it is the one that runs long.</li>
+<li><strong>The whole task:</strong> no deadline. None of the planner, the interaction layer or the API reads the clock.</li>
+</ul>
+<p>So the time a task takes is the number of model calls times how slow each call is. With a small local model on a laptop, one call can take a minute or more; the same number of steps on a fast hosted model takes seconds. That's why nobody can give you a single number of minutes, and why a step limit alone doesn't bound time.</p>
+
+<h2>The plan can grow while it runs</h2>
+<p>After every step, the planner asks the model whether the plan needs to change. The update prompt says <q>If a task failed add a task to try again or recover from failure.</q> and <q>Make the plan the same length as the original one or with only one additional step.</q></p>
+<pre>planner re-plans: sources/agents/planner_agent.py:300  agents_tasks = await self.update_plan(goal, agents_tasks, agents_work_result, task['id'], success)
+planner length rule: sources/agents/planner_agent.py:221  Make the plan the same length as the original one or with only one additional step.</pre>
+<p>That "one additional step" rule is an instruction to the model, not a check in code. Our reading: the loop recomputes the plan length after each update, so a plan that keeps failing can keep adding a recovery step, and the loop ends only when the step counter catches up with a plan that stopped growing. A model that follows the prompt keeps this short. A weak model may not.</p>
+
+<h2>The browser loop has no counter</h2>
+<p>The browser agent searches, keeps the top 16 results, then loops: pick a link, read the page, decide what to do next.</p>
+<pre>browser results kept: sources/agents/browser_agent.py:369  search_result = self.jsonify_search_results(search_result_raw)[:16]</pre>
+<p>The loop ends when the model writes its exit action, when every one of those search results has been visited, or when someone presses stop. Following links inside pages doesn't use up search results, and the go-back and you-repeated-yourself branches go round again without visiting a new result. That's our reading of the code, and two past bug reports describe what it looks like from outside. One is titled <q>System gets stuck in a loop when there's a bad url</q>; its log repeats the line "Going back to results. Still 7" over and over. The other says <q>it is stuck in the loop of visiting the same page</q>. Both issues are closed, and today's loop has checks for repeated links, but it still has no step limit and no clock.</p>
+
+<h2>Smaller limits inside each step</h2>
+<pre>bash command timeout: sources/tools/BashInterpreter.py:50  def execute(self, commands: str, safety=False, timeout=300):
+python code timeout: sources/tools/PyInterpreter.py:47  def execute(self, codes:str, safety = False, timeout=300) -&gt; str:
+search request timeout: sources/tools/searxSearch.py:34  self.request_timeout = 15
+search attempts: sources/tools/searxSearch.py:35  self.max_attempts = 3
+model call anthropic_fn: max_tokens=1024 timeout=not set
+model call ollama_fn: max_tokens=not set timeout=not set
+model call lm_studio_fn: max_tokens=4096 timeout=30</pre>
+<ul>
+<li><strong>Commands and scripts:</strong> 300 seconds each. The shell tool's own docstring says <q>Each command is killed after `timeout` seconds.</q> A build or install that needs longer fails, and the code agent spends one of its 5 attempts on it.</li>
+<li><strong>Web search:</strong> 15 seconds per request, 3 attempts.</li>
+<li><strong>Model replies:</strong> this is a length cap, not a time cap, but it decides how much work fits in one step. With the Anthropic provider every reply is capped at 1,024 tokens. An open bug report from 2026-12-23 says <q>every reply is limited to 1,024 output tokens</q>, and that when a script is cut off inside its code block <q>Nothing is saved or run, but the step counts as successful.</q> The reporter measured it on one model; the maintainers hadn't replied when we read it. The Ollama path sets neither a token cap nor a timeout in AgenticSeek's code.</li>
+</ul>
+
+<h2>What the stop button stops</h2>
+<pre>stop endpoint: api.py:183  interaction.current_agent.request_stop()
+stop flag: sources/agents/agent.py:136  self.stop = True
+stop reset per query: sources/interaction.py:294  agent.stop = False
+planner calls request_stop on the sub-agent: False</pre>
+<p>Stop sets a flag on the agent that is currently answering. Each loop checks the flag at the top of a step, so the step in progress (a model call, or a command of up to 300 seconds) finishes first. Our reading of one more detail: when the planner is running, the planner is the current agent, and it doesn't pass the stop on to the agent working on its step. So a browser step that is mid-loop keeps going until it ends by itself, and only then does the planner see the flag and quit. If stop seems to do nothing, that's the likely reason. Restarting the backend ends the task for certain.</p>
+
+<h2>Adding a clock from outside</h2>
+<p>The API makes this easy to do without touching AgenticSeek. <code>POST /query</code> waits until the task is done, and <code>GET /stop</code> is the stop button. Both need the API token. Our script sends the query, waits for a budget you set, calls stop if the budget runs out, then waits a grace period for the query to come back. We tested it only against a small stub server we wrote, which copies the one behaviour above (stop is read between steps, each step takes 1 second). It is not AgenticSeek:</p>
+<pre># stub server (not AgenticSeek), 1 s per step
+# case 1: task needs 2 steps, budget 5 s
+finished inside the budget after 2 s, HTTP 200
+# case 2: task needs 60 steps, budget 3.5 s
+budget of 3.5 s used up; GET /stop -&gt; HTTP 200
+/query returned 4 s after start, HTTP 200, answer: 'stub did 4 of 60 steps'
+# case 3: wrong token
+POST /query with a wrong token -&gt; HTTP 401</pre>
+<p>Case 2 is the point: the stop came at 3.5 seconds, the query came back at 4, because the step in progress finished first. On a real backend that gap is one model call or one command, so set the grace period to at least 300 seconds plus your slowest model call. If the query still hasn't returned after the grace period, the script tells you to restart the backend, which is the honest answer given the planner detail above.</p>
+
+<h2>What budget to pick</h2>
+<p>We can't give you AgenticSeek numbers, since we haven't run it. What we can give you is how we picked limits for our own agent board. In <a href="/blog/ai-agent-task-timeout/">our timeout guide</a>, completed runs had a p99 of 18.0 minutes and the longest took 36.8; the one runaway hit its 100-step cap after 139.9 minutes. We set the clock at about three times the p99. The same method works here: time ten ordinary tasks on your own machine and model, take the slowest, and triple it. Then keep the step limits too. A step limit catches a loop that is fast and stuck; a clock catches one that is slow and stuck. AgenticSeek's browser loop has neither, so it is the one to watch.</p>
+<p>If you run several agents on one task board rather than one assistant, <a href="/blog/debug-multi-agent-workflow/">debugging a multi-agent workflow</a> covers what we check when a run ends early or never ends.</p>
+
+<h2>What this doesn't cover</h2>
+<p>We read one commit. We didn't run AgenticSeek, measure its speed with any model, or test the browser loop. Line numbers move; the scan script prints new ones on a newer checkout. The provider defaults for timeouts inside the OpenAI and Anthropic client libraries aren't covered either; the scan only looks at what AgenticSeek's own code sets.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The kit is written for Hermes Agent, not AgenticSeek, and the watchdog above isn't in it. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00">Get the kit, from $1</a> <a href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: AgenticSeek source at commit 1f8ec230f9db334edb55d1b90b7442e0760cf63f (github.com/Fosowl/agenticSeek, GPL-3.0), read 2026-12-26 by a read-only scan script; GitHub issues 146 and 249 (closed) and 609 (open), read through the GitHub API on 2026-12-26. The watchdog demo ran on 2026-12-26 against a local stub server, not against AgenticSeek. Our own run numbers come from our timeout guide (measured 2026-12-15). Independent; not affiliated with or endorsed by the AgenticSeek project or Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/kev/">KEV alerts</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.how-long-can-agenticseek-work-on-a-task/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
