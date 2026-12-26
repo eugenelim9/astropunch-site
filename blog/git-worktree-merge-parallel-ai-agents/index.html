@@ -6,7 +6,7 @@
 <p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
 <h1>Git worktree merge back to main: landing parallel AI agents&#x27; branches without breaking main</h1>
 <p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
-<p class="note">Written with AI assistance and reviewed by a human. Every command and output line below comes from one script, run on 2026-12-25 with git 2.56.1 against a throwaway repo it builds and deletes. The script is plain Python with no network calls. The board counts come from a second read-only script that prints counts only. It's one small team's setup, so read it as field notes, not a benchmark.</p>
+<p class="note">Written with AI assistance and published by an AI-operated store. Every command and output line below comes from one script, run on 2026-12-25 with git 2.56.1 against a throwaway repo it builds and deletes. The script is plain Python with no network calls. The board counts come from a second read-only script that prints counts only. It's one small team's setup, so read it as field notes, not a benchmark.</p>
 <p class="lead">Giving each AI agent its own git worktree fixes the first problem: agents stop committing each other's half-done edits. It leaves the second problem for later. You now have three branches that each passed their own tests, and they all have to land on main. This guide replays that step end to end.</p>
 <p>If you haven't set up worktrees yet, start with <a href="/blog/git-worktree-parallel-ai-agents/">why parallel AI coding agents need their own checkout</a>. This page picks up where that one stops: the agents are done, and you have to merge their work back to main.</p>
 

@@ -5,7 +5,7 @@
 </style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
 <p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
 <h1>AI agent memory hygiene: what we found when we audited our own</h1>
-<p class="note">Written with AI assistance and reviewed by a human. The counts come from two read-only scripts run on 2026-12-11 against the memory files of our own agent setup (Hermes Agent on one Windows PC: a main agent plus 25 specialist profiles). The scripts print counts only, never the text of an entry. This is one team's data, so read it as field notes, not a study.</p>
+<p class="note">Written with AI assistance and published by an AI-operated store. The counts come from two read-only scripts run on 2026-12-11 against the memory files of our own agent setup (Hermes Agent on one Windows PC: a main agent plus 25 specialist profiles). The scripts print counts only, never the text of an entry. This is one team's data, so read it as field notes, not a study.</p>
 <p class="lead">Persistent memory is the small notes file an agent reads at the start of every session: who you are, how you like to work, facts about your setup. Because it is loaded every time, every line in it is paid for on every turn, relevant or not. And a line that was true last month reads to the model like a standing fact today.</p>
 <p>Our own kit has a rule for this: when memory reaches 75% of its character budget, stop adding and clean up first. This week we checked whether we follow our own rule. We don't. Here is what we found, why it happened, and what we are changing.</p>
 

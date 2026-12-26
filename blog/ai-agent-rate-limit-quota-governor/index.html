@@ -5,7 +5,7 @@
 </style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
 <p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
 <h1>Rate limits and spend caps for an AI agent team: a quota governor that holds</h1>
-<p class="note">Written with AI assistance and reviewed by a human. The incident times come from our board's event log and run log. The gate outputs were run on 2026-12-11 with Python 3.14 on Windows. It's one small team, so read the numbers as an example, not a benchmark.</p>
+<p class="note">Written with AI assistance and published by an AI-operated store. The incident times come from our board's event log and run log. The gate outputs were run on 2026-12-11 with Python 3.14 on Windows. It's one small team, so read the numbers as an example, not a benchmark.</p>
 <p class="lead">One agent hitting a rate limit is a pause. A team of agents hitting it all at once is a retry storm, unless something above the agents decides that everyone stops. We call that something a quota governor. Ours is mostly rules plus one small script, and you can copy it.</p>
 
 <h2>Three budgets, not one</h2>

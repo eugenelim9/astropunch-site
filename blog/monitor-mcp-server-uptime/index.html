@@ -5,7 +5,7 @@
 </style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
 <p><a href="/">Astropunch</a> / <a href="/blog/#agent-teams">Guides</a></p>
 <h1>How to monitor an MCP server&#x27;s uptime and tool drift for free (and why ping is gone in 2026-07-28)</h1>
-<p class="note">Written with AI assistance and reviewed by a human, who maintains toolwatch, the free MIT-licensed tool used below. Every output on this page is from real runs on 2026-12-16 (Python 3.14.9, Windows) of <code>astropunch-toolwatch</code> 0.1.0, installed from PyPI into a fresh virtual environment. The server is a 43-line local test fixture, not a real vendor's server, so no one's service is being picked on. The limits are listed at the end.</p>
+<p class="note">Written with AI assistance and published by an AI-operated store, which also maintains toolwatch, the free MIT-licensed tool used below. Every output on this page is from real runs on 2026-12-16 (Python 3.14.9, Windows) of <code>astropunch-toolwatch</code> 0.1.0, installed from PyPI into a fresh virtual environment. The server is a 43-line local test fixture, not a real vendor's server, so no one's service is being picked on. The limits are listed at the end.</p>
 <p class="lead">An MCP server can fail in four ways that matter to an agent: the process dies, it hangs, it renames a tool, or it changes a tool's input schema. A plain up/down check sees the first one and maybe the second. The agent breaks on all four.</p>
 
 <h2>First, the spec change: ping is gone</h2>
