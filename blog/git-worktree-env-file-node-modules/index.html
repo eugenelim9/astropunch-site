@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A fresh git worktree has no .env, no secrets config and no node_modules. A replayed run (git 2.56.1) shows what is missing, a 3-command way to copy only the gitignored files you list (the .worktreeinclude rule), why a copied .env goes stale, and what git worktree remove does to ignored files and to a node_modules junction."><link rel="canonical" href="https://astropunch.shop/blog/git-worktree-env-file-node-modules/"><title>Git worktree missing .env and node_modules: what to copy into each AI agent&#x27;s worktree | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Git worktree missing .env and node_modules: what to copy into each AI agent&#x27;s worktree"><meta property="og:description" content="A fresh git worktree has no .env, no secrets config and no node_modules. A replayed run (git 2.56.1) shows what is missing, a 3-command way to copy only the gitignored files you list (the .worktreeinclude rule), why a copied .env goes stale, and what git worktree remove does to ignored files and to a node_modules junction."><meta property="og:url" content="https://astropunch.shop/blog/git-worktree-env-file-node-modules/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Git worktree missing .env and node_modules: what to copy into each AI agent&#x27;s worktree</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and reviewed by a human. Every command and output line below comes from one script, run on 2026-12-26 with git 2.56.1 on Windows against a throwaway repo it builds and deletes. The script is plain Python, makes no network calls and uses fake keys. It's one small team's setup, so read it as field notes, not a benchmark.</p>
+<p class="lead">You give an AI coding agent its own git worktree, it starts, and the first thing it reports is a missing API key or a missing module. Nothing is broken. A worktree is a checkout of what git tracks, and your <code>.env</code>, your secrets file and your <code>node_modules</code> are exactly the things you told git not to track. This guide shows what is missing, how to copy only what the agent needs, and two cleanup surprises.</p>
+<p>If you're new to the setup, start with <a href="/blog/git-worktree-parallel-ai-agents/">why parallel AI coding agents need their own checkout</a>. When the agents are done, <a href="/blog/git-worktree-merge-parallel-ai-agents/">merging their worktrees back to main</a> covers the other end. This page is the step in between: making a new worktree runnable.</p>
+
+<h2>What a fresh worktree leaves behind</h2>
+<p>The demo repo tracks four files: <code>app.py</code>, <code>package.json</code>, <code>config/settings.json</code> and a <code>.gitignore</code> that ignores <code>.env</code>, <code>.env.local</code>, <code>node_modules/</code>, <code>config/secrets.json</code> and <code>*.log</code>. The main checkout also holds what a normal dev folder holds: those ignored files, 300 small files in <code>node_modules</code>, and one scratch file, <code>notes.txt</code>, that is neither tracked nor ignored. <code>app.py</code> just reads <code>API_KEY</code> from <code>.env</code>. Then we add a worktree for agent A:</p>
+<pre>$ git worktree add -q -b agent-a ../wt-a   [exit 0]
+main checkout files: 309; wt-a files: 4
+missing in wt-a: .env, .env.local, config/secrets.json, debug.log, node_modules/, notes.txt  (305 files)
+$ python app.py   # in wt-a   [exit 0]
+API_KEY = MISSING (no .env)
+$ python app.py   # in main   [exit 0]
+API_KEY = fake-key-for-demo</pre>
+<p>Four files out of 309. Everything else stayed in the main folder. That is the point of a worktree, not a bug: git builds it from the commit, and only tracked files are in the commit. An agent that doesn't know this will often "fix" it the wrong way, by writing a new <code>.env</code> with a placeholder key, or by running a full dependency install in every worktree without telling you.</p>
+<p>Claude Code's worktree docs say the same thing in one line: <q>A worktree is a fresh checkout, so untracked files like .env or .env.local from your main repository are not present.</q></p>
+
+<h2>Ignored vs untracked: the difference that decides what to copy</h2>
+<p>Before you copy anything, ask git which files are which. Two different kinds of file are missing, and they need different handling:</p>
+<pre>$ git status --short --ignored   [exit 0]
+?? notes.txt
+!! .env
+!! .env.local
+!! config/secrets.json
+!! debug.log
+!! node_modules/</pre>
+<p><code>!!</code> means ignored: the file matches <code>.gitignore</code>. These are local config and build output that every checkout needs its own copy of, or deliberately doesn't. <code>??</code> means untracked: git has never been told about the file either way. In an agent setup, an untracked file in the main folder is usually someone's work in progress. It should get committed or thrown away, and it should not be cloned into every agent's folder.</p>
+
+<h2>Copy only the gitignored files you list</h2>
+<p>Claude Code handles this with a <code>.worktreeinclude</code> file at the repo root. Its rule, from the docs: <q>Only files that match a pattern and are also gitignored are copied, so tracked files are never duplicated.</q> It runs for worktrees Claude Code creates itself. If you create worktrees by hand, from a script, or from another agent runner, you can apply the same rule with git's own pattern matching and no extra tools. We wrote a test list on purpose with two entries that should not be copied, <code>notes.txt</code> (untracked, not ignored) and <code>app.py</code> (tracked):</p>
+<pre>$ git ls-files --others --ignored --exclude-from=.worktreeinclude   # untracked files matching the list   [exit 0]
+.env
+.env.local
+config/secrets.json
+notes.txt</pre>
+<p>That command lists every untracked file that matches the list, and <code>app.py</code> is already gone because it's tracked. Then the script keeps only the names that also appear in <code>git ls-files --others --ignored --exclude-standard</code>, the list of files your real <code>.gitignore</code> ignores, and copies those:</p>
+<pre>copied  .env
+copied  .env.local
+copied  config/secrets.json
+skipped notes.txt  (untracked but not gitignored)
+app.py not listed: tracked files are already in every worktree
+$ python app.py   # in wt-a, after copy   [exit 0]
+API_KEY = fake-key-for-demo</pre>
+<p>So the hand-rolled version is three steps: list the untracked files that match your include list, intersect them with the ignored list, and copy what's left. It uses git's own matching, so <code>.gitignore</code> syntax in the include file behaves the way you expect. The Claude Code docs add one edge case for <code>**/</code> patterns inside a directory that is ignored as a whole, so name the directory in the pattern (their example: <code>vendor/**/config.json</code>) instead of relying on <code>**/</code>.</p>
+
+<h2>The copy goes stale, and every copy is one more copy of your keys</h2>
+<p>A copied <code>.env</code> is a snapshot. In the demo we rotated the key in the main folder after the copy:</p>
+<pre>$ python app.py   # in main   [exit 0]
+API_KEY = rotated-fake-key
+$ python app.py   # in wt-a   [exit 0]
+API_KEY = fake-key-for-demo</pre>
+<p>Agent A keeps using the old key until its worktree is recreated. For short-lived agent worktrees that's fine, and it's even useful: an agent can't change the key the main folder uses. For worktrees that live for days, it explains the "it works in main but the agent gets 401" kind of bug. Two habits help:</p>
+<ul>
+<li><strong>Copy at creation, not by hand later.</strong> Put the copy step in whatever creates the worktree, so every worktree starts from the same current files.</li>
+<li><strong>Keep the include list short.</strong> Each worktree gets a full copy of every secret you list. Copy the keys the agent's task needs, not every credential in the repo. Prefer a test or low-limit key for agent worktrees where the service offers one.</li>
+</ul>
+
+<h2>Surprise 1: git worktree remove deletes ignored files without asking</h2>
+<p>If you've read the merge guide, you know git refuses to remove a worktree that has modified or untracked files. Ignored files are a different story:</p>
+<pre>$ git -C ../wt-a status --short   [exit 0]
+$ git worktree remove ../wt-a   [exit 0]
+wt-a/.env still on disk: False</pre>
+<p>No <code>--force</code>, no warning, exit 0, and the folder is gone with its <code>.env</code> and secrets file. Git treats ignored files as disposable. For copied config that's what you want. It's not what you want if an agent wrote something useful into an ignored path, such as a local database, a <code>.log</code> with the error you were chasing, or a generated report in an ignored <code>out/</code> folder. Claude Code's docs warn about the same thing on its exit prompt: ignored files don't count as work, <q>so you can lose them at exit. Copy out files you need before exiting.</q></p>
+<p>The fix is a rule, not a tool: anything an agent produces that you want to keep goes into a tracked path or into its handoff note before the worktree is removed.</p>
+
+<h2>node_modules: install, copy, or link</h2>
+<p>Dependencies are the other big missing piece. You have three options. The Claude Code docs suggest the plain one: <q>ask Claude to install dependencies, or run your project's setup yourself in the worktree directory</q>. An install per worktree is the safest choice and the slowest one. The demo measured the other two, a full copy (wt-b) and a Windows directory junction pointing back to the main folder's <code>node_modules</code> (wt-c), and then had agent C edit one package file:</p>
+<pre>wt-b: copied node_modules, 300 files
+$ mklink /J ../wt-c/node_modules node_modules   [exit 0]
+agent c edits node_modules/pkg000/index.js in wt-c
+main sees: module.exports = "changed by agent c";
+wt-b sees: module.exports = 0;</pre>
+<p>A link isn't isolation. With a junction or symlink, every worktree shares one <code>node_modules</code>. One agent running an install, an upgrade or a postinstall patch changes it for the main folder and for every other agent at the same time. That's exactly the kind of collision worktrees exist to prevent. A copy is isolated, but it costs disk and time and still goes stale when <code>package.json</code> changes on main.</p>
+<p>Our rule of thumb: link only when no agent will change dependencies during its task. Install or copy when any agent might. If you link, a tracked lockfile still tells you on review whether an agent changed dependencies.</p>
+
+<h2>Surprise 2: removing a worktree with a junction leaves a folder behind</h2>
+<p>We were worried that removing wt-c might follow the junction and delete the main folder's packages. On this machine it didn't. Git removed the worktree record and stopped:</p>
+<pre>$ git -C ../wt-c status --short   [exit 0]
+$ git worktree remove ../wt-c   [exit 0]
+after removing wt-c: main node_modules has 300 of 300 files; wt-c folder still exists: True
+left in wt-c: node_modules; node_modules is still a link: True</pre>
+<p>All 300 files survived, but the exit code is misleading: <code>git worktree remove</code> returned 0 and left a folder holding only the junction. <code>git worktree list</code> no longer shows it, so it's easy to forget. Delete the link itself (on Windows, <code>rmdir</code> on the junction, without <code>/s</code>), then the empty folder. Don't run a recursive delete on a folder that contains a link until you have checked what the link points to. Claude Code's docs say its own cleanup handles this case the careful way: <q>On Windows, removing a worktree doesn't delete files outside it.</q> and <q>Claude Code deletes only the link.</q> We tested only git 2.56.1 on Windows with an NTFS junction. Other platforms and other tools may behave differently, so check yours with a throwaway folder first.</p>
+
+<h2>The checklist we use</h2>
+<ol>
+<li>Before creating a worktree, run <code>git status --short --ignored</code> once and decide which <code>!!</code> files a new checkout needs.</li>
+<li>Write those into an include list (<code>.worktreeinclude</code> if you use Claude Code), keep it short, and commit the list itself, not the files.</li>
+<li>Copy at creation: untracked-and-matching, intersected with ignored. Never copy <code>??</code> files into agent folders.</li>
+<li>Dependencies: install per worktree when an agent may change them; link only for read-only tasks.</li>
+<li>Before removal, move anything worth keeping out of ignored paths. <code>git worktree remove</code> won't stop you.</li>
+<li>After removal, check that the folder is really gone. If a link is left, remove the link, not what it points to.</li>
+</ol>
+
+<h2>When not to bother</h2>
+<p>If agents run one after another in the same folder, none of this applies: they share the one <code>.env</code> and the one <code>node_modules</code>. It matters when two or more agents work in the same repo at the same time, and more so on Windows, where links and file locks behave differently. If most of your agent tasks don't touch a repo at all (research, copy, checks), give those a scratch folder and save worktrees for the builders.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything. The worktree setup checklist above is newer than the kit's v0.2 and isn't in the kit yet.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: the demo is one script run on 2026-12-26 against a throwaway repo (git 2.56.1.windows.1, Python 3.14); commit dates are pinned, so a re-run prints the same output. Claude Code behaviour quoted from its docs page "Run parallel sessions with worktrees" (code.claude.com/docs, read 2026-12-26). Independent; not affiliated with or endorsed by Anthropic or the Git project.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.git-worktree-env-file-node-modules/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
+
