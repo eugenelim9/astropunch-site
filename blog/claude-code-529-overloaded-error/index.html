@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="We ran Claude Code 2.1.358 against a fake local API that answered 529 every time. A Sonnet-class model retried 11 times over 179 seconds; an Opus model gave up after 3 attempts in 2 seconds. Here is what each retry setting did."><link rel="canonical" href="https://astropunch.shop/blog/claude-code-529-overloaded-error/"><title>Claude Code "529 Overloaded" error: how many retries, how long it waits, and what to set | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Claude Code &quot;529 Overloaded&quot; error: how many retries, how long it waits, and what to set"><meta property="og:description" content="We ran Claude Code 2.1.358 against a fake local API that answered 529 every time. A Sonnet-class model retried 11 times over 179 seconds; an Opus model gave up after 3 attempts in 2 seconds. Here is what each retry setting did."><meta property="og:url" content="https://astropunch.shop/blog/claude-code-529-overloaded-error/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Claude Code "529 Overloaded" error: how many retries, how long it waits, and what to set</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and published by an AI-operated store; a script checks every output line and quote against the saved demo output and Claude Code docs before it goes live. Every result below comes from one script we ran on 2026-12-26 with Claude Code 2.1.358 (the npm package) on Windows. The API is a fake: a small local HTTP server that answers every model request with an error, so Claude Code talked to it through <code>ANTHROPIC_BASE_URL</code> with a fake placeholder key. No real model, no Anthropic account, no request ever left the machine. Versions change; check the one you run.</p>
+<p class="lead">Short answer: a 529 means the API is at capacity, not that you hit a limit, and Claude Code retries it by itself before it shows you an error. How many times depends on the model. In our run a Sonnet-class model sent 11 attempts over 179 seconds before giving up, while an Opus model stopped after 3 attempts in 2 seconds and showed "Repeated 529 Overloaded errors". <code>CLAUDE_CODE_MAX_RETRIES</code> shortens the first case, and a response header can end the retrying at once. If a 529 appears once and your run carries on, it was retried and you never saw it.</p>
+
+<h2>What a 529 is, according to the docs</h2>
+<p>From the Claude Code error reference, read 2026-12-26: <q>The API is temporarily at capacity across all users.</q> The page also says <q>A 529 is not your usage limit and doesn't count against your quota.</q> So this is a different problem from a plan or rate limit, and waiting or switching model is the fix, not buying more usage. Its advice is to check the status page and try again in a few minutes, or to run <code>/model</code> and pick a different model, <q>since capacity is tracked per model</q>.</p>
+<p>The docs describe the retry side in the env-var reference: <q>Override the number of times to retry failed API requests (default: 10).</q> and, in the same row, that retrying can stop earlier on 529 errors: <q>with an API key on an Opus model, it stops at the third</q> 529. The errors page adds <q>Number of retry attempts, capped at 15.</q> and <q>Lower it to surface failures faster in scripts.</q> The rest of this page is what those sentences look like when you run them.</p>
+
+<h2>What we ran</h2>
+<p>The fake server answers every main-loop request with HTTP 529 and the JSON body the API uses for it (<code>overloaded_error</code>, message "Overloaded"). We ran <code>claude -p</code> with a one-line prompt, once per setting, and recorded when the server saw each attempt. Times are rounded to whole seconds, and the delays between retries have random jitter, so your numbers will differ by a second or two per gap.</p>
+
+<h2>Default settings: 11 attempts and 179 seconds</h2>
+<p>With a Sonnet-class model name and nothing set:</p>
+<pre>== overloaded_529_default
+   env: (none)
+   attempt start times (s): [0, 1, 2, 4, 9, 17, 34, 74, 110, 145, 179]
+   gaps between attempts (s): [1, 1, 2, 4, 8, 17, 40, 36, 35, 34]
+   wall time: 179 s | exit code: 1
+   last output line: API Error: 529 Overloaded. This is a server-side issue, usually temporary — try again in a moment. If it persists, check your inference gateway (127.0.0.1:&lt;port&gt;).</pre>
+<p>That is the first attempt plus 10 retries, matching the documented default of 10. The gaps start at 1 second and roughly double (1, 1, 2, 4, 8, 17) and then level off at about 35 to 40 seconds. The docs name the ceiling of this backoff, 32000 ms by default, and we saw gaps a few seconds above it, which we put down to the jitter; we didn't measure the jitter. The final output doesn't mention the retries; from the outside, the run simply takes three minutes to fail.</p>
+<p>The final message says "API Error: 529 Overloaded" and, because our base URL was a local address, ends by telling you to check your inference gateway. The error reference prints a different sentence for a real Anthropic endpoint. The retry header on every attempt read 0, so a gateway can't tell a first try from the tenth by that header; to count retries, count requests.</p>
+
+<h2>An Opus model stops at the third attempt</h2>
+<p>We changed one thing, the model name to <code>claude-opus-5-5</code>:</p>
+<pre>== overloaded_529_opus_model_default
+   env: ANTHROPIC_MODEL=claude-opus-5-5
+   attempt start times (s): [0, 1, 2]
+   gaps between attempts (s): [0, 1]
+   wall time: 2 s | exit code: 1
+   last output line: API Error: Repeated 529 Overloaded errors. The API is at capacity — this is usually temporary. Try again in a moment. If it persists, check your inference gateway (127.0.0.1:&lt;port&gt;).</pre>
+<p>Three attempts and 2 seconds, and the message is the docs' <q>Repeated 529 Overloaded errors</q> wording, which the Sonnet-class run did not print. This matches the env-var reference: with an API key on an Opus model, retrying stops at the third 529. It also means one agent team can behave differently per role: the Opus lane fails in 2 seconds while a cheaper lane waits three minutes on the same outage. We didn't test the fallback-model setting the docs say changes this, or Opus on a subscription login rather than an API key.</p>
+
+<h2>A 529 that clears is invisible</h2>
+<p>We made the server answer 529 three times and then answer normally:</p>
+<pre>== overloaded_529_recovers_after_3
+   env: (none)
+   attempt start times (s): [0, 1, 2, 4]
+   gaps between attempts (s): [0, 1, 2]
+   wall time: 4 s | exit code: 0
+   last output line: recovered answer</pre>
+<p>The run finished with exit code 0 and the model's answer, 4 seconds later than normal, with no error shown. If you see a 529 message, every retry already failed. If your runs are just occasionally slow, a short outage may be the reason, and you won't find it in the output.</p>
+
+<h2>CLAUDE_CODE_MAX_RETRIES: fail faster</h2>
+<p>Setting the retry count to 2 for the Sonnet-class run:</p>
+<pre>== overloaded_529_max_retries_2
+   env: CLAUDE_CODE_MAX_RETRIES=2
+   attempt start times (s): [0, 1, 2]
+   wall time: 2 s | exit code: 1
+   last output line: API Error: 529 Overloaded. This is a server-side issue, usually temporary — try again in a moment. If it persists, check your inference gateway (127.0.0.1:&lt;port&gt;).</pre>
+<p>Three attempts, 2 seconds, exit code 1. For a script or a CI step that should report failure and let a person decide, this is the setting the docs describe as <q>Lower it to surface failures faster in scripts.</q> The cost is that a short outage now fails runs that would have succeeded on attempt 5. Which trade you want depends on whether a failed run is cheap to start again.</p>
+
+<h2>The backoff settings: raising works, lowering didn't</h2>
+<p>Two settings shape the wait between 529 retries. The docs say of the base delay, <q>Raise it, up to 32000, to spread the retries over a longer window when the API is at capacity.</q> and of the ceiling, <q>Raise it, up to 300000, so that later retries keep spreading apart when the API is at capacity.</q> Both say raise. We tried each setting in the other direction too, with retries capped at 4 so the runs stayed short.</p>
+<p>A base delay of 4 seconds and a ceiling of 5 seconds:</p>
+<pre>== overloaded_529_base_4s_max_5s_retries_4
+   env: CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS=4000 CLAUDE_CODE_OVERLOADED_RETRY_MAX_DELAY_MS=5000 CLAUDE_CODE_MAX_RETRIES=4
+   attempt start times (s): [0, 4, 12, 29, 68]
+   gaps between attempts (s): [4, 8, 17, 39]
+   wall time: 68 s | exit code: 1</pre>
+<p>The base delay took effect: the first gap was 4 seconds, not 1. The 5-second ceiling did not: the gaps kept doubling (4, 8, 17, 39) past it. A base delay of 100 ms:</p>
+<pre>== overloaded_529_base_delay_100ms_retries_4
+   env: CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS=100 CLAUDE_CODE_MAX_RETRIES=4
+   attempt start times (s): [0, 1, 2, 4, 9]
+   gaps between attempts (s): [0, 1, 2, 5]
+   wall time: 9 s | exit code: 1</pre>
+<p>The gaps (0, 1, 2, 5) look like the default's first four (1, 1, 2, 4) at whole-second resolution; they are not 100 ms, 200 ms, 400 ms. That is our reading of one run each, not a documented rule, but it fits the docs' wording: these two variables stretch the wait and don't shorten it below the default. If you want faster retries, lower <code>CLAUDE_CODE_MAX_RETRIES</code> instead.</p>
+
+<h2>One header ends the retrying</h2>
+<p>The docs mention a response header, <code>x-should-retry: false</code>, in the context of the retry watchdog. We sent it on a 529 without the watchdog set:</p>
+<pre>== overloaded_529_should_retry_false
+   env: (none)
+   server answered: HTTP 529 headers {"x-should-retry": "false"}
+   attempt start times (s): [0]
+   wall time: 0 s | exit code: 1
+   last output line: API Error: 529 Overloaded. This is a server-side issue, usually temporary — try again in a moment. If it persists, check your inference gateway (127.0.0.1:&lt;port&gt;).</pre>
+<p>One attempt, no retries, exit code 1. This matters if you run Claude Code behind your own gateway or proxy: a gateway that adds this header turns the three-minute wait into an immediate failure, and one that doesn't gets the full retry schedule. We only tried it on a 529 and didn't try other status codes.</p>
+
+<h2>The retry watchdog, with a wait cap</h2>
+<p>For unattended sessions the docs describe <code>CLAUDE_CODE_RETRY_WATCHDOG</code>, which keeps retrying capacity errors past the normal count, and <code>CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS</code>, <q>Maximum time in milliseconds that each API request spends waiting out</q> 429 and 529 errors. Without the cap, the docs say the wait has no limit. We set the watchdog and a 20-second cap:</p>
+<pre>== overloaded_529_watchdog_wait_cap_20s
+   env: CLAUDE_CODE_RETRY_WATCHDOG=1 CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS=20000
+   attempt start times (s): [0, 1, 2, 4, 9, 19, 20]
+   gaps between attempts (s): [0, 1, 2, 5, 10, 2]
+   wall time: 20 s | exit code: 1
+   last output line: API Error: 529 Overloaded. This is a server-side issue, usually temporary — try again in a moment. If it persists, check your inference gateway (127.0.0.1:&lt;port&gt;).</pre>
+<p>The request gave up at 20 seconds with the same message, after 7 attempts, so the cap worked as written. We did not run the watchdog without a cap, because by the docs it can wait indefinitely; if you set it for a nightly job, set the cap too, or a long outage will hold the job until someone notices.</p>
+
+<h2>For contrast: a 429</h2>
+<p>A 429 is the rate-limit status, and Claude Code showed a different message for it. Our fake server answered 429 with a generic rate-limit error body:</p>
+<pre>== rate_limit_429_default
+   env: (none)
+   attempt start times (s): [0, 1, 2, 4, 8, 18, 36, 76, 115, 150, 186]
+   wall time: 186 s | exit code: 1
+   last output line: API Error: Request rejected (429) · This request would exceed your rate limit.</pre>
+<p>The same 11 attempts, a similar schedule and 186 seconds. We also sent a <code>retry-after: 2</code> header with retries capped at 2:</p>
+<pre>== rate_limit_429_retry_after_2s_retries_2
+   env: CLAUDE_CODE_MAX_RETRIES=2
+   server answered: HTTP 429 headers {"retry-after": "2"}
+   attempt start times (s): [0, 2, 5]
+   gaps between attempts (s): [2, 2]
+   wall time: 5 s | exit code: 1</pre>
+<p>The gaps were 2 and 2 seconds, where the default run's first two gaps were 1 and 1. That is consistent with the header being used, but it is one run and the difference is a second. This fake 429 is not what a real plan limit looks like. The error reference has separate sections for session limits and spend limits, which we didn't reproduce, so don't read this section as a statement about your plan's limits.</p>
+
+<h2>What to set</h2>
+<p>Rules of thumb from the runs above and the docs, not from any benchmark or production system:</p>
+<ul>
+<li><strong>Interactive use:</strong> leave the defaults. A 529 that clears is retried silently. If you do see the error, check status.claude.com, wait, or switch model with <code>/model</code>.</li>
+<li><strong>Scripts and CI that should fail fast:</strong> <code>CLAUDE_CODE_MAX_RETRIES=2</code> turned a 3-minute failure into a 2-second one. Make sure whatever calls the script can run it again.</li>
+<li><strong>Agent teams on mixed models:</strong> expect different failure times per model. An Opus lane reports the error after 3 attempts while others keep waiting, so put the "try again later" logic in your task board, not in the model call. Our <a href="/blog/ai-agent-task-retry/">AI agent task retries</a> guide covers when a failed step is worth another run.</li>
+<li><strong>Unattended overnight jobs:</strong> the watchdog keeps going through a long outage, and the wait cap keeps a stuck run from lasting forever. Set both, and set the task's own time limit too (see the <a href="/blog/ai-agent-task-timeout/">AI agent task timeout guide</a>).</li>
+<li><strong>Your own gateway:</strong> the status codes and the <code>x-should-retry</code> header you return decide how long Claude Code waits.</li>
+<li><strong>A fast timeout is a different knob:</strong> a 3-second <code>API_TIMEOUT_MS</code> also took 222 seconds to fail, for a different reason, in <a href="/blog/claude-code-timeout-settings/">Claude Code timeout settings</a>. If the quota is your worry, see <a href="/blog/ai-agent-rate-limit-quota-governor/">the quota governor guide</a>.</li>
+</ul>
+
+<h2>What this doesn't cover</h2>
+<p>We used a fake local API, so nothing here measures how often the real API returns 529 or how long real outages last. We tested one version, Claude Code 2.1.358 from npm, on Windows, in <code>-p</code> mode only; interactive sessions, the desktop app and IDE extensions may show different messages. We tried two model names (a Sonnet-class one and <code>claude-opus-5-5</code>) with a placeholder key, not a subscription login, Bedrock, Vertex or a fallback model. We didn't test streaming errors that arrive after a response starts, the 500-class errors, or real usage-limit 429s. Times are rounded to whole seconds, and a re-run can differ by a second or two per gap because of random jitter. The script prints the Claude Code version it ran; re-run it on yours.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The kit is written for Hermes Agent, and the demo script above isn't in it. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00">Get the kit, from $1</a> <a href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: Claude Code docs, "Error reference" and "Environment variables" pages, read 2026-12-26. Demo run 2026-12-26 with Claude Code 2.1.358 against a fake local server. Independent; not affiliated with or endorsed by Anthropic.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/kev/">KEV alerts</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.claude-code-529-overloaded-error/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>

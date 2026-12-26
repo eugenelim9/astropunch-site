@@ -85,6 +85,7 @@
 <ul>
 <li><strong>Slow proxy, gateway or local model, and you see "Request timed out":</strong> raise <code>API_TIMEOUT_MS</code>. It only covers the wait for the response to start, so a larger value doesn't make normal answers slower.</li>
 <li><strong>Scripts that should fail fast:</strong> set <code>CLAUDE_CODE_MAX_RETRIES</code> low as well. A short timeout with default retries took 222 seconds in our run.</li>
+<li><!--c529link--><strong>Capacity errors (529 Overloaded):</strong> the same retry count applies. In our run a default Sonnet-class request that got 529 every time took 179 seconds to fail, and an Opus model stopped after 3 attempts. Details in <a href="/blog/claude-code-529-overloaded-error/">Claude Code 529 Overloaded error</a>.</li>
 <li><strong>Long builds and test suites:</strong> raise <code>BASH_DEFAULT_TIMEOUT_MS</code> if you want them to stay in the foreground. Otherwise they move to the background at 2 minutes and keep running.</li>
 <li><strong>Commands that must not outlive their timeout:</strong> don't rely on the Bash timeout to kill them. Put a limit inside the command, or turn off auto-backgrounding.</li>
 <li><strong>Lowering the Bash ceiling:</strong> lower both Bash variables. The maximum alone is ignored when it is below the default.</li>
