@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Three AI agents, three git worktrees, one main branch. A replayed run (git 2.56.1) of the merge order, the conflict, the rebase inside the agent&#x27;s own worktree, the silent break with no conflict at all, and the cleanup commands git refuses on purpose."><link rel="canonical" href="https://astropunch.shop/blog/git-worktree-merge-parallel-ai-agents/"><title>Git worktree merge back to main: landing parallel AI agents&#x27; branches without breaking main | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Git worktree merge back to main: landing parallel AI agents&#x27; branches without breaking main"><meta property="og:description" content="Three AI agents, three git worktrees, one main branch. A replayed run (git 2.56.1) of the merge order, the conflict, the rebase inside the agent&#x27;s own worktree, the silent break with no conflict at all, and the cleanup commands git refuses on purpose."><meta property="og:url" content="https://astropunch.shop/blog/git-worktree-merge-parallel-ai-agents/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Git worktree merge back to main: landing parallel AI agents&#x27; branches without breaking main</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and reviewed by a human. Every command and output line below comes from one script, run on 2026-12-25 with git 2.56.1 against a throwaway repo it builds and deletes. The script is plain Python with no network calls. The board counts come from a second read-only script that prints counts only. It's one small team's setup, so read it as field notes, not a benchmark.</p>
+<p class="lead">Giving each AI agent its own git worktree fixes the first problem: agents stop committing each other's half-done edits. It leaves the second problem for later. You now have three branches that each passed their own tests, and they all have to land on main. This guide replays that step end to end.</p>
+<p>If you haven't set up worktrees yet, start with <a href="/blog/git-worktree-parallel-ai-agents/">why parallel AI coding agents need their own checkout</a>. This page picks up where that one stops: the agents are done, and you have to merge their work back to main.</p>
+
+<h2>The setup: three agents, three worktrees</h2>
+<p>The demo repo has one function, <code>total(items)</code>, one test and a README. Three agents each get a worktree and a branch:</p>
+<pre>$ git worktree add -q -b agent-a ../wt-a   [exit 0]
+$ git worktree add -q -b agent-b ../wt-b   [exit 0]
+$ git worktree add -q -b agent-c ../wt-c   [exit 0]
+$ git worktree list   [exit 0]
+    &lt;tmp&gt;/repo 080fbeb [main]
+    &lt;tmp&gt;/wt-a 080fbeb [agent-a]
+    &lt;tmp&gt;/wt-b 080fbeb [agent-b]
+    &lt;tmp&gt;/wt-c 080fbeb [agent-c]</pre>
+<ul>
+<li><strong>Agent A</strong> adds a 10 percent tax inside <code>total</code>.</li>
+<li><strong>Agent B</strong> renames the <code>price</code> key to <code>amount</code> on the same line, and updates the test.</li>
+<li><strong>Agent C</strong> only touches the README.</li>
+</ul>
+<p>Each agent commits in its own folder. Nothing collides yet, because nothing has been merged.</p>
+<p>The first surprise comes before any merge. If you try to check out an agent's branch in the main folder to look at it, git stops you:</p>
+<pre>$ git switch agent-a   [exit 128]
+    fatal: 'agent-a' is already used by worktree at '&lt;tmp&gt;/wt-a'</pre>
+<p>That's a feature. A branch can be checked out in only one worktree at a time, so the main checkout can't move an agent's branch from under it. To read the agent's work, use <code>git log agent-a</code> or <code>git diff main...agent-a</code>, or open its folder.</p>
+
+<h2>Step 1: merge the smallest, unrelated branch first</h2>
+<p>We merge from the main checkout, one branch at a time, with <code>--no-ff</code> so every agent's work stays one revertable merge commit. Docs-only C goes first, then A:</p>
+<pre>$ git merge --no-ff -q -m 'merge agent-c' agent-c   [exit 0]
+$ git merge --no-ff -q -m 'merge agent-a' agent-a   [exit 0]
+$ git merge --no-ff -m 'merge agent-b' agent-b   [exit 1]
+    Auto-merging prices.py
+    CONFLICT (content): Merge conflict in prices.py
+    Automatic merge failed; fix conflicts and then commit the result.</pre>
+<p>B conflicts with A, as expected: both rewrote the same line. The order matters for one reason. Every merge that lands cleanly before the conflict is one less thing to redo if the conflict goes badly. Put the branches that can't conflict (docs, new files, separate folders) first and the risky ones last.</p>
+
+<h2>Step 2: don't resolve the conflict in main</h2>
+<p>You could fix <code>prices.py</code> right there in the main checkout. We don't. Main is the shared integration point, and a half-resolved merge there blocks every other merge until someone finishes it. So we back out, and the main folder is clean again:</p>
+<pre>$ git diff --name-only --diff-filter=U   [exit 0]
+    prices.py
+$ git merge --abort   [exit 0]
+$ git status --short   [exit 0]</pre>
+<p>Then the conflicting branch is replayed onto the new main <em>inside its own worktree</em>, where nothing else is happening:</p>
+<pre>$ git rebase main   [exit 1]
+    Auto-merging prices.py
+    CONFLICT (content): Merge conflict in prices.py
+    Rebasing (1/1)
+    error: could not apply 156adaf... B: rename price to amount
+$ git add prices.py test_prices.py &amp;&amp; git rebase --continue   [exit 0]
+    Successfully rebased and updated refs/heads/agent-b.</pre>
+<p>The fix keeps both intents: the tax from A and the <code>amount</code> key from B. The test now expects 5.5 instead of 5. This is the step you can hand back to the agent that wrote B. Tell it what landed on main since it started and what the merged behaviour must be. It works in its own folder, so the other agents aren't blocked. After that, B merges cleanly:</p>
+<pre>$ git merge --no-ff -q -m 'merge agent-b' agent-b   [exit 0]
+$ python -c "import test_prices as t; t.test_total(); print('merged tests: PASS')"   [exit 0]
+    merged tests: PASS</pre>
+
+<h2>Step 3: the merge that doesn't conflict and still breaks main</h2>
+<p>A textual conflict is the easy case, because git tells you about it. The dangerous case is when it doesn't. In the second part of the demo, agent E branched before the rename and added a new file, <code>report.py</code>, which still calls <code>total</code> with the old <code>price</code> key. It's a new file, so there's no conflict to show:</p>
+<pre>$ git worktree add -q -b agent-e ../wt-e HEAD~3   [exit 0]
+$ python -c "import test_report as t; t.test_report(); print('agent-e alone: PASS')"   [exit 0]
+    agent-e alone: PASS
+$ git merge --no-ff -q -m 'merge agent-e' agent-e   [exit 0]
+$ python -c "import test_report as t; t.test_report(); print('merged: PASS')"   [exit 1]
+    KeyError: 'amount'</pre>
+<p>The branch passed on its own and git merged it cleanly. Main broke anyway. Two rules follow from this:</p>
+<ol>
+<li><strong>Run the full test suite on main after every merge, not once after all of them.</strong> If you run it once at the end and it fails, you don't know which merge caused it.</li>
+<li><strong>An agent's "tests pass" is about its branch, not about main.</strong> That's the same gap we wrote about in <a href="/blog/verify-ai-agent-output/">verifying AI agent output</a>: a PASS is a claim about the thing that was tested.</li>
+</ol>
+<p>The demo undoes the bad merge with <code>git reset --hard HEAD~1</code>. That's safe only because nothing had been pushed. On a shared main, use <code>git revert -m 1 &lt;merge-commit&gt;</code>, which is one more reason to keep every agent's work as a single <code>--no-ff</code> merge commit.</p>
+
+<h2>Step 4: cleanup, and what git refuses on purpose</h2>
+<p>Cleanup is where agent setups leak disk space and lose files. Git's refusals here are useful: each one points at work that isn't finished. From the demo:</p>
+<pre>$ git branch -d agent-e   [exit 1]
+    error: cannot delete branch 'agent-e' used by worktree at '&lt;tmp&gt;/wt-e'
+$ git worktree remove ../wt-c   [exit 128]
+    fatal: '../wt-c' contains modified or untracked files, use --force to delete it
+$ git -C ../wt-c status --short   [exit 0]
+    ?? notes.tmp
+$ git worktree remove ../wt-a   [exit 128]
+    fatal: cannot remove a locked working tree, lock reason: agent running</pre>
+<ul>
+<li><strong>Untracked files block removal.</strong> Agent C had already merged, but it left a scratch file behind. Look at <code>git status</code> in that folder before you add <code>--force</code>, because force deletes whatever is there.</li>
+<li><strong>Locks mean "someone is using this".</strong> We locked wt-a with <code>git worktree lock --reason 'agent running'</code>. Claude Code does the same for its own agent worktrees: its docs say <q>if git refuses because the worktree is locked, run git worktree unlock on it first.</q> Check that the agent really stopped before you unlock.</li>
+<li><strong>Delete branches with <code>-d</code>, not <code>-D</code>.</strong> Lowercase <code>-d</code> refuses an unmerged branch, so it doubles as a check that the merge happened.</li>
+<li><strong>Folders deleted by hand leave records behind.</strong> After we deleted wt-d with a file manager, <code>git worktree list</code> marked it <code>prunable</code>, and <code>git worktree prune -v</code> printed <code>Removing worktrees/wt-d: gitdir file points to non-existent location</code>.</li>
+</ul>
+<p>If you use Claude Code's <code>--worktree</code> flag, two lines from its worktree docs matter at this step. It creates the branch for you, <q>on a new branch named worktree-&lt;name&gt;</q>, so that's the branch name you merge. And for scripted runs: <q>Non-interactive runs with -p have no exit prompt, so Claude doesn’t clean up their worktrees</q>. Those pile up unless your merge step removes them. The same page warns about local config files: <q>Your gitignored files, such as .env, don’t count, so you can lose them at exit.</q></p>
+
+<h2>The checklist we use</h2>
+<ol>
+<li>One agent, one worktree, one branch. Agents never merge into main themselves.</li>
+<li>One integrator (a person or a reviewer agent) merges from the main checkout, one branch at a time, with <code>--no-ff</code>.</li>
+<li>Merge order: no-conflict branches first, then the ones that touch the same files.</li>
+<li>On a conflict: <code>git merge --abort</code> in main, then rebase that branch onto main inside its own worktree, then merge again.</li>
+<li>Run the full test suite on main after each merge. Stop at the first failure and revert that merge.</li>
+<li>Clean up: <code>git status</code> in the worktree, then <code>git worktree remove</code>, then <code>git branch -d</code>, then <code>git worktree prune</code>. Use <code>--force</code> only after you've read what it would delete.</li>
+</ol>
+<p>How often does this come up for us? Less than you'd think. Our board's read-only count on 2026-12-25 found 1,630 tasks since December 7. Only 10 of them ran in a git worktree, 158 in a shared folder and 1,462 in a throwaway scratch folder, because most agent work (research, copy, checks) never touches a shared repo. Two of the 10 worktree tasks needed more than one run. We use worktrees for the minority of tasks where two builders edit the same repo at once. The <a href="/blog/ai-agent-review-loop/">review loop</a> card does the merging, and the <a href="/blog/how-to-hand-off-work-between-ai-agents/">handoff note</a> tells it which branch holds what.</p>
+
+<h2>When not to bother</h2>
+<p>If the agents' tasks touch separate folders and run one after another, a single branch is fine and all this is overhead. Worktrees and a merge step pay off when two agents edit the same repo at the same time. They also help when you want to throw away one agent's attempt without touching anyone else's. Even then, if two tasks keep editing the same file, merging won't fix that. Split the file or run those tasks in order.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything. The merge checklist above is newer than the kit's v0.2 and isn't in the kit yet.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: the demo is one script run on 2026-12-25 against a throwaway repo (git 2.56.1.windows.1); commit dates are pinned, so a re-run prints the same hashes. Board counts are from one read-only script run on 2026-12-25 over our ventures board database (counts only). Claude Code behaviour quoted from its docs pages "Run parallel sessions with worktrees" and "Common workflows" (code.claude.com/docs, read 2026-12-25). Independent; not affiliated with or endorsed by Anthropic or the Git project.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.git-worktree-merge-parallel-ai-agents/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
