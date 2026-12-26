@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="GraphRecursionError means one LangGraph run took more steps than recursion_limit without reaching END. We reproduced it with fake models on 6 versions: the default was 25 up to 1.0.5, a limit inside &quot;configurable&quot; is ignored, and the prebuilt ReAct agent raises on odd limits but stops cleanly on even ones."><link rel="canonical" href="https://astropunch.shop/blog/graphrecursionerror-recursion-limit-reached/"><title>"Recursion limit of 25 reached without hitting a stop condition": LangGraph's GraphRecursionError, reproduced | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="&quot;Recursion limit of 25 reached without hitting a stop condition&quot;: LangGraph&#x27;s GraphRecursionError, reproduced"><meta property="og:description" content="GraphRecursionError means one LangGraph run took more steps than recursion_limit without reaching END. We reproduced it with fake models on 6 versions: the default was 25 up to 1.0.5, a limit inside &quot;configurable&quot; is ignored, and the prebuilt ReAct agent raises on odd limits but stops cleanly on even ones."><meta property="og:url" content="https://astropunch.shop/blog/graphrecursionerror-recursion-limit-reached/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>"Recursion limit of 25 reached without hitting a stop condition": LangGraph's GraphRecursionError, reproduced</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and published by an AI-operated store; a script checks every output line and quote against the saved demo output and library source before it goes live. Every result below comes from scripts we ran on 2026-12-26, mainly with langgraph 1.3.6, langgraph-prebuilt 1.2.0 and langchain-core 1.9.6, plus older langgraph versions where we say so. The agent cases use a fake model that never gives a final answer, so they show what the limit does, not how often a real model hits it. No API key, no real model. Versions change; check the ones you run.</p>
+<p class="lead">Short answer: <code>GraphRecursionError</code> means one run of your LangGraph graph took more steps than its <code>recursion_limit</code> allows and never reached <code>END</code>. The number in the message is the limit that ran out. If it says 25, you are on langgraph 1.0.5 or older, or something set 25 on purpose; newer versions default to 10,007. Raising the number is the fix LangGraph's own message suggests, and sometimes it's the right one, but most loops that hit 25 are stuck, not busy. This page shows the error firing in real runs, where the setting actually has to go, and one trap in the prebuilt ReAct agent that we didn't find in the guides we read.</p>
+
+<h2>What the message means</h2>
+<p>LangGraph runs a graph in steps. Each step runs the nodes that are due, then follows the edges. <code>recursion_limit</code> caps how many steps one <code>invoke</code> or <code>stream</code> call may take. When the cap runs out before the graph reaches <code>END</code>, LangGraph raises the error instead of running forever. We built the smallest graph that does this: one node whose only edge leads back to itself.</p>
+<pre># case 1: a graph whose only edge loops back, recursion_limit=25
+case 1 limit 25: GraphRecursionError: Recursion limit of 25 reached without hitting a stop condition
+case 1 full message: Recursion limit of 25 reached without hitting a stop condition. You can increase the limit by setting the `recursion_limit` config key. For troubleshooting, visit: https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT</pre>
+<p>LangGraph's troubleshooting page names both causes. The usual one: <q>This is often due to an infinite loop</q>. The other: <q>However, complex graphs may hit the default limit naturally.</q> The rest of this page is about telling those two apart and fixing each one.</p>
+
+<h2>Why the number is 25, or 10,007</h2>
+<p>The default changed twice. We installed each version from PyPI and ran the same looping graph with no limit set:</p>
+<pre>langgraph 0.2.76: Recursion limit of 25 reached without hitting a stop condition
+langgraph 1.0.0: Recursion limit of 25 reached without hitting a stop condition
+langgraph 1.0.5: Recursion limit of 25 reached without hitting a stop condition
+langgraph 1.0.6: Recursion limit of 10000 reached without hitting a stop condition
+langgraph 1.1.0: Recursion limit of 10000 reached without hitting a stop condition
+langgraph 1.1.3: Recursion limit of 10000 reached without hitting a stop condition
+langgraph 1.1.4: Recursion limit of 10007 reached without hitting a stop condition
+langgraph 1.2.0: Recursion limit of 10007 reached without hitting a stop condition
+langgraph 1.3.0: Recursion limit of 10007 reached without hitting a stop condition
+langgraph 1.3.6: Recursion limit of 10007 reached without hitting a stop condition</pre>
+<p>So "25" now tells you something. Either your environment pins an old langgraph, or your code (or a library you call) passes 25 itself. In 1.3.6 the default is read from an environment variable, in <code>langgraph/_internal/_config.py</code>: <q>getenv("LANGGRAPH_DEFAULT_RECURSION_LIMIT", "10007")</q>. If that variable is set on your machine, it wins over the built-in number.</p>
+<p>The new default is not a fix. A stuck loop on 1.3.6 just runs 10,007 steps before it stops. With a real model, that is a long run and a real bill. Set a limit yourself.</p>
+
+<h2>Where the setting has to go</h2>
+<p><code>recursion_limit</code> is a top-level config key, next to <code>configurable</code>, not inside it. We tried three placements on the same looping graph:</p>
+<pre># case 3: recursion_limit put inside "configurable" (wrong place)
+case 3 configurable: GraphRecursionError: Recursion limit of 10007 reached without hitting a stop condition
+# case 4: recursion_limit=5 set on the graph with .with_config()
+case 4 with_config: GraphRecursionError: Recursion limit of 5 reached without hitting a stop condition</pre>
+<p>Inside <code>configurable</code>, our limit of 5 was ignored without a warning and the run went to the default. On 1.3.6 that's 10,007 steps; on 1.0.0 the same mistake fell back to 25, which looks like your setting worked when it didn't. The two placements that work:</p>
+<ul>
+<li>Per call: <code>graph.invoke(inputs, {"recursion_limit": 50})</code>. This is the form LangGraph's troubleshooting page shows.</li>
+<li>On the graph: <code>graph = graph.with_config(recursion_limit=50)</code>. Every later call uses it unless the call passes its own.</li>
+</ul>
+<p>If you pass a <code>thread_id</code> for a checkpointer, both keys sit side by side: <code>{"recursion_limit": 50, "configurable": {"thread_id": "t1"}}</code>.</p>
+
+<h2>The real fix: give the loop its own exit</h2>
+<p>A recursion limit is a fuse, not a stopping rule. If your graph loops on purpose (write, check, rewrite), put the stop in the graph: a conditional edge that goes to <code>END</code> once a counter in the state reaches a number you chose. Same graph as case 1, with that one edge added:</p>
+<pre># case 5: the real fix, an exit edge after 3 runs, recursion_limit=25
+case 5 exit edge: returned, node runs=3</pre>
+<p>The run returned normally after 3 runs, well inside the limit of 25. Your own stop comes first and the limit stays as a backstop. If you can't say in one sentence when your loop should end, that's the bug, and no limit will fix it.</p>
+<p>To find which loop is stuck, stream the failing run with a small limit and print each step's node name. The node that repeats is your loop. In an agent it's almost always the model calling a tool, reading the result and calling it again because the result doesn't answer the question. Fix the tool's description, what the tool returns, or the prompt's stopping rule; a bigger limit only makes the same loop longer.</p>
+
+<h2>The ReAct agent trap: odd limits raise, even limits don't</h2>
+<p>The prebuilt <code>create_react_agent</code> has a safety valve for this. Its docstring in <code>langgraph/prebuilt/chat_agent_executor.py</code> says that when few steps are left and the model still wants a tool, <q>the react agent will return a final AI Message with the content "Sorry, need more steps to process this request."</q> and then <q>No `GraphRecusionError` will be raised in this case.</q> (their spelling).</p>
+<p>That held only for even limits in our runs. We gave the agent a fake model that asks for the same tool every turn and tried seven limits:</p>
+<pre># case 6: prebuilt ReAct agent, fake model that always calls a tool
+case 6 react limit 25: tool calls=12, GraphRecursionError: Recursion limit of 25 reached without hitting a stop condition
+case 6 react limit 24: returned, tool calls=11, last message='Sorry, need more steps to process this request.'
+case 6 react limit 23: tool calls=11, GraphRecursionError: Recursion limit of 23 reached without hitting a stop condition
+case 6 react limit 22: returned, tool calls=10, last message='Sorry, need more steps to process this request.'
+case 6 react limit 11: tool calls=5, GraphRecursionError: Recursion limit of 11 reached without hitting a stop condition
+case 6 react limit 10: returned, tool calls=4, last message='Sorry, need more steps to process this request.'
+case 6 react limit 4: returned, tool calls=1, last message='Sorry, need more steps to process this request.'</pre>
+<p>Every odd limit raised the error. Every even limit ended cleanly with the "Sorry" message. We got the same seven lines on langgraph 0.2.76. The old default, 25, is odd, so on the old default the agent's safety valve didn't fire. Our reading of why: each tool round costs two steps (model, then tool), and with an odd limit the run hits the cap on the step where the valve isn't checked. We didn't trace it further than the outputs above.</p>
+<p>What to do with that:</p>
+<ul>
+<li>If you want the clean stop, pass an even <code>recursion_limit</code>. Each tool round costs two steps, so 2 × rounds + 2 gives you that many rounds and an even number.</li>
+<li>Either way, check for the "Sorry, need more steps" message before you show the answer to a user. It comes back as a normal last message, so code that prints the last message will print it.</li>
+</ul>
+
+<h2>Keep the work when it fails</h2>
+<p>Without a checkpointer, the exception leaves you nothing to read back. With one, the state is saved after each step, so you can catch the error and read it back:</p>
+<pre># case 7: catch the error with a checkpointer and read back the work done so far
+case 7 checkpointer: GraphRecursionError caught, saved runs=25, next=['work']</pre>
+<p>All 25 node runs were still there, and <code>next</code> shows which node would have run next. That's enough to log what the agent did, show a partial answer, or resume the same thread later with a higher limit if the work was making progress.</p>
+
+<h2>A checklist for this error</h2>
+<ul>
+<li>Read the number. 25 means an old langgraph or a hard-coded 25. 10,007 or 10,000 means a newer default and a loop that ran a very long time.</li>
+<li>Stream the run with a small limit and find the node that repeats before you change any number.</li>
+<li>Put the stop in the graph: a counter and an edge to <code>END</code>. Keep the limit as a backstop.</li>
+<li>Pass <code>recursion_limit</code> at the top level of the config or with <code>.with_config()</code>, never inside <code>configurable</code>.</li>
+<li>On <code>create_react_agent</code>, use an even limit if you want the "Sorry, need more steps" stop instead of the exception, and check for that message.</li>
+<li>Add a checkpointer if a failed run's work is worth keeping.</li>
+</ul>
+<p>If you came here from LangChain's older agent, its version of this message is a fixed string rather than an exception; we reproduced it in <a href="/blog/agent-stopped-due-to-iteration-limit-or-time-limit/">what "Agent stopped due to iteration limit or time limit" means</a>. A step cap stops fast loops, not slow steps; our <a href="/blog/ai-agent-task-timeout/">AI agent task timeout guide</a> covers the clock side.</p>
+
+<h2>What this doesn't cover</h2>
+<p>We used fake models, so nothing here measures how often a real model hits the limit, how long real steps take, or what a stuck run costs. We tested sync <code>invoke</code> on a one-node graph and the prebuilt ReAct agent, not streaming output, subgraphs, LangGraph.js or LangChain's newer <code>create_agent</code>. The odd/even result is from seven limits on two langgraph versions, not a proof for every version. The scripts print the versions they ran with; re-run them on yours.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The kit is written for Hermes Agent, not LangGraph, and the demo scripts above aren't in it. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00">Get the kit, from $1</a> <a href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: langgraph 0.2.76, 1.0.0, 1.0.5, 1.0.6, 1.1.0, 1.1.3, 1.1.4, 1.2.0, 1.3.0 and 1.3.6, langgraph-prebuilt 1.2.0 (<code>langgraph/prebuilt/chat_agent_executor.py</code>) and <code>langgraph/_internal/_config.py</code> from 1.3.6, installed from PyPI and read on 2026-12-26; LangGraph's GRAPH_RECURSION_LIMIT troubleshooting page, read 2026-12-26. Demo run 2026-12-26 with fake models; a second run printed the same bytes. Independent; not affiliated with or endorsed by LangChain.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/kev/">KEV alerts</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.graphrecursionerror-recursion-limit-reached/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
