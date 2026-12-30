@@ -79,6 +79,7 @@ history contains alpha: False | contains beta: True</pre>
 <h2>What this test doesn't show</h2>
 <p>The model was fake. A real model may notice the branch change and stop, or may not; we didn't test that. The run is on Windows with Git for Windows, two sessions, and one timing. We didn't test the interactive exit prompt, <code>--tmux</code>, background sessions or agent teams. Handing work between sessions cleanly is its own problem; <a href="/blog/how-to-hand-off-work-between-ai-agents/">how to hand off work between AI agents</a> covers it.</p>
 
+<p><!--ccwt-->Next question after your first <code>claude -w</code>: <a href="/blog/claude-code-worktree-vs-branch/">Claude Code worktree vs branch</a> replays which commit the worktree starts from (the remote's default branch, not yours, unless <code>baseRef</code> is <code>"head"</code>), where it lives, what <code>.worktreeinclude</code> copies, and how reusing a name dropped a commit.</p>
 <div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
 <p>This guide comes from running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything. The two-session replay above is newer than the kit's v0.2 and isn't in the kit yet.</p>
 <p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>

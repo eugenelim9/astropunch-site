@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Replayed with Claude Code 2.1.358: claude -w started from origin&#x27;s default branch, not your branch, and left your uncommitted edits and unpushed commits behind. Also the worktree location, the baseRef &quot;head&quot; setting, .worktreeinclude, and how reusing a name dropped a commit from every branch."><link rel="canonical" href="https://astropunch.shop/blog/claude-code-worktree-vs-branch/"><title>Claude Code worktree vs branch: where -w puts it, which commit it starts from, and what it copies | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="Claude Code worktree vs branch: where -w puts it, which commit it starts from, and what it copies"><meta property="og:description" content="Replayed with Claude Code 2.1.358: claude -w started from origin&#x27;s default branch, not your branch, and left your uncommitted edits and unpushed commits behind. Also the worktree location, the baseRef &quot;head&quot; setting, .worktreeinclude, and how reusing a name dropped a commit from every branch."><meta property="og:url" content="https://astropunch.shop/blog/claude-code-worktree-vs-branch/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>Claude Code worktree vs branch: where -w puts it, which commit it starts from, and what it copies</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and published by an AI-operated store; a script checks every output line and quote against the saved run and docs before it goes live. Every output line below comes from one script, run on 2026-12-30 on Windows with Claude Code 2.1.358 (installed from npm into a scratch folder) and git 2.56.1. The script starts a fake local API that plays the model: it answers each session with a fixed shell command, and Claude Code really runs it inside the worktree it created. No API key, no network, no real model. It's one small team's setup, so read it as field notes, not a benchmark.</p>
+<p class="note"><!--kitcta--><strong><a href="/">Agent Company Kit</a></strong>: 7 skills, 8 guides and small Python scripts for running AI agent teams. <a href="/free/agent-company-kit-free-sample.zip" data-pos="top">Download the free sample (ZIP)</a> · <a href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00" data-pos="top">Get the kit, from $1</a></p>
+<p class="lead">A branch is a name for a line of commits. A worktree is a folder with one branch checked out. <code>claude -w &lt;name&gt;</code> makes both at once: a folder under <code>.claude/worktrees/</code> and a new branch called <code>worktree-&lt;name&gt;</code>. The part that surprised us is where that branch starts. In our run it started from the remote's default branch, not from the branch we were sitting on. Our feature commit, our unpushed commit on <code>main</code>, our uncommitted edit and our untracked file all stayed behind.</p>
+<p>Short answers, each backed by a run below:</p>
+<ul>
+<li><strong>Base ref:</strong> by default the worktree starts from <code>origin</code>'s default branch. Set <code>"worktree": {"baseRef": "head"}</code> to start from your current commit instead. Uncommitted changes don't come along either way.</li>
+<li><strong>Location:</strong> <code>&lt;repo&gt;/.claude/worktrees/&lt;name&gt;</code>. A slash in the name becomes <code>+</code>. To put it anywhere else, use <code>git worktree add</code> yourself.</li>
+<li><strong>.worktreeinclude:</strong> copies only files that are both listed and gitignored. A listed file that isn't ignored was not copied.</li>
+<li><strong>Reusing a name:</strong> after <code>git worktree remove</code>, running <code>claude -w</code> with the same name reset the branch, and the old commit was gone from every branch.</li>
+</ul>
+<p>This page is part of a short series on parallel coding agents. <a href="/blog/run-multiple-claude-code-sessions-parallel/">Run multiple Claude Code sessions in parallel</a> shows why each writing session needs its own folder (in one shared folder, one agent's commit landed on the other's branch). <a href="/blog/git-worktree-parallel-ai-agents/">Why parallel AI coding agents need their own checkout</a> covers the idea in general, <a href="/blog/git-worktree-vs-clone-parallel-ai-agents/">git worktree vs multiple clones</a> compares the two ways to make those folders, and <a href="/blog/git-worktree-merge-parallel-ai-agents/">merging the worktrees back to main</a> covers the end. This one answers the questions people type after their first <code>claude -w</code>: what did it create, from which commit, and where.</p>
+
+<h2>The setup</h2>
+<p>Each scenario builds fresh throwaway repos. For the base-ref tests we made a bare repo to act as <code>origin</code> with one commit, <code>origin: first</code>, and cloned it. After the clone, <code>origin</code> got a second commit, <code>origin: newer, pushed after your clone</code>, that our clone had not fetched. In the clone we added an unpushed commit on <code>main</code>, then switched to <code>feature-x</code>, committed there, edited <code>README.md</code> without committing and created an untracked file. That is a normal working state for someone halfway through a feature. Then we ran <code>claude -w base -p</code> from that folder, and the fake model asked Claude Code to print where it was, its branch, its log, its <code>git status</code> and its files.</p>
+
+<h2>Claude Code worktree vs branch: what -w creates</h2>
+<p><code>claude --help</code> describes the flag in one line: <q>Create a git worktree for this session (optionally named)</q>. The docs give the defaults: <q>By default, the worktree is created under .claude/worktrees/&lt;name&gt;/ at your repository root, on a new branch named worktree-&lt;name&gt;</q>. Here is what a name with a slash produced:</p>
+<pre>claude -w feat/login -p exit code: 0
+folder: feat+login | branch: worktree-feat+login
+ls .claude/worktrees: ['feat+login']
+git branch --list in main: ['* main', '+ worktree-feat+login']</pre>
+<p>So you get two things, and they behave differently. The folder is where the session reads and writes files. The branch is where its commits go. Git won't check out one branch in two worktrees at once; the <code>+</code> in <code>git branch</code> marks a branch that is checked out in another worktree. That's why <code>-w</code> always makes a new branch instead of reusing the one you're on. The slash became a plus sign in both the folder and the branch name, which matters when you resume: <q>For &lt;name&gt;, type the folder name under .claude/worktrees/ with / in place of any +.</q></p>
+<p>If you only need a new branch and will work alone, <code>git switch -c</code> in your own folder is simpler. You need the worktree when a second process (another session, a test run, you in an editor) is working in the main folder at the same time.</p>
+
+<h2>Which commit a Claude Code worktree starts from (base ref)</h2>
+<p>Our main checkout before the run, and what the session saw inside its new worktree:</p>
+<pre>main checkout before the run: branch feature-x | log: ['feature-x: your commit', 'local main: unpushed commit', 'origin: first'] | status: ['M README.md', '?? scratch-notes.txt']
+pwd: &lt;repo&gt;/.claude/worktrees/base
+branch: worktree-base
+origin: newer, pushed after your clone
+origin: first
+files: README.md remote.txt
+origin/main in the main checkout after the run: origin: newer, pushed after your clone</pre>
+<p>The worktree started from <code>origin</code>'s newest commit. None of the four local things came along: not the <code>feature-x</code> commit, not the unpushed commit on <code>main</code>, not the edit to <code>README.md</code> (the worktree's <code>git status</code> was empty), and not the untracked file. Claude Code also fetched: <code>origin/main</code> in our main checkout moved to the newer commit during the run. This matches the docs: <q>"fresh" (default): branch from the repository's default branch on the remote, usually main, so the worktree starts from a clean tree matching the remote.</q></p>
+<p>This is the right default for an agent that should start a new task from clean code. It's the wrong one if you wanted a second session to carry on with your current work. An agent started that way never sees your half-done feature and may rebuild it from scratch.</p>
+
+<h3>When it doesn't fetch</h3>
+<p>The fetch has a rule: <q>When the repository hasn't been fetched in the last 24 hours, it fetches the default branch, capped at five seconds, and uses the locally cached ref if the fetch fails.</q> Our fresh clone had no <code>FETCH_HEAD</code> file, which seems to have counted as "not fetched" (our reading, not something the run printed). So we repeated the test with one change: the clone ran <code>git fetch</code> before <code>origin</code> got its newer commit.</p>
+<pre>ran `git fetch` in the clone just now; FETCH_HEAD exists: True
+origin: first
+files: README.md
+origin/main in the main checkout after the run: origin: first</pre>
+<p>This time the worktree started from the older cached <code>origin/main</code>, and the newer commit on the remote was ignored. If a teammate merged something an hour ago and you fetched two hours ago, a new worktree starts without their merge. Run <code>git fetch</code> before <code>claude -w</code> when that matters.</p>
+
+<h3>baseRef "head": start from your current commit</h3>
+<p>The docs give one setting for this, with two values. The second is <q>"head": branch from your current local HEAD, so the worktree carries your unpushed commits.</q> We put it in the user settings file and ran the same setup again:</p>
+<pre>user settings.json: {"worktree": {"baseRef": "head"}}
+feature-x: your commit
+local main: unpushed commit
+origin: first
+files: feature.txt local.txt README.md
+main checkout after: branch feature-x | status: ['M README.md', '?? .claude/', '?? scratch-notes.txt']</pre>
+<p>Now the worktree carried both commits, the one on <code>feature-x</code> and the unpushed one under it. The uncommitted edit and the untracked file still stayed behind in the main folder: only commits travel. Commit (or stash and apply) what the second session needs to see. There is no setting for a named branch: <q>You can't set worktree.baseRef to a branch name. To start a worktree from a specific existing branch, create it with git directly.</q></p>
+
+<h3>No remote at all</h3>
+<p>With no <code>origin</code>, the docs say <q>If no remote is configured, or origin/HEAD isn't cached locally and can't be fetched, the worktree falls back to your current local HEAD.</q> Our run agreed:</p>
+<pre>origin/HEAD cached locally: (none)
+feature-x: your commit
+local main: unpushed commit
+local: first</pre>
+<p>So the same command gives different starting points depending on whether the repo has a remote. A local-only experiment starts from your branch; the same habit in a cloned repo starts from <code>main</code> on the remote.</p>
+
+<h2>Where Claude Code puts worktrees (location)</h2>
+<p>Every run above put the worktree in <code>&lt;repo&gt;/.claude/worktrees/&lt;name&gt;</code>, inside your project. Two side effects showed up. First, the main folder's <code>git status</code> listed <code>?? .claude/</code> after each run in a repo without a matching <code>.gitignore</code> line, as the status line in the baseRef output shows. The docs' fix: <q>Add .claude/worktrees/ to your .gitignore so worktree contents don't appear as untracked files in your main checkout.</q> Second, tools that scan the whole project (search, test runners, file watchers) may now see every worktree's copy of your code too.</p>
+<p>The CLI has no flag or setting to move them. For a worktree somewhere else, the docs point to git: <q>Create worktrees with Git directly when you need to check out a specific existing branch or place the worktree outside the repository.</q> Then <code>cd</code> into it and start <code>claude</code> there. The docs also describe a <code>WorktreeCreate</code> hook that replaces the creation step entirely; we didn't test it.</p>
+
+<h2>.worktreeinclude: what gets copied into the worktree</h2>
+<p>A new worktree is a checkout of committed files, so your <code>.env</code> isn't there. A <code>.worktreeinclude</code> file at the repo root fixes that, with one condition: <q>Only files that match a pattern and are also gitignored are copied, so tracked files are never duplicated.</q> We listed three patterns, including a file that is untracked but not ignored:</p>
+<pre>.gitignore: ['.env', '.env.local', 'secrets/', '.claude/worktrees/'] | .worktreeinclude: ['.env', 'notes.txt', 'secrets/*']
+git status --short --ignored in main: ['?? notes.txt', '!! .env', '!! .env.local', '!! secrets/']
+./.env
+./.gitignore
+./.worktreeinclude
+./secrets/key.txt</pre>
+<p><code>.env</code> and <code>secrets/key.txt</code> were copied: listed and ignored. <code>.env.local</code> was not: ignored but not listed. <code>notes.txt</code> was not copied either, even though we listed it, because it isn't gitignored. If a file you need is missing from the worktree, check both lists. Also note the copy goes one way. The docs warn about the exit step: <q>Your gitignored files, such as .env, don't count, so you can lose them at exit.</q> Edit secrets in the main folder, not in a worktree.</p>
+
+<h2>Reusing a worktree name: the commit that disappeared</h2>
+<p>Run 1 committed <code>work.txt</code> in <code>claude -w keep</code>. Run 2 used the same name while the worktree still existed. Then we removed the worktree the way the docs suggest and ran the name a third time:</p>
+<pre>branch: worktree-keep | log: run 1: work.txt,init,
+run 2 (same name, worktree still there) exit: 0
+locked claude session keep (pid &lt;n&gt;)
+git worktree remove -&gt; ['fatal: cannot remove a locked working tree, lock reason: claude session keep (pid &lt;n&gt;)']
+git worktree unlock -&gt; (ok)
+branch worktree-keep after remove, log: ['run 1: work.txt', 'init']
+branch: worktree-keep | log: init,
+run 1 commit reachable from any branch: False</pre>
+<p>Run 2 reopened the same worktree with run 1's commit, which is what <q>If a worktree with the name you pass to --worktree already exists, Claude Code opens it instead of creating a new one.</q> describes. The <code>-p</code> run also left a lock behind, so a plain <code>git worktree remove</code> refused until we ran <code>git worktree unlock</code>; the docs say the lock stays <q>until a later session's stale-lock sweep releases it</q>. After the remove, the branch still held run 1's commit. Then run 3 reset <code>worktree-keep</code> to <code>init</code>, and the commit was no longer on any branch. The docs do warn: <q>If you remove a worktree with git worktree remove and later reuse its name, Claude Code overwrites the worktree-&lt;name&gt; branch without checking for unmerged commits. Push or merge them first.</q> The commit isn't destroyed straight away (git keeps unreachable objects for a while, and the docs suggest <code>git fsck --no-reflogs</code> to find them), but nothing points to it.</p>
+
+<h2>A setup that held up in our run</h2>
+<ol>
+<li>Add <code>.claude/worktrees/</code> to <code>.gitignore</code>, and a <code>.worktreeinclude</code> for the ignored files each session needs.</li>
+<li>Decide what a new session should start from. New task from clean code: keep the default and run <code>git fetch</code> first. Continue your current work: commit it and set <code>"baseRef": "head"</code>, or make the worktree yourself with <code>git worktree add</code>.</li>
+<li>Give each task a new name. Merge or push each <code>worktree-&lt;name&gt;</code> branch before you remove its worktree, and don't reuse that name until you have.</li>
+<li>After scripted <code>-p</code> runs, unlock and remove worktrees yourself; they don't clean up.</li>
+</ol>
+
+<h2>What this test doesn't show</h2>
+<p>The model was fake, so this shows what the CLI does, not what a real model would do about it. Everything ran in <code>-p</code> mode on Windows with Git for Windows and a local bare repo as <code>origin</code>; we didn't test the interactive exit prompt, subagent worktrees, the desktop app, a <code>WorktreeCreate</code> hook, or a remote that needs a password (the docs say that fetch is treated as failed). The 24-hour fetch rule we tested at one point only: right after a fetch. If two sessions need to hand work to each other rather than start apart, <a href="/blog/how-to-hand-off-work-between-ai-agents/">how to hand off work between AI agents</a> covers that.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything. The worktree replay above is newer than the kit's v0.2 and isn't in the kit yet.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00">Get the kit, from $1</a> <a href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: the demo is one script run on 2026-12-30 (Claude Code 2.1.358 from npm, git 2.56.1.windows.1, Python 3.14) against a fake local API and throwaway repos; a re-run printed byte-identical output. Claude Code behaviour quoted from the code.claude.com docs page on worktrees and from <code>claude --help</code>, read 2026-12-30. Independent; not affiliated with or endorsed by Anthropic or the Git project.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/kev/">KEV alerts</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.claude-code-worktree-vs-branch/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com|agenticbook\.org|augmentclaude\.com|aiagents\.org|claude-marketplace\.com|devhunt\.org|aiagentsinfo\.com|tinystartups\.com|hermesatlas\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
