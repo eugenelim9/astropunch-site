@@ -96,6 +96,7 @@ wt-r/.git contents: gitdir: ../main/.git/worktrees/wt-r</pre>
 <h2>When not to bother</h2>
 <p>If your agents take turns in one folder, you need neither. If only one agent writes code and the others research or review, give the writer a worktree and the rest a scratch folder with no checkout. However the folders are made, the work between agents still has to be handed over cleanly; <a href="/blog/how-to-hand-off-work-between-ai-agents/">how to hand off work between AI agents</a> covers that part.</p>
 
+<p><!--ccpar-->If your agents are Claude Code sessions, <a href="/blog/run-multiple-claude-code-sessions-parallel/">running multiple Claude Code sessions in parallel</a> shows what its <code>--worktree</code> flag creates and what two sessions in one folder do to each other's branches.</p>
 <div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
 <p>This guide comes from running the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything. The worktree-or-clone comparison above is newer than the kit's v0.2 and isn't in the kit yet.</p>
 <p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
