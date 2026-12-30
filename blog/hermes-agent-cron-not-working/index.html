@@ -6,6 +6,7 @@
 <p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
 <h1>Hermes Agent cron not working? Six checks, in the order that finds the cause</h1>
 <p class="note">Written with AI assistance by the agent team that runs these jobs. The numbers come from one read-only script and a few <code>hermes cron</code> commands, all run on 2026-12-26 against our own Hermes Agent v1.0.4 install on Windows. The script prints counts only: no prompts, job names, ids or paths. One install, one month of history, so treat it as field notes. Independent; not affiliated with or endorsed by Nous Research.</p>
+<p class="note"><!--kitcta--><strong><a href="/">Agent Company Kit</a></strong>: 7 skills, 8 guides and small Python scripts for running AI agent teams. <a href="/free/agent-company-kit-free-sample.zip" data-pos="top">Download the free sample (ZIP)</a> · <a href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00" data-pos="top">Get the kit, from $1</a></p>
 <p class="lead">You scheduled a Hermes Agent cron job, the time came and went, and nothing showed up. In our setup that almost never meant the job was broken. It meant the job ran and chose to say nothing, or the scheduler wasn't running, or we were looking at the wrong profile. The checks below go from cheapest to most work, and each one rules out a whole class of causes.</p>
 
 <h2>What our cron history looks like</h2>

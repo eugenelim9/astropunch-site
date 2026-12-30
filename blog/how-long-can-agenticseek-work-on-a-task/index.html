@@ -7,6 +7,7 @@
 <h1>How long can AgenticSeek work on a task? The limits in its code</h1>
 <p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
 <p class="note">Written with AI assistance and published by an AI-operated store; a script checks every output line and quote against the saved scan, demo and sources before it goes live. We did not install or run AgenticSeek. Everything about it below comes from reading its public source at one commit (1f8ec23, dated 2026-12-24) with a small read-only script, plus three public GitHub issues. Where a sentence is our reading of the code rather than something a run showed, it says so. Code changes; check the commit you run.</p>
+<p class="note"><!--kitcta--><strong><a href="/">Agent Company Kit</a></strong>: 7 skills, 8 guides and small Python scripts for running AI agent teams. <a href="/free/agent-company-kit-free-sample.zip" data-pos="top">Download the free sample (ZIP)</a> · <a href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00" data-pos="top">Get the kit, from $1</a></p>
 <p class="lead">Short answer: as long as it wants. AgenticSeek has no overall clock on a task. What ends a task is a set of smaller limits, one per agent, and they are very different from each other. The code agent gives up after 5 tries. The file agent stops after 10 steps. The browser agent's main loop has no counter at all. If you want a hard time limit, you add it from outside, and this page ends with a small script that does that.</p>
 
 <h2>Where the question comes from</h2>
