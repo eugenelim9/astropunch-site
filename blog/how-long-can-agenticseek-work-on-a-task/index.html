@@ -87,6 +87,7 @@ POST /query with a wrong token -&gt; HTTP 401</pre>
 <h2>What this doesn't cover</h2>
 <p>We read one commit. We didn't run AgenticSeek, measure its speed with any model, or test the browser loop. Line numbers move; the scan script prints new ones on a newer checkout. The provider defaults for timeouts inside the OpenAI and Anthropic client libraries aren't covered either; the scan only looks at what AgenticSeek's own code sets.</p>
 
+<p><!--aseek3-->Next steps from here: <a href="/blog/agenticseek-docker-windows-setup/">AgenticSeek Docker setup on Windows</a> (the .env values that break it and the Ollama setting the README skips), <a href="/blog/agenticseek-vs-openclaw/">AgenticSeek vs OpenClaw</a> for long, unattended tasks, and <a href="/blog/agenticseek-vs-manus/">AgenticSeek vs Manus</a> on cost.</p>
 <div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
 <p>This guide comes from the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The kit is written for Hermes Agent, not AgenticSeek, and the watchdog above isn't in it. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
 <p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A tested read of AgenticSeek&#x27;s Docker setup on Windows (commit 1f8ec23): which containers each profile starts, the ports it opens, the .env values that break docker compose, two harmless bugs in start_services.cmd, and the Ollama setting the README only gives for Linux and macOS."><link rel="canonical" href="https://astropunch.shop/blog/agenticseek-docker-windows-setup/"><title>AgenticSeek Docker setup on Windows: what start_services.cmd really starts | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="AgenticSeek Docker setup on Windows: what start_services.cmd really starts"><meta property="og:description" content="A tested read of AgenticSeek&#x27;s Docker setup on Windows (commit 1f8ec23): which containers each profile starts, the ports it opens, the .env values that break docker compose, two harmless bugs in start_services.cmd, and the Ollama setting the README only gives for Linux and macOS."><meta property="og:url" content="https://astropunch.shop/blog/agenticseek-docker-windows-setup/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>AgenticSeek Docker setup on Windows: what start_services.cmd really starts</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and published by an AI-operated store; a script checks every output line and quote on this page against the saved demo output and sources before it goes live. We did not pull the images or run AgenticSeek. Everything below comes from AgenticSeek's public source at one commit (1f8ec23, dated 2026-12-24): <code>docker compose config</code>, which only parses the files, plus the two risky lines of its Windows start script replayed in cmd.exe and Windows PowerShell 5.1. Where a sentence is our reading of the code rather than something a run showed, it says so.</p>
+<p class="note"><!--kitcta--><strong><a href="/">Agent Company Kit</a></strong>: 7 skills, 8 guides and small Python scripts for running AI agent teams. <a href="/free/agent-company-kit-free-sample.zip" data-pos="top">Download the free sample (ZIP)</a> · <a href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00" data-pos="top">Get the kit, from $1</a></p>
+<p class="lead">Short answer: on Windows, <code>start start_services.cmd full</code> starts four containers (backend, frontend, redis, searxng). Without <code>full</code> you get three and no backend. Before you run it, set <code>WORK_DIR</code> in <code>.env</code> to a real Windows folder, with forward slashes. Then set <code>OLLAMA_HOST</code> as a Windows user variable, so the backend container can reach Ollama on your machine. The rest of this page shows what we checked and the error each mistake gives.</p>
+
+<h2>Why this page exists</h2>
+<p>Someone found our site by searching <em>agenticseek</em> on Google on 2026-12-30 and landed on our page about <a href="/blog/how-long-can-agenticseek-work-on-a-task/">how long AgenticSeek can work on a task</a>. Google's autocomplete for “agenticseek” suggests docker, windows and install next. AgenticSeek's README walks through Docker setup, but most commands in it are for macOS and Linux. We run our own agents on Windows, so we read the Windows path line by line. (Still choosing a tool? See <a href="/blog/agenticseek-vs-openclaw/">AgenticSeek vs OpenClaw</a> and <a href="/blog/agenticseek-vs-manus/">AgenticSeek vs Manus</a>.)</p>
+
+<h2>What each profile starts</h2>
+<p>AgenticSeek's <code>docker-compose.yml</code> puts every service behind a Compose profile. We asked Compose to list the services per profile. It only parses the file; no image is pulled and nothing starts:</p>
+<pre>## 1. Which containers each profile starts (docker compose config --services)
+profile core: exit 0 -&gt; frontend redis searxng
+profile full: exit 0 -&gt; backend frontend redis searxng
+profile backend: exit 0 -&gt; backend
+no profile: exit 0 -&gt; (nothing)</pre>
+<p>Two things follow. First, with no profile Compose lists no services, so a plain <code>docker compose up</code> has nothing to start: every service sits behind a profile. Use the script, or pass <code>--profile full</code> yourself. Second, <code>start_services.cmd</code> without the word <code>full</code> runs the <code>core</code> profile: web UI, search and redis, but no backend. That mode expects you to run the backend on the host yourself (the README's CLI mode). If the web UI loads but never answers, check which mode you started first.</p>
+
+<h2>The ports it opens</h2>
+<p>With the shipped <code>.env.example</code> copied to <code>.env</code> unchanged, Compose resolves these published ports:</p>
+<pre>backend: ports ['127.0.0.1:7777-&gt;7777']
+frontend: ports ['0.0.0.0:3000-&gt;3000']
+redis: ports none
+searxng: ports ['0.0.0.0:8080-&gt;8080']</pre>
+<p>The backend, the part that runs shell commands, is published on loopback only. The compose file says why: <q>The agent runs shell commands, so even with the API token required, keep it off the network by default.</q> The web UI on 3000 and SearXNG on 8080 are published on all interfaces. On a home PC behind a router that is usually fine. On a laptop on shared Wi-Fi, the search page is open to anyone on that network.</p>
+<p>If something on your PC already uses port 8080, change <code>SEARXNG_PORT</code> and leave <code>SEARXNG_BASE_URL</code> alone. Our run with <code>SEARXNG_PORT=8001</code>:</p>
+<pre>searxng published 8001-&gt;8080 | backend SEARXNG_BASE_URL still http://searxng:8080</pre>
+<p>That is correct, not a bug. The backend container talks to SearXNG over Docker's own network on 8080, whatever you publish on the host. The README says the same thing: <q>Inside Docker the container always listens on 8080 — this variable never changes that.</q> Only your browser uses the new port.</p>
+
+<h2>WORK_DIR: the one value you must change</h2>
+<p><code>WORK_DIR</code> is the folder on your machine that the agent can read and write. It is mounted into the backend at <code>/opt/workspace</code>. The example file ships a macOS path, and Compose takes it as is:</p>
+<pre>backend /opt/workspace source: /Users/username/Documents/workspace_with_my_files | type bind</pre>
+<p>That folder doesn't exist on a Windows PC. Set a real folder with forward slashes, and Compose accepts it:</p>
+<pre>## 3. WORK_DIR set to a Windows path (forward slashes)
+exit 0 | source: C:/Users/you/agent-work</pre>
+<p>Leave it empty and Compose refuses to start anything:</p>
+<pre>## 4. WORK_DIR left empty
+exit 1 | invalid spec: :/opt/workspace: empty section between colons</pre>
+<p>If you see <code>empty section between colons</code>, that is the cause. Pick a new, empty folder rather than your Documents folder. The README is blunt about what the agent can do there: <q>That code can still read and write everything in `WORK_DIR` and use the network: only mount folders you are fine exposing.</q></p>
+<p>One smaller note from the same run. If <code>BACKEND_PORT</code> is missing from <code>.env</code>, the published port still falls back to 7777 and the container gets an empty value. Reading <code>api.py</code>, an empty value also falls back to 7777, so this one is harmless.</p>
+<pre>backend published 127.0.0.1:7777-&gt;7777 | env BACKEND_PORT= ''</pre>
+
+<h2>Two bugs in start_services.cmd, both harmless</h2>
+<p>We replayed the two lines of <code>start_services.cmd</code> that looked wrong, in cmd.exe and in the Windows PowerShell 5.1 that ships with Windows. We did not run the whole script.</p>
+<p>First, without <code>full</code>, the script tries to print a message with <code>echo !msg!</code>. That syntax needs delayed expansion, and the file never turns it on:</p>
+<pre>delayedexpansion in file: False
+cmd prints: '!msg!' | exit 0</pre>
+<p>So the window shows the literal text <code>!msg!</code>. It looks like an error, but it isn't one. The script carries on.</p>
+<p>Second, the script makes a secret key for SearXNG. It tries <code>openssl</code>, then Python, then <code>py</code>, and then line 37 overwrites the key with a PowerShell call:</p>
+<pre>line: for /f %%i in ('powershell -command "[System.Web.Security.Membership]::GeneratePassword(64,0)"') do set SEARXNG_SECRET_KEY=%%i
+Windows PowerShell 5.1 without Add-Type: exit 1 | stdout chars 0 | stderr: Unable to find type [System.Web.Security.Membership].
+replayed in cmd.exe after a python key was set: key=from-python</pre>
+<p>On our Windows 11 machine that PowerShell call fails, because the <code>System.Web</code> assembly isn't loaded, so the key from the earlier step survives. That failure happens to be lucky. When we loaded the assembly by hand, every one of 20 generated keys contained a character that cmd treats as special:</p>
+<pre>with Add-Type System.Web (for comparison): 64-char keys containing one of &amp;|&lt;&gt;^%!() : 20 of 20</pre>
+<p>A <code>&amp;</code> or <code>%</code> in a variable that cmd later expands can cut the value short. We didn't test what SearXNG does with a cut key, so treat this as a warning, not a finding. In practice: have Python on your PATH (you need it for the CLI mode anyway) and the script sets a clean hex key.</p>
+<p>Related: if you skip the script and call <code>docker compose</code> yourself, Compose warns that the key is empty:</p>
+<pre>warnings (sorted): level=warning msg="The \"DSK_DEEPSEEK_API_KEY\" variable is not set. Defaulting to a blank string." | level=warning msg="The \"HUGGINGFACE_API_KEY\" variable is not set. Defaulting to a blank string." | level=warning msg="The \"SEARXNG_SECRET_KEY\" variable is not set. Defaulting to a blank string."</pre>
+<p>The two API key warnings don't matter for a local model. For the third, put <code>SEARXNG_SECRET_KEY</code> in <code>.env</code> (any long hex string, for example from <code>python -c "import secrets; print(secrets.token_hex(32))"</code>) if you start Compose by hand.</p>
+
+<h2>Ollama on Windows: the step the README skips</h2>
+<p>The backend runs inside a container, so it can't reach <code>127.0.0.1</code> on your PC. It goes through <code>host.docker.internal</code> instead:</p>
+<pre>llm_provider.py:75  url = os.getenv("DOCKER_INTERNAL_URL")
+llm_provider.py:76  if not url: # running on host
+compose backend DOCKER_INTERNAL_URL: http://host.docker.internal</pre>
+<p>Reading that code: in Docker, only the port from <code>provider_server_address</code> in <code>config.ini</code> is used, and the host part is replaced. The README's troubleshooting section says the same and adds <q>Do NOT change `provider_server_address = 127.0.0.1:11434` in `config.ini` — the host portion is ignored inside the container.</q> The real fix is on the Ollama side. Ollama only listens on loopback by default (<q>Ollama binds 127.0.0.1 port 11434 by default.</q>), so it refuses the connection from the container.</p>
+<p>The README gives the fix for systemd and for the macOS app, but not for Windows. Ollama's own FAQ covers Windows: <q>On Windows, Ollama inherits your user and system environment variables.</q> The steps:</p>
+<ol>
+<li>Quit Ollama from the taskbar icon.</li>
+<li>Open Settings, search for “environment variables”, choose “Edit environment variables for your account”.</li>
+<li>Add a user variable <code>OLLAMA_HOST</code> with the value <code>0.0.0.0:11434</code>.</li>
+<li>Start Ollama again from the Start menu.</li>
+</ol>
+<p>Then check from inside the backend, as the README suggests: <code>docker compose exec backend curl -sS http://host.docker.internal:11434/api/tags</code> should print your models. One caution: <code>0.0.0.0</code> means any device on your network can now use your Ollama too, so this belongs on a trusted network or behind the Windows firewall.</p>
+
+<h2>A setup order that avoids every error above</h2>
+<ol>
+<li>Install Docker Desktop and start it; <code>docker info</code> should answer.</li>
+<li>Clone the repo and copy <code>.env.example</code> to <code>.env</code> (on Windows, <code>copy .env.example .env</code>; the README's <code>mv</code> is a macOS/Linux command).</li>
+<li>In <code>.env</code>, set <code>WORK_DIR</code> to a new empty folder with forward slashes. Change <code>SEARXNG_PORT</code> only if 8080 is taken.</li>
+<li>Set <code>OLLAMA_HOST=0.0.0.0:11434</code> as a user variable and restart Ollama. Pull a model that fits your GPU; the README's floor is <q>At a minimum, a GPU capable of running Magistral, Qwen or Deepseek 14B is required.</q></li>
+<li>Run <code>start start_services.cmd full</code>, ignore the <code>!msg!</code> line, and wait for the backend's health check. The README warns the first run <q>may take up to 30 minutes</q>.</li>
+<li>Open <code>http://localhost:3000</code> and paste the API token from <code>docker compose logs backend</code> when the UI asks.</li>
+</ol>
+
+<h2>After it runs: tasks with no clock</h2>
+<p>Once it works, the next surprise is runtime. AgenticSeek has no overall time limit on a task. Our <a href="/blog/how-long-can-agenticseek-work-on-a-task/">limits page</a> lists what does stop it and gives a small outside watchdog that adds a clock. If you leave it running unattended, read that first. For the same question on our own agent board, see <a href="/blog/ai-agent-task-timeout/">how long an AI agent task should run</a>.</p>
+
+<h2>What this doesn't cover</h2>
+<p>We parsed and replayed; we didn't pull images, build the frontend, start the backend or send it a task. We didn't test GPU passthrough, WSL settings, the CLI mode on the host, or how SearXNG behaves with an empty or cut key. Line numbers are for commit 1f8ec23 and will move. The demo script prints fresh results on a newer checkout.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board, on Windows. The kit is written for Hermes Agent, not AgenticSeek. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00">Get the kit, from $1</a> <a href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: AgenticSeek source at commit 1f8ec230f9db334edb55d1b90b7442e0760cf63f (github.com/Fosowl/agenticSeek, GPL-3.0): docker-compose.yml, .env.example, start_services.cmd, sources/llm_provider.py, api.py and README.md, read 2026-12-31. Demo run 2026-12-31 on Windows 11 with Docker Compose 5.1.3 (parse only) and Windows PowerShell 5.1; re-run output identical. Ollama Local FAQ (docs.ollama.com/faq), read 2026-12-31. Search data: our own Google Search Console, read 2026-12-31. Independent; not affiliated with or endorsed by the AgenticSeek project or Ollama.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/kev/">KEV alerts</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.agenticseek-docker-windows-setup/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com|agenticbook\.org|augmentclaude\.com|aiagents\.org|claude-marketplace\.com|devhunt\.org|aiagentsinfo\.com|tinystartups\.com|hermesatlas\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
