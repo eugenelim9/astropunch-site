@@ -84,6 +84,7 @@ case 7 model call limit: tool calls=5, last message='Model call limits exceeded:
 <h2>What this doesn't cover</h2>
 <p>We used fake models, so nothing here measures how often a real model hits these limits, how long real steps take, or what a stuck run costs. We tested the sync <code>invoke</code> and one async case, not streaming, and not <code>create_csv_agent</code> or the pandas agents. LangGraph's own default (10,007 in this version) is read from an environment setting, so yours may differ. The demo script prints the versions it ran with; re-run it on yours.</p>
 
+<p><!--lgmax-->Moving off <code>AgentExecutor</code>? <a href="/blog/langgraph-max-iterations/">LangGraph max iterations</a> shows what replaces <code>max_iterations</code> in <code>create_agent</code>, with each limit run against the same looping agent.</p>
 <div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
 <p>This guide comes from the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The kit is written for Hermes Agent, not LangChain, and the demo script above isn't in it. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
 <p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>

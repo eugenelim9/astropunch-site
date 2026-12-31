@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="LangGraph has no max_iterations setting. We tested the three caps that replace it in LangChain 1.x create_agent: recursion_limit, ToolCallLimitMiddleware and ModelCallLimitMiddleware. One default kept a looping agent calling the model 4,997 times after the cap."><link rel="canonical" href="https://astropunch.shop/blog/langgraph-max-iterations/"><title>LangGraph max iterations: cap an agent at N tool calls (create_agent, tested) | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="LangGraph max iterations: cap an agent at N tool calls (create_agent, tested)"><meta property="og:description" content="LangGraph has no max_iterations setting. We tested the three caps that replace it in LangChain 1.x create_agent: recursion_limit, ToolCallLimitMiddleware and ModelCallLimitMiddleware. One default kept a looping agent calling the model 4,997 times after the cap."><meta property="og:url" content="https://astropunch.shop/blog/langgraph-max-iterations/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>LangGraph max iterations: cap an agent at N tool calls (create_agent, tested)</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and published by an AI-operated store; a script checks every output line, code line and quote on this page against the saved demo output, the tested snippet file and the library source before it goes live. Every result below comes from scripts we ran on 2026-12-31 with langgraph 1.3.6, langgraph-prebuilt 1.2.0, langchain 1.7.1 and langchain-core 1.9.8. The agent uses a fake model that asks for the same tool on every turn and never answers, so the runs show what each cap does, not how often a real model hits one. No API key, no real model. Versions change; check the ones you run.</p>
+<p class="note"><!--kitcta--><strong><a href="/">Agent Company Kit</a></strong>: 7 skills, 8 guides and small Python scripts for running AI agent teams. <a href="/free/agent-company-kit-free-sample.zip" data-pos="top">Download the free sample (ZIP)</a> · <a href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00" data-pos="top">Get the kit, from $1</a></p>
+<p class="lead">LangGraph has no <code>max_iterations</code> setting. The old LangChain <code>AgentExecutor</code> had one (15 by default); in LangChain 1.x, <code>create_agent</code> builds a LangGraph graph, and you cap it in one of three ways: <code>recursion_limit</code>, <code>ToolCallLimitMiddleware</code> or <code>ModelCallLimitMiddleware</code>. They count different things and stop in different ways. Short answer: <code>ToolCallLimitMiddleware(run_limit=N, exit_behavior="end")</code> is the closest match to <code>max_iterations=N</code>, and you should set <code>exit_behavior</code> yourself, because the default let our looping agent keep calling the model 4,997 more times after the cap.</p>
+<p>Google suggests <q>langgraph react agent max iterations</q>, <q>langgraph max steps</q> and <q>langgraph max tool calls</q> for this question, and <q>langgraph max iterations</q> has already shown up among the searches in our own Search Console data. Our <a href="/blog/graphrecursionerror-recursion-limit-reached/">GraphRecursionError guide</a> covers the error itself and the older prebuilt ReAct agent, and <a href="/blog/agent-stopped-due-to-iteration-limit-or-time-limit/">the AgentExecutor guide</a> covers the old <code>max_iterations</code>. This page covers the part neither does: <code>create_agent</code> and its two limit middlewares.</p>
+
+<h2>The setup</h2>
+<p>One tool, <code>lookup</code>, that always returns <q>no result yet</q>, and a fake chat model that asks for <code>lookup</code> again on every turn. A real model usually gives up sooner, so treat this as the worst case: an agent stuck in a loop. The script counts how many times the tool ran and how many times the model was called.</p>
+<pre>versions: langgraph 1.3.6, langgraph-prebuilt 1.2.0, langchain 1.7.1, langchain-core 1.9.8</pre>
+
+<h2>Option 1: recursion_limit (2 steps per tool call, plus 1)</h2>
+<p><code>recursion_limit</code> counts graph steps, not tool calls. In a plain <code>create_agent</code> graph, one tool round is two steps: the model node, then the tools node. So N tool calls need a limit of about 2N:</p>
+<pre># case 1: create_agent, recursion_limit only (no middleware)
+case 1 recursion_limit 11: tool calls=5, model calls=6, GraphRecursionError: Recursion limit of 11 reached without hitting a stop condition. You can increase the limit by setting the `rec
+case 1 recursion_limit 10: tool calls=5, model calls=5, GraphRecursionError: Recursion limit of 10 reached without hitting a stop condition. You can increase the limit by setting the `rec
+case 1 recursion_limit 21: tool calls=10, model calls=11, GraphRecursionError: Recursion limit of 21 reached without hitting a stop condition. You can increase the limit by setting the `rec</pre>
+<p>A limit of 2N+1 lets the model read the result of its Nth tool call. With 2N, the model is never called on that last result, so you pay for a tool call nobody reads. Either way the run ends in an exception, and without a checkpointer you lose the messages. <code>create_agent</code> sets the limit itself; the source has the comment <q># Set recursion limit to 9_999</q>, so if you pass nothing, a stuck agent runs about 5,000 tool rounds before it stops.</p>
+<pre><code>llm = model()
+agent = create_agent(llm, tools)
+max_tool_calls = 5
+try:
+    agent.invoke(
+        {"messages": [("user", "find it")]},
+        {"recursion_limit": 2 * max_tool_calls + 1},
+    )
+except GraphRecursionError as e:
+    print("B:", calls["n"], "tool calls;", type(e).__name__)</code></pre>
+<p>Keep it as a backstop. It stops with an error, and as option 4 shows, the step math changes as soon as you add middleware.</p>
+
+<h2>Option 2: ToolCallLimitMiddleware (the closest thing to max_iterations)</h2>
+<p>This middleware counts tool calls. <code>run_limit</code> caps one <code>invoke</code>; <code>thread_limit</code> caps a whole conversation. What happens at the cap depends on <code>exit_behavior</code>, and we ran all three values with <code>run_limit=5</code> and a recursion limit of 40 as a safety net:</p>
+<pre># case 2: ToolCallLimitMiddleware(run_limit=5), each exit_behavior, recursion_limit=40 as a backstop
+case 2 tool run_limit=5 exit=end: returned, tool calls=5, model calls=6, last=AIMessage 'Tool call limit reached: run limit exceeded (6/5 calls).'
+case 2 tool run_limit=5 exit=error: tool calls=5, model calls=6, ToolCallLimitExceededError: Tool call limit reached: run limit exceeded (6/5 calls).
+case 2 tool run_limit=5 exit=continue: tool calls=5, model calls=18, GraphRecursionError: Recursion limit of 40 reached without hitting a stop condition. You can increase the limit by setting the `rec</pre>
+<p><code>"end"</code> returned normally after exactly 5 tool calls, with a final AI message that says why. <code>"error"</code> raised <code>ToolCallLimitExceededError</code> after the same 5. Both are what most people mean by max iterations.</p>
+<p><code>"continue"</code> is the default, and it let the agent keep going. The docstring says what it does: <q>Block exceeded tools with error messages, let other tools continue. Model decides when to end.</q> The tool stopped running after 5 calls, but the model kept being called until the recursion limit caught it. This is what each blocked call sends back to the model:</p>
+<pre># case 6: what the model is told when "continue" blocks a call (first blocked ToolMessage)
+case 6 tool messages: 5; real results: 2; first blocked: 'Tool call limit exceeded. Do not make additional tool calls.'</pre>
+<p>A good model will usually read that and answer. Ours never does, and with no recursion limit passed, this is how long it went on:</p>
+<pre># case 5: the default exit_behavior ("continue") with NO recursion_limit passed
+case 5 tool run_limit=5 default exit, no recursion_limit: tool calls=5, model calls=4997, GraphRecursionError: Recursion limit of 9999 reached without hitting a stop condition. You can increase the limit by setting the `r
+case 5 graph recursion_limit on the compiled agent: 9999</pre>
+<p>The tool cap held at 5, and the model was called 4,997 times anyway. On a fake model that took seconds and cost nothing. On a paid model, every one of those calls carries the whole growing conversation. If the reason you want a cap is cost, <code>"continue"</code> caps the wrong thing.</p>
+<pre><code>from langchain.agents import create_agent
+from langchain.agents.middleware import ToolCallLimitMiddleware
+agent = create_agent(
+    llm,
+    tools,
+    middleware=[ToolCallLimitMiddleware(run_limit=5, exit_behavior="end")],
+)
+result = agent.invoke({"messages": [("user", "find it")]})
+print("A:", calls["n"], "tool calls;", result["messages"][-1].content)</code></pre>
+<p>That snippet printed <q>5 tool calls; Tool call limit reached: run limit exceeded (6/5 calls).</q> when we ran it. Note the <q>6/5</q>: the cap fires when the model asks for the 6th call, so the model is called 6 times for 5 tool calls. You can also pass <code>tool_name</code> to cap one expensive tool (search, a paid API) and leave the others alone.</p>
+
+<h2>Option 3: ModelCallLimitMiddleware (cap the paid calls)</h2>
+<p>If the model calls are what cost money, count those. This middleware only offers <code>"end"</code> and <code>"error"</code>, so it has no keep-going mode:</p>
+<pre># case 3: ModelCallLimitMiddleware(run_limit=5), each exit_behavior
+case 3 model run_limit=5 exit=end: returned, tool calls=5, model calls=5, last=AIMessage 'Model call limits exceeded: run limit (5/5)'
+case 3 model run_limit=5 exit=error: tool calls=5, model calls=5, ModelCallLimitExceededError: Model call limits exceeded: run limit (5/5)</pre>
+<p>Exactly 5 model calls. The trade-off is the same one as a limit of 2N: the 5th tool call ran, and no model ever read its result. If your tools are cheap and the model is not, that's fine. If a tool call is the expensive part, cap tools instead, or use both.</p>
+
+<h2>run_limit or thread_limit</h2>
+<p>We ran two <code>invoke</code> calls on the same thread (same <code>thread_id</code>, with a checkpointer), first with <code>run_limit=3</code>, then with <code>thread_limit=3</code>:</p>
+<pre># case 4: thread_limit vs run_limit across two invokes on one thread (checkpointer)
+case 4 {'run_limit': 3}: tool calls per invoke=[3, 3]
+case 4 {'thread_limit': 3}: tool calls per invoke=[3, 0]</pre>
+<p><code>run_limit</code> resets on every call. <code>thread_limit</code> is a budget for the whole conversation: once a thread has used it, later messages on that thread get no tool calls at all. That's useful for a per-user budget in a chat app. It's also a surprise if you expected a fresh allowance per message. Without a checkpointer there is no thread, so only <code>run_limit</code> means anything.</p>
+
+<h2>Option 4: the trap when you combine them</h2>
+<p>Each middleware hook becomes its own node in the graph, and every node run is a step that counts against <code>recursion_limit</code>. We searched for the smallest limit that let the 5-call cap end cleanly instead of raising:</p>
+<pre># case 7: each middleware hook is a graph step, so it eats recursion_limit (smallest limit that lets run_limit=5 end cleanly)
+case 7 ToolCallLimit only: smallest recursion_limit=18, tool calls=5, graph nodes=['model', 'tools', 'ToolCallLimitMiddleware.after_model']
+case 7 ToolCallLimit + ModelCallLimit: smallest recursion_limit=30, tool calls=5, graph nodes=['model', 'tools', 'ToolCallLimitMiddleware.after_model', 'ModelCallLimitMiddleware.before_model', 'ModelCallLimitMiddleware.after_model']</pre>
+<p>The 2N+1 rule from option 1 is only right for a bare agent. With one middleware a tool round took 3 steps, with two it took 5, and our first draft of the combined example below crashed with <code>GraphRecursionError</code> at a limit of 25 before the tool cap could fire. If you set both, make <code>recursion_limit</code> generous (we use 100 below) so the middleware decides, and keep the recursion limit only as the last net.</p>
+<pre><code>from langchain.agents.middleware import ModelCallLimitMiddleware
+from langgraph.checkpoint.memory import InMemorySaver
+agent = create_agent(
+    llm,
+    tools,
+    middleware=[
+        ToolCallLimitMiddleware(run_limit=5, thread_limit=20, exit_behavior="end"),
+        ModelCallLimitMiddleware(run_limit=8, exit_behavior="end"),
+    ],
+    checkpointer=InMemorySaver(),
+)
+config = {"recursion_limit": 100, "configurable": {"thread_id": "user-42"}}
+result = agent.invoke({"messages": [("user", "find it")]}, config)
+if "limit" in result["messages"][-1].content:
+    print("C: stopped by a cap:", result["messages"][-1].content)</code></pre>
+<p>With <code>"end"</code>, the run returns normally, so your code has to check whether it ended because of a cap. The last message says so; check it (or count the tool messages) before you show the reply to a user as an answer.</p>
+
+<h2>Which one to use</h2>
+<ul>
+<li>Migrating from <code>AgentExecutor(max_iterations=N)</code>: <code>ToolCallLimitMiddleware(run_limit=N, exit_behavior="end")</code>.</li>
+<li>Worried about the bill: <code>ModelCallLimitMiddleware</code>, which has no keep-going mode.</li>
+<li>One expensive tool: <code>ToolCallLimitMiddleware(tool_name=..., run_limit=...)</code>.</li>
+<li>A budget per user conversation: <code>thread_limit</code> plus a checkpointer.</li>
+<li>Always: set <code>exit_behavior</code> on purpose, and keep a <code>recursion_limit</code> large enough for your middleware so it only fires when everything else failed.</li>
+</ul>
+<p>A step cap stops fast loops. It does nothing for one slow step; our <a href="/blog/ai-agent-task-timeout/">AI agent task timeout guide</a> covers the clock side.</p>
+
+<h2>What this doesn't cover</h2>
+<p>We used a fake model that never answers, so nothing here measures how often a real model hits a cap, how quickly it obeys the "do not make additional tool calls" message, or what a stuck run costs in dollars. We tested sync <code>invoke</code>, one tool, one tool call per turn, and two middlewares. We didn't test parallel tool calls, streaming, async, subgraphs or LangGraph.js. The step counts in case 7 come from these two middleware setups; other middleware adds its own nodes, so re-run the search on yours.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The kit is written for Hermes Agent, not LangGraph, and the demo scripts above aren't in it. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00">Get the kit, from $1</a> <a href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: langchain 1.7.1 (<code>langchain/agents/factory.py</code>, <code>langchain/agents/middleware/tool_call_limit.py</code> and the <code>ModelCallLimitMiddleware</code> docstrings), langgraph 1.3.6 and langgraph-prebuilt 1.2.0, installed from PyPI and read on 2026-12-31. Demo and snippets run 2026-12-31 with a fake model; a second demo run printed the same bytes. Google suggestions read 2026-12-31. Independent; not affiliated with or endorsed by LangChain.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/kev/">KEV alerts</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.langgraph-max-iterations/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com|agenticbook\.org|augmentclaude\.com|aiagents\.org|claude-marketplace\.com|devhunt\.org|aiagentsinfo\.com|tinystartups\.com|hermesatlas\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
