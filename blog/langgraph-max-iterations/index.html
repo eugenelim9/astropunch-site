@@ -110,6 +110,7 @@ if "limit" in result["messages"][-1].content:
 <h2>What this doesn't cover</h2>
 <p>We used a fake model that never answers, so nothing here measures how often a real model hits a cap, how quickly it obeys the "do not make additional tool calls" message, or what a stuck run costs in dollars. We tested sync <code>invoke</code>, one tool, one tool call per turn, and two middlewares. We didn't test parallel tool calls, streaming, async, subgraphs or LangGraph.js. The step counts in case 7 come from these two middleware setups; other middleware adds its own nodes, so re-run the search on yours.</p>
 
+<p><!--lgretry-->The other way a step goes wrong is an error instead of a loop: <a href="/blog/langgraph-retry-policy/">LangGraph retry policy</a> tests what <code>RetryPolicy()</code> retries by default across 16 exception types, and what <code>ModelRetryMiddleware</code> does in <code>create_agent</code> when the model never answers.</p>
 <div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
 <p>This guide comes from the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The kit is written for Hermes Agent, not LangGraph, and the demo scripts above aren't in it. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
 <p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>

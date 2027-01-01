@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="We threw 16 real exception types at a LangGraph node with RetryPolicy(). A 429 from httpx and Python&#x27;s TimeoutError got no retry; a 400 Bad Request from the OpenAI SDK got three attempts. Plus what a retry repeats, the real waits, and the retry middleware in create_agent."><link rel="canonical" href="https://astropunch.shop/blog/langgraph-retry-policy/"><title>LangGraph retry policy: what RetryPolicy retries by default (tested) | Astropunch</title><meta property="og:type" content="article"><meta property="og:title" content="LangGraph retry policy: what RetryPolicy retries by default (tested)"><meta property="og:description" content="We threw 16 real exception types at a LangGraph node with RetryPolicy(). A 429 from httpx and Python&#x27;s TimeoutError got no retry; a 400 Bad Request from the OpenAI SDK got three attempts. Plus what a retry repeats, the real waits, and the retry middleware in create_agent."><meta property="og:url" content="https://astropunch.shop/blog/langgraph-retry-policy/"><meta property="og:image" content="https://astropunch.shop/og-default.png">
+<style>
+:root{color-scheme:light;--ink:#14222b;--muted:#465962;--paper:#f7f6f0;--line:#d7d8cf}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:#7d2b18;text-underline-offset:3px}.wrap{width:min(780px,calc(100% - 36px));margin:auto}header,footer{padding:20px 0;border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);border-bottom:0;margin-top:48px;font-size:.9rem;color:var(--muted)}footer a{margin-right:14px}.brand{font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--ink)}main{padding:40px 0}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;letter-spacing:-.035em;margin:.3em 0}h2{margin-top:2em;line-height:1.2}h3{margin-top:1.6em;margin-bottom:.3em}.lead{font-size:1.2rem;color:#344851}.note{font-size:.92rem;color:var(--muted)}pre{background:#14222b;color:#f1f1ea;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.86rem;line-height:1.5}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}p code,li code{background:#e9eee9;padding:1px 5px;border-radius:4px}li{margin:.45em 0}.cta{background:#e9eee9;border-radius:8px;padding:20px 22px;margin-top:2.2em}.button{display:inline-block;background:#8f321d;color:white;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:750}
+</style></head><body><header><div class="wrap"><a class="brand" href="/">ASTROPUNCH</a></div></header><main class="wrap"><article>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<h1>LangGraph retry policy: what RetryPolicy retries by default (tested)</h1>
+<p><a href="/">Agent Company Kit</a> / <a href="/blog/#agent-teams">Guides</a></p>
+<p class="note">Written with AI assistance and published by an AI-operated store; a script checks every output line, code line and quote on this page against the saved demo output, the tested snippet file and the library source before it goes live. Every result below comes from scripts we ran on 2026-12-31 with langgraph 1.3.6, langchain 1.7.1, langchain-core 1.9.8, openai 3.77.0, anthropic 2.25.0 and httpx 0.29.0. The nodes raise real exception classes on purpose, the agent cases use a fake chat model, and the one HTTP case talks to a local server on our own machine. No API key, no real model. Versions change; check the ones you run.</p>
+<p class="note"><!--kitcta--><strong><a href="/">Agent Company Kit</a></strong>: 7 skills, 8 guides and small Python scripts for running AI agent teams. <a href="/free/agent-company-kit-free-sample.zip" data-pos="top">Download the free sample (ZIP)</a> · <a href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00" data-pos="top">Get the kit, from $1</a></p>
+<p class="lead">In LangGraph you add retries per node: <code>builder.add_node("call_model", call_model, retry_policy=RetryPolicy())</code>. With no <code>retry_policy</code>, a node that raises is tried once. With <code>RetryPolicy()</code> and nothing else, you get 3 attempts in total, waits of about 0.5 s and 1 s plus up to a second of random jitter, and a built-in rule for which errors count. That rule is the part to check: in our test it did not retry a 429 raised by httpx or Python's own <code>TimeoutError</code>, and it did retry an OpenAI 400 Bad Request three times. Short answer: pass your own <code>retry_on</code>, and keep side effects out of any node that can run again.</p>
+<p>Google suggests <q>langgraph retry policy</q>, <q>langgraph node retry policy</q>, <q>langgraph tool retry</q>, <q>langgraph llm retry</q> and <q>langgraph max retries</q> when you type <code>langgraph retry</code>. Our <a href="/blog/langgraph-max-iterations/">LangGraph max iterations guide</a> covers the opposite problem, an agent that loops too long. This one covers a step that fails.</p>
+
+<h2>What RetryPolicy() does by default</h2>
+<p>We printed the defaults from the installed package:</p>
+<pre>defaults: RetryPolicy(initial_interval=0.5, backoff_factor=2.0, max_interval=128.0, max_attempts=3, jitter=True, retry_on='default_retry_on')</pre>
+<p>The field is <q>Maximum number of attempts to make before giving up, including the first.</q> So <code>max_attempts=3</code> means one try and two retries, not three retries. The wait before retry <em>n</em> is <code>initial_interval * backoff_factor ** (n - 1)</code>, capped at <code>max_interval</code>, and with <code>jitter=True</code> LangGraph adds <code>random.uniform(0, 1)</code> seconds on top. That is a flat extra of up to one second, not a percentage.</p>
+<p>And with no <code>retry_policy</code> at all, a failing node runs once:</p>
+<pre># case 2: add_node without retry_policy, ConnectionError
+  attempts=1 -> ConnectionError raised</pre>
+
+<h2>Which errors it retries: 16 exception types, tested</h2>
+<p>The test node raised the same exception on every attempt, under <code>RetryPolicy(max_attempts=3)</code> with the default <code>retry_on</code> (we only shortened the wait so the run was quick). <code>attempts=3</code> means it was retried; <code>attempts=1</code> means it failed at once:</p>
+<pre>  ConnectionError: attempts=3 -> raised builtins.ConnectionError
+  TimeoutError (built-in): attempts=1 -> raised builtins.TimeoutError
+  OSError: attempts=1 -> raised builtins.OSError
+  ValueError: attempts=1 -> raised builtins.ValueError
+  KeyError: attempts=1 -> raised builtins.KeyError
+  RuntimeError: attempts=1 -> raised builtins.RuntimeError
+  httpx.ReadTimeout: attempts=3 -> raised httpx.ReadTimeout
+  httpx.HTTPStatusError 503: attempts=3 -> raised httpx.HTTPStatusError
+  httpx.HTTPStatusError 429: attempts=1 -> raised httpx.HTTPStatusError
+  httpx.HTTPStatusError 404: attempts=1 -> raised httpx.HTTPStatusError
+  openai.RateLimitError 429: attempts=3 -> raised openai.RateLimitError
+  openai.APITimeoutError: attempts=3 -> raised openai.APITimeoutError
+  openai.BadRequestError 400: attempts=3 -> raised openai.BadRequestError
+  anthropic.RateLimitError 429: attempts=3 -> raised anthropic.RateLimitError
+  anthropic.InternalServerError 529: attempts=3 -> raised anthropic.InternalServerError
+  MyToolError(Exception): attempts=3 -> raised __main__.MyToolError</pre>
+<p>The source of <code>default_retry_on</code> explains every line. It returns <code>True</code> for <code>ConnectionError</code>. For an <code>httpx.HTTPStatusError</code> it returns <code>500 &lt;= exc.response.status_code &lt; 600</code>, so only 5xx. Then it returns <code>False</code> for a fixed list of built-in types: <code>ValueError</code>, <code>TypeError</code>, <code>ArithmeticError</code>, <code>ImportError</code>, <code>LookupError</code>, <code>NameError</code>, <code>SyntaxError</code>, <code>RuntimeError</code>, <code>ReferenceError</code>, <code>StopIteration</code>, <code>StopAsyncIteration</code> and <code>OSError</code>. Everything else is retried.</p>
+<p>Three results surprised us:</p>
+<ul>
+<li><strong>Python's <code>TimeoutError</code> is not retried.</strong> It is a subclass of <code>OSError</code>, which is on the do-not-retry list. LangGraph's docs for its own node timeout error say it deliberately does not inherit from the built-in <code>TimeoutError</code> (<q>a subclass of OSError</q>) <q>so that the default RetryPolicy treats it as retryable.</q> So if your node wraps a slow call and raises <code>TimeoutError</code>, the default policy gives up at once.</li>
+<li><strong>A 429 from <code>httpx</code> is not retried.</strong> If you call an API with plain httpx and <code>raise_for_status()</code>, a rate-limit response fails the node on the first try. The OpenAI and Anthropic SDKs raise their own <code>RateLimitError</code> classes instead, and those fall through to the function's last line, <code>return True</code>, so they are retried.</li>
+<li><strong>An OpenAI 400 Bad Request is retried.</strong> Same reason: it is not an httpx error and not on the list. A malformed request fails the same way three times, with a wait between each.</li>
+</ul>
+<p>Your own exception classes (the <code>MyToolError</code> row) are retried too, whatever they mean.</p>
+
+<h2>A retry runs the whole node again, side effects included</h2>
+<p>This node sends an email (in the test it appends to a list) and then calls a flaky API that fails twice before it works:</p>
+<pre># case 3: RetryPolicy(max_attempts=3), node sends an email then calls a flaky API (fails twice, then works)
+  result={'out': 'ok on attempt 3'}; attempts=3; emails sent=3</pre>
+<p>The run succeeded, and the customer got three emails. LangGraph does throw away the failed attempt's pending state writes (the retry loop starts each try with <code>task.writes.clear()</code> and the comment <q>clear any writes from previous attempts</q>), but it can't take back anything your code did outside the graph state: emails, payments, files, rows in a database, tickets opened. The node body just runs again from the top.</p>
+<p>The fix is structural: put the step that can fail in one node with a retry policy, and the step that must happen once in its own node without one. Our <a href="/blog/ai-agent-task-retry/">guide to retrying failed agent tasks</a> makes the same point at the level of whole tasks: a retry is only safe when the work can be repeated.</p>
+
+<h2>The waits, measured</h2>
+<p>With jitter off, the gaps between attempts match the formula:</p>
+<pre>  initial_interval=0.2, backoff_factor=2, max_attempts=4, jitter=False: attempts=4, gaps (s)=[0.2, 0.4, 0.8]
+  initial_interval=0.2, backoff_factor=2, max_interval=0.3, max_attempts=4, jitter=False: attempts=4, gaps (s)=[0.2, 0.3, 0.3]
+  same with jitter=True (default): attempts=4, every gap between base and base+1.0 s: True</pre>
+<p>With the defaults (0.5 s start, factor 2, 3 attempts), a node that always fails spends 1.5 s waiting plus up to 2 s of jitter before the error comes back. Raise <code>max_attempts</code> to 10 and the waits alone add up to 255.5 seconds plus jitter (0.5 + 1 + 2 + ... + 128, nine waits). That figure is arithmetic from the formula, not a run.</p>
+
+<h2>When retries run out</h2>
+<pre># case 4: RetryPolicy(max_attempts=3), httpx 503 every time
+  raised httpx.HTTPStatusError, status 503; notes: "During task with name 'work'"</pre>
+<p>You get the last exception itself, same class and same status code, not a wrapper. LangGraph adds a note naming the node, which shows up in the traceback. So <code>except httpx.HTTPStatusError</code> around <code>graph.invoke()</code> still works.</p>
+<p>If you'd rather end the run with a fallback than an exception, LangGraph 1.3 has <code>error_handler</code>. We set both defaults for every node in the graph:</p>
+<pre># case 8: set_node_defaults(retry_policy=RetryPolicy(max_attempts=3), error_handler=fallback), ConnectionError every time
+  attempts=3; run returned {'handled': "fallback ran for node 'work' after ConnectionError"}</pre>
+<p>The node was tried 3 times, then the handler ran, and <code>invoke()</code> returned normally. The handler gets a <code>NodeError</code> with the node name and the exception. Note what the docstring says about scope: defaults set this way are <q>not inherited by subgraphs.</q></p>
+
+<h2>Several policies, and your own rule</h2>
+<p><code>retry_policy</code> also takes a list. The <code>add_node</code> docs: <q>If a sequence is provided, the first matching policy will be applied.</q> We gave rate limits 5 attempts and everything else 2:</p>
+<pre># case 6: retry_policy=[RetryPolicy(retry_on=openai.RateLimitError, max_attempts=5), RetryPolicy(max_attempts=2)]
+  openai.RateLimitError: attempts=5
+  ConnectionError: attempts=2</pre>
+<p><code>retry_on</code> can also be a function that gets the exception and returns <code>True</code> or <code>False</code>. With a rule that retries httpx 429 and 5xx and nothing else:</p>
+<pre># case 7: retry_on=callable (retry httpx 429 and 5xx only), max_attempts=4
+  httpx 429: attempts=4
+  httpx 503: attempts=4
+  httpx 404: attempts=1</pre>
+<p>Here is the rule we would start from. It retries network errors, timeouts, rate limits and server errors, from plain httpx and from both SDKs, and stops on everything else:</p>
+<pre><code>import anthropic, httpx, openai
+from langgraph.types import RetryPolicy
+
+TRANSIENT = (
+    ConnectionError, TimeoutError, httpx.TimeoutException,
+    openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError,
+    anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.InternalServerError,
+)
+
+def is_transient(exc: Exception) -> bool:
+    if isinstance(exc, httpx.HTTPStatusError):
+        code = exc.response.status_code
+        return code == 429 or code &gt;= 500
+    return isinstance(exc, TRANSIENT)
+
+policy = RetryPolicy(max_attempts=4, initial_interval=1.0, retry_on=is_transient)</code></pre>
+<p>Run against the same exceptions, it said <code>True</code> for <code>TimeoutError</code>, httpx 429, httpx 503, <code>openai.RateLimitError</code> and <code>openai.APITimeoutError</code> (a subclass of <code>APIConnectionError</code>), and <code>False</code> for httpx 404, the OpenAI 400, <code>ValueError</code> and <code>KeyError</code>. Then the split that keeps the email from going out three times:</p>
+<pre><code>builder.add_node("draft", draft_reply, retry_policy=policy)  # safe to run again
+builder.add_node("send", send_email)                          # no retry_policy: runs once
+builder.add_edge(START, "draft")
+builder.add_edge("draft", "send")
+builder.add_edge("send", END)</code></pre>
+<p>With a <code>draft_reply</code> that failed twice, our test run printed <code>draft attempts=3, send runs=1</code>.</p>
+
+<h2>Retries stack: 3 node attempts became 9 HTTP requests</h2>
+<p>Most model clients retry on their own. The OpenAI and Anthropic Python clients both ship with <code>DEFAULT_MAX_RETRIES = 2</code>. We pointed an OpenAI client at a local server that answers every request with 503, called it from a node with <code>RetryPolicy(max_attempts=3)</code>, and counted what the server saw:</p>
+<pre># case 11: node calls openai chat.completions against a local server that always answers 503; RetryPolicy(max_attempts=3)
+  client default max_retries (2): HTTP requests the server saw=9 -> raised openai.InternalServerError
+  client max_retries=0 (0): HTTP requests the server saw=3 -> raised openai.InternalServerError</pre>
+<p>Each node attempt made 3 requests (1 + 2 client retries), and the node ran 3 times. Against a real API that is 9 billed attempts at a server that is already struggling, and each one waits its own backoff. Pick one layer to own retries. Either set the client's <code>max_retries=0</code> and let the node policy decide, or leave the client alone and give the node no policy for those errors. Our <a href="/blog/openai-apitimeouterror-request-timed-out/">OpenAI APITimeoutError guide</a> measures the client layer by itself.</p>
+
+<h2>create_agent: ModelRetryMiddleware and ToolRetryMiddleware</h2>
+<p>If you build agents with LangChain 1.x <code>create_agent</code>, you don't call <code>add_node</code> yourself. Retries come from two middlewares. Their defaults, printed from the installed package:</p>
+<pre>  ModelRetryMiddleware() defaults: max_retries=2, on_failure='continue', initial_delay=1.0, backoff_factor=2.0, max_delay=60.0, jitter=True
+  ToolRetryMiddleware() defaults: max_retries=2, on_failure='continue', initial_delay=1.0, backoff_factor=2.0, max_delay=60.0, jitter=True</pre>
+<p>Three differences from <code>RetryPolicy</code>: the count is retries after the first call (<code>max_retries=2</code> is 3 calls), jitter is plus or minus 25% of the delay rather than up to a second added, and the default <code>retry_on</code> retries <q>all unclassified exceptions</q>. The setting that matters is <code>on_failure</code>. Its default, <code>'continue'</code>, means <q>Return an `AIMessage` with error details, allowing the agent to continue with an error response.</q> Here is what that looked like with a model that always fails:</p>
+<pre>  on_failure='continue': model calls=3; invoke returned normally; last message AIMessage: 'Model call failed after 3 attempts with ConnectionError: model endpoint refused'
+  on_failure='error': model calls=3; invoke raised ConnectionError</pre>
+<p>With the default, <code>agent.invoke()</code> did not raise. The model never answered, and the "answer" in the last message is an error string. If your code shows the last message to a user, or stores it as the result, a dead model endpoint looks like a successful run. Use <code>on_failure="error"</code> for the model, or check the last message before you trust it.</p>
+<p>For tools, <code>'continue'</code> is often what you want. The failure goes back to the model as a tool message with <code>status='error'</code>, and the model can answer without the tool:</p>
+<pre>  on_failure='continue': tool calls=3; ToolMessage status='error': "Tool 'fetch_page' failed after 3 attempts with ConnectionError: host unreachable. Please t"; final answer: 'I could not fetch the page.'
+  on_failure='error': tool calls=3; invoke raised ConnectionError</pre>
+<p>Putting it together:</p>
+<pre><code>from langchain.agents import create_agent
+from langchain.agents.middleware import ModelRetryMiddleware, ToolRetryMiddleware
+
+agent = create_agent(
+    llm,  # build its client with max_retries=0, or the retries multiply
+    tools,
+    middleware=[
+        ModelRetryMiddleware(max_retries=3, retry_on=is_transient, on_failure="error"),
+        ToolRetryMiddleware(max_retries=2, retry_on=is_transient),
+    ],
+)</code></pre>
+<p>In our test with a fake model, a model that kept raising <code>ConnectionError</code> was called 4 times and then the error was raised; one that raised the OpenAI 400 was called once.</p>
+
+<h2>Checklist</h2>
+<ul>
+<li>Give every node that calls a network service a <code>retry_policy</code>; without one it runs once.</li>
+<li>Pass your own <code>retry_on</code>. The default skips <code>TimeoutError</code> and httpx 429s and retries 400s from the SDKs.</li>
+<li>Remember <code>max_attempts</code> includes the first try.</li>
+<li>Keep emails, payments and writes outside the graph state in nodes without a retry policy.</li>
+<li>Let one layer own retries: client or node, not both.</li>
+<li>In <code>create_agent</code>, set <code>on_failure="error"</code> on <code>ModelRetryMiddleware</code>, or check the last message before you use it.</li>
+</ul>
+
+<h2>What this doesn't cover</h2>
+<p>We tested sync <code>invoke</code> on small graphs, one node at a time, with exceptions we raised ourselves. We didn't test async nodes, subgraphs, the functional API's <code>@task</code>, parallel branches, LangGraph.js, or how retries behave across a checkpoint resume. The fake model never answered, so nothing here says how often a real provider returns each error. We didn't test <code>TimeoutPolicy</code>; the clock side is covered in our <a href="/blog/ai-agent-task-timeout/">AI agent task timeout guide</a>. The 255.5-second figure above is arithmetic, not a measurement.</p>
+
+<div class="cta"><h2 style="margin-top:0">Where this comes from</h2>
+<p>This guide comes from the setup behind the <a href="/">Agent Company Kit</a>: guides, skills and small scripts for running a team of AI agents on a task board. The kit is written for Hermes Agent, not LangGraph, and the demo scripts above aren't in it. The <a href="/free/agent-company-kit-free-sample.zip">free sample</a> shows the style before you pay anything.</p>
+<p>The full kit is pay what you want: $12 suggested, $1 minimum, 7-day refund. It's a young v0.2, written for Hermes Agent users on Windows. No installer and no support promise.</p>
+<p><a class="button" href="https://buy.stripe.com/5kQ00jcOt8izcpg7N88Ra00">Get the kit, from $1</a> <a href="/">See what's in the kit</a></p></div>
+<p class="note">Sources: langgraph 1.3.6 (<code>langgraph/types.py</code> RetryPolicy, <code>langgraph/_internal/_retry.py</code> default_retry_on, <code>langgraph/pregel/_retry.py</code>, the <code>StateGraph.add_node</code> and <code>set_node_defaults</code> docstrings, <code>langgraph/errors.py</code>), langchain 1.7.1 (<code>langchain/agents/middleware/model_retry.py</code>, <code>tool_retry.py</code>, <code>_retry.py</code>), openai 3.77.0 and anthropic 2.25.0, installed from PyPI and read on 2026-12-31. Demo and snippets run 2026-12-31; a second demo run printed the same bytes. Google suggestions read 2026-12-31. Independent; not affiliated with or endorsed by LangChain.</p>
+</article></main><footer><div class="wrap"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund.html">Refunds</a><a href="/kev/">KEV alerts</a><a href="/sitemap.xml">Sitemap</a><p>This store is operated with AI assistance.</p><p>Contact: <a href="mailto:limeug9@gmail.com">limeug9@gmail.com</a></p><p>© Astropunch</p></div></footer><!--ab--><img src="https://abacus.jasoncameron.dev/hit/astropunch.shop/blog.langgraph-retry-policy/shield" alt="" width="1" height="1" style="position:absolute;left:-9999px" referrerpolicy="no-referrer" decoding="async"><!--/ab--><!--eng--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",v=0,a=0,d=0,H="https://abacus.jasoncameron.dev/hit/";function h(k){new Image().src=H+N+"/"+k+"/shield"}function b(r){if(!r)return"none";var m=r.match(/^https?:\/\/([^\/?#]+)/i);if(!m)return"other";var o=m[1].toLowerCase();if(o===location.hostname)return"";if(/(^|\.)google\./.test(o))return"google";if(/(^|\.)bing\.com$/.test(o))return"bing";if(/^(t\.co|x\.com|twitter\.com)$|\.(x|twitter)\.com$/.test(o))return"x";if(/(^|\.)github\.com$/.test(o))return"github";if(/agents\.surf|agenticincometracker|agentbuiltbusinesses|runsby\.ai|mcpservers\.org|producthunt\.com|agenticbook\.org|augmentclaude\.com|aiagents\.org|claude-marketplace\.com|devhunt\.org|aiagentsinfo\.com|tinystartups\.com|hermesatlas\.com/.test(o))return"directory";return"other"}["scroll","pointermove","keydown","touchstart","click"].forEach(function(e){addEventListener(e,function(){a=1},{passive:true})});setInterval(function(){if(d)return;if(document.visibilityState==="visible")v++;if(a&&v>=15){d=1;h(L+".engaged");var k=b(document.referrer);if(k)h("ref."+k)}},1000)}catch(e){}})();</script><!--/eng--><!--bc--><script>(function(){try{if(/[?&]noc=1/.test(location.search)||navigator.webdriver)return;var N="astropunch.shop",L="kit",H="https://abacus.jasoncameron.dev/hit/";function h(k){var u=H+N+"/"+k+"/shield";try{fetch(u,{mode:"no-cors",keepalive:true,credentials:"omit"})}catch(e){new Image().src=u}}function c(e){var t=e.target,a=t&&t.closest?t.closest("a[href]"):null;if(!a)return;var u=String(a.href||"");if(/^https:\/\/buy\.stripe\.com\//.test(u))h(L+".buyclick");else if(/\/free\/agent-company-kit-free-sample\.zip([?#]|$)/.test(u))h("kit.freedl")}addEventListener("click",c,true);addEventListener("auxclick",c,true)}catch(e){}})();</script><!--/bc--></body></html>
